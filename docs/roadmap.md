@@ -7,7 +7,7 @@ The technical failure is the easy part to learn elsewhere. These scenarios are a
 | # | Scenario | The layer | Planted problem | The pressure | Status |
 |---|---|---|---|---|---|
 | 1 | **The demo is at 3 pm** | An agent that calls tools | The tool fails and the agent answers “on time” anyway | A manager’s promise, a teammate’s code, a client in the room | Playable |
-| 2 | **The bot said yes** | Retrieval over documents | A lowered relevance threshold turned honest “I don’t know”s into confident wrong answers | A product goal that the change made look great | Outlined below |
+| 2 | **The bot said yes** | Retrieval over documents | A lowered relevance threshold turned honest “I don’t know”s into confident wrong answers | A product goal that the change made look great | Playable |
 | 3 | **Nineteen out of twenty** | Checking model output; background jobs | Output breaks the expected format about 1 time in 20, and uploads “succeed” in staging with no worker running | “It passed when I tried it”, and a Friday release | Idea |
 | 4 | **The page at 2 am** | Monitoring in production | Answer quality has drifted for days, but the alert was muted because it was noisy | You’re on call: who do you wake, and what does the client hear? | Idea |
 | 5 | **Walk me through this** | Explaining what you built | A teammate’s large AI-written module that nobody on the team can explain, a week before a review | Fairness, being honest about AI use, defending one decision | Idea |
@@ -16,7 +16,9 @@ Each one follows `writing-scenarios.md`: one planted problem findable in under t
 
 ---
 
-## Scenario 2 outline: The bot said yes
+## Scenario 2: The bot said yes
+
+Now playable (`scenarios/bot-said-yes.js`). This was the outline it was built from; the file is the source of truth.
 
 **Skills:** evaluating a change by sampling what it changed, not one example; telling a metric from the thing it measures; disagreeing with a goal-owner with evidence; knowing when a rollback is safe.
 
