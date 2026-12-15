@@ -17,14 +17,14 @@ From the [AI-901 study guide](https://learn.microsoft.com/en-us/credentials/cert
 
 - **Gentler.** The audience is at the start of their AI careers. Evidence is clearer, there are two or three people instead of four, and each scenario is about 8 minutes.
 - **Each scenario carries one responsible-AI principle**, so the six together cover all six principles, alongside one Foundry workload each.
-- **Objectives in the debrief.** Each scenario lists the AI-901 objectives it touched, after the expert moments. This needs a small engine change: an optional `objectives` field, shown as a list in the debrief (planned with scenario 1).
+- **Objectives in the debrief.** Each scenario lists the AI-901 objectives it touched, after the expert moments, using the optional `objectives` field.
 - **Product accuracy.** Each scenario is checked against the current Microsoft Learn docs when it's built, and the product details stay at the level the exam expects. Where a detail could change (a model name, a price), the scenario leaves it out.
 
 ## The scenarios
 
 | # | Scenario | Foundry workload | Responsible-AI principle | Planted problem | The pressure | Status |
 |---|---|---|---|---|---|---|
-| 1 | **Not everyone sounds like the test set** | Speech (Azure Speech in Foundry Tools: speech to text) | Inclusiveness, fairness | Voice ordering for a pharmacy refill line tests at 96% accuracy, but every test recording came from the team. Callers with some accents, and older callers, are misheard far more often | Launch is Monday, and the accuracy number is in the press release | Outlined below |
+| 1 | **Not everyone sounds like the test set** | Speech (Azure Speech in Foundry Tools: speech to text) | Inclusiveness, fairness | Voice ordering for a pharmacy refill line tests at 96% accuracy, but every test recording came from the team. Callers with some accents, and older callers, are misheard far more often | Launch is Monday, and the accuracy number is in the press release | Playable |
 | 2 | **Same contract, three summaries** | Model choice, deployment and parameters | Reliability and safety | A contract-summary app gives different renewal dates on different runs of the same contract. Temperature is set high, and nobody checked which model the task needs | A manager wants “the biggest model” and a demo tomorrow | Idea |
 | 3 | **The agent said it was Sam** | A single agent in Foundry Agent Service | Transparency | A booking agent’s instructions give it a human name and let it confirm refunds only a person can approve. Customers think they talked to staff | The agent cut wait times in half, and the client loves it | Idea |
 | 4 | **Our happiest customers** | Vision and image generation | Transparency, reliability and safety | Marketing wants generated photos of “real customers” for a campaign, and a vision model’s alt text describes one product wrongly | The campaign goes live at 5 pm | Idea |
@@ -36,6 +36,8 @@ Each follows `writing-scenarios.md`: one planted problem findable in under ten m
 ---
 
 ## Scenario 1: Not everyone sounds like the test set
+
+Now playable (`scenarios/test-set-voices.js`). This was the outline it was built from; the file is the source of truth. In the build, the real-call results are 78% for callers over 70 and for two local accents, and the expert path also finds that the app ignores Speech’s confidence score.
 
 **Exam objectives:** describe considerations for inclusiveness, and for fairness, in an AI solution; identify features and capabilities of speech recognition; build a lightweight application by using Azure Speech in Foundry Tools.
 
