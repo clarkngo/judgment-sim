@@ -10,7 +10,7 @@ The technical failure is the easy part to learn elsewhere. These scenarios are a
 | 2 | **The bot said yes** | Retrieval over documents | A lowered relevance threshold turned honest “I don’t know”s into confident wrong answers | A product goal that the change made look great | Playable |
 | 3 | **Nineteen out of twenty** | Checking model output; background jobs | About 1 time in 20 the model writes the rent as words; the background job quietly saves $0 and reports “complete”, and a retry can’t catch it | “It passed when I tried it”, and a Friday release | Playable |
 | 4 | **The page at 2 am** | Monitoring in production | Last season’s timetable is still in the index; the dashboards stay green because faithfulness checks answers against sources, not whether the sources are current, and the thumbs-down alert was muted for being noisy | You’re on call: who do you wake, what does the client hear, and do you fix it at 2 am? | Playable |
-| 5 | **Walk me through this** | Explaining what you built | A teammate’s large AI-written module that nobody on the team can explain, a week before a review | Fairness, being honest about AI use, defending one decision | Idea |
+| 5 | **Walk me through this** | Explaining what you built | A teammate’s 1,400-line AI-written module turns unreadable bank-statement pages into $0 months, so phone-photo uploads get flagged as risky; nobody can explain why, a week before the client’s review | Fairness to applicants and to the teammate, being honest about AI use, defending one decision | Playable |
 
 Each one follows `writing-scenarios.md`: one planted problem findable in under ten minutes, a decoy check that passes, a history with each person, hidden trust, and an expert path that’s reasonable rather than heroic.
 
