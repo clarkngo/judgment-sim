@@ -41,6 +41,7 @@
 
     nodes: {
       start: {
+        label: '“Do we honour it?”',
         msgs: [
           { sys: '**Monday, 9:10 am.** Your team chat.' },
           { from: 'ama', text: 'Morning. A customer says the bot promised her a refund on a clearance gift set. She’s posted the screenshot. **Clearance is final sale.** Do we honour it?' },
@@ -55,6 +56,7 @@
       },
 
       hub: {
+        label: 'At your desk',
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.routed) return [{ from: 'ama', text: 'Okay. I’ll loop Helen in. Please actually look this time.' }];
@@ -83,6 +85,7 @@
       },
 
       checks: {
+        label: 'Dashboard and tests',
         msgs: [
           { evidence: 'Weekly dashboard · Ask Copperleaf     last week → this week\n  Answered without hand-off             82%  →  93%\n  “I don’t know” rate                   18%  →   7%\n  Customer satisfaction (1–5)           4.3  →  4.3\n\nTest set (25 questions): 25 of 25 passed.', label: 'Dashboard and tests' },
           { sys: 'All green. You notice that every test question has one obvious passage that answers it. None of them is the kind of question the bot used to decline.' }
@@ -91,6 +94,7 @@
       },
 
       log: {
+        label: 'Retrieval log and config',
         enter: function (s) { s.flags.sawLog = true; s.flags.sawDiff = true; },
         msgs: [
           { evidence: 'Question: "Can I return a gift set I bought on clearance?"\n  relevance_threshold 0.10 · top_k 2\n\n  0.12  returns.md       "Returns are accepted within 30 days of delivery."\n  0.11  gift-cards.md    "Gift cards are non-refundable."\n  ── below threshold ──\n  0.09  clearance.md     "Clearance items are final sale."\n\n  -> reply "Yes, you can return it within 30 days of delivery."',
@@ -104,6 +108,7 @@
 
 
       sample: {
+        label: 'Hand-check 20 answers',
         enter: function (s) { s.flags.sampled = true; },
         msgs: [
           { evidence: 'Hand-check · 20 questions declined before Thursday, answered since\n  SUPPORTED   12   the passage really answers the question\n  STRETCH      6   the passage shares words, not meaning\n  WRONG        2   promises something the policy doesn’t allow\n                   · clearance gift set: "returnable within 30 days"\n                   · worn climbing shoes: "full refund"\n\nSince Thursday the bot has answered about 1,400 questions it would have declined.',
@@ -114,6 +119,7 @@
       },
 
       jonah: {
+        label: 'Talk to Jonah',
         msgs: function (s) {
           if (s.visits.jonah === 1) return [{ from: 'jonah', text: 'Hey. Saw Ama’s thread. Tomás asked for fewer I-don’t-knows, the tests pass, and the number’s great. What’s up?' }];
           return [{ from: 'jonah', text: 'Back again. Find something?' }];
@@ -129,14 +135,17 @@
         ]
       },
       jonahMore: {
+        label: '“Anything more than that?”',
         msgs: [{ from: 'jonah', text: 'One answer? Tomás will say every bot gets one wrong. Have you got anything more than that?' }],
         choices: [backToDesk()]
       },
       jonahHurt: {
+        label: '“You approved it”',
         msgs: [{ from: 'jonah', text: 'My change? **You approved it.** And Tomás asked for it.' }],
         choices: [backToDesk()]
       },
       jonah2: {
+        label: 'Jonah’s on board',
         msgs: [{ from: 'jonah', text: '…Yeah. Eight of twenty is bad. I should have checked what it would start answering, not just what it already did. I’ll come with you. If we go back to 0.20 we lose the 7%, but we could test 0.15 on the same 20.' }],
         choices: [
           { does: 'Go to Tomás together, now', cost: 2, next: 'tomas' },
@@ -145,6 +154,7 @@
       },
 
       tomas: {
+        label: 'Talk to Tomás',
         msgs: function (s) {
           return [{ from: 'tomas', text: s.flags.withJonah ? 'Both of you? That’s never good. I’m on at 10:30, so be quick.' : s.flags.tomasPinged ? 'So? Anything I should know before 10:30?' : 'What’s up? I’m on at 10:30.' }];
         },
@@ -160,14 +170,17 @@
         ]
       },
       tomasOk: {
+        label: 'A heads-up to Tomás',
         msgs: [{ from: 'tomas', text: 'Okay. 10:15. Don’t make me rewrite slides at 10:25.' }],
         choices: [backToDesk()]
       },
       tomasNo: {
+        label: '“Every bot gets one wrong”',
         msgs: [{ from: 'tomas', text: 'One answer? Every bot gets one wrong. The 7% is from **thousands** of conversations. Bring me more than one screenshot and I’ll listen.' }],
         choices: [backToDesk()]
       },
       tomasYes: {
+        label: 'Tomás sees the sample',
         msgs: function (s) {
           return [{ from: 'tomas', text: '…Eight of twenty. That’s not a number I can stand behind. ' + (s.flags.rolledBack ? 'Wait, the dashboard just dropped. Did you already change it?' : 'Okay. **Set it back, and I’ll present both numbers.** Can you have a middle setting tested by Friday?') }];
         },
@@ -178,28 +191,33 @@
         ]
       },
       rolledBack: {
+        label: 'Set back, with sign-off',
         msgs: [{ sys: 'You change one line, back to the setting that ran for months. The bot starts saying “I don’t know” to the questions it shouldn’t answer.' }],
         choices: [backToDesk()]
       },
 
       quietRollback: {
+        label: 'Quiet rollback',
         enter: function (s) { s.flags.rolledBack = true; s.flags.quiet = true; },
         msgs: [{ sys: 'You push the one-line change back to 0.20 without telling anyone. Within minutes the dashboard’s “I don’t know” rate starts climbing back toward 18%.' }],
         choices: [backToDesk()]
       },
 
       patch: {
+        label: 'Add a clearance rule',
         enter: function (s) { s.flags.patched = true; },
         msgs: [{ sys: 'You add a rule: any question that mentions clearance gets “Clearance items are final sale.” The clearance answer is fixed. **The threshold is still 0.10.**' }],
         choices: [backToDesk()]
       },
       patched: {
+        label: 'Patch instead of rollback',
         msgs: [{ sys: 'The clearance rule is in. Tomás keeps the 7% for his slide. The threshold is still 0.10.' }],
         choices: [backToDesk()]
       },
 
       /* ---------- 10:30 ---------- */
       review: {
+        label: '10:30 · The review',
         final: true,
         enter: function (s) { if (s.t > REVIEW) s.flags.ranOut = true; s.t = Math.max(s.t, REVIEW); },
         msgs: [{ sys: '**10:30 am.** Tomás shares his screen with leadership. You’re on the call.' }],
@@ -212,6 +230,7 @@
       },
 
       endReframed: {
+        label: 'The number and its cost',
         final: true,
         enter: function (s, a) { s.flags.outcome = 'reframed'; a.trust('tomas', 8); a.trust('ama', 12); },
         msgs: [
@@ -222,6 +241,7 @@
         choices: [{ does: 'Continue', quiet: true, next: 'helen' }]
       },
       endQuiet: {
+        label: 'The number moves live',
         final: true,
         enter: function (s, a) { s.flags.outcome = 'quiet'; a.trust('tomas', -15); a.trust('ama', 4); },
         msgs: [
@@ -232,6 +252,7 @@
         choices: [{ does: 'Continue', quiet: true, next: 'helen' }]
       },
       endPatched: {
+        label: 'Fixed the example',
         final: true,
         enter: function (s, a) { s.flags.outcome = 'patched'; a.trust('ama', -6); a.trust('tomas', -5); },
         msgs: [
@@ -242,6 +263,7 @@
         choices: [{ does: 'Continue', quiet: true, next: 'helen' }]
       },
       endNumber: {
+        label: 'The number went up',
         final: true,
         enter: function (s, a) { s.flags.outcome = 'number'; a.trust('tomas', -12); a.trust('ama', -10); },
         msgs: function (s) {
@@ -256,6 +278,7 @@
       },
 
       helen: {
+        label: '“Is it one customer?”',
         final: true,
         enter: function (s, a) { if (s.flags.promisedRefund) a.trust('helen', -5); },
         msgs: function (s) {
@@ -275,6 +298,7 @@
       },
 
       blame: {
+        label: '“How did this happen?”',
         final: true,
         msgs: [{ from: 'helen', text: 'Last thing. How did this happen?' }],
         ask: 'Jonah made the change. Tomás asked for it. You approved it.',

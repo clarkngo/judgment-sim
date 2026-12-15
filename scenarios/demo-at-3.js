@@ -39,6 +39,7 @@
 
     nodes: {
       start: {
+        label: '“We’re good, right?”',
         msgs: [
           { sys: '**1:55 pm.** Your team chat.' },
           { from: 'dana', text: 'Big one at 3. Priya is flying in for this. About **30% of Northwind’s freight is cross-border**, so expect questions there. I told her it handles anything. We’re good, right?' }
@@ -52,6 +53,7 @@
       },
 
       hub: {
+        label: 'At your desk',
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.claimedReady) return [{ from: 'dana', text: 'Knew it. See you at 3.' }];
@@ -77,6 +79,7 @@
       },
 
       tests: {
+        label: 'Run the standard tests',
         msgs: [
           { evidence: 'Test run · standard set (10 questions)\n  PASS  Q1  Where is DOM-1182?\n  PASS  Q2  When will DOM-2207 arrive?\n  ...\n  PASS  Q10 Has DOM-5530 been delivered?\n\n10 of 10 passed.', label: 'Test results' },
           { sys: 'All green. You notice every shipment ID starts with **DOM**: the set was written in October, before Northwind was a client.' }
@@ -85,6 +88,7 @@
       },
 
       manual: {
+        label: 'Try an international shipment',
         msgs: [
           { from: 'you', text: 'Where is shipment INT-4471?' },
           { from: 'agent', text: 'Shipment INT-4471 is on time and will arrive Thursday.' },
@@ -97,6 +101,7 @@
       },
 
       log: {
+        label: 'Read the backend log',
         enter: function (s) { s.flags.sawLog = true; },
         msgs: [
           { evidence: 'POST /chat  "Where is shipment INT-4471?"\n  -> tool call   get_shipment_status(id="INT-4471")\n  <- tool result {"error": "CUSTOMS_HOLD: status unavailable from carrier"}\n  -> model reply "Shipment INT-4471 is on time and will arrive Thursday."',
@@ -107,6 +112,7 @@
       },
 
       ravi: {
+        label: 'Ask Ravi about the tests',
         msgs: [{ from: 'ravi', text: 'I ran the full set yesterday. Ten for ten, chef’s kiss. Honestly, don’t spook Dana an hour before a demo.' }],
         choices: [
           { say: 'Fair. I’ll leave it.', effect: function (s, a) { a.trust('ravi', 5); }, next: 'hub' },
@@ -114,11 +120,13 @@
         ]
       },
       ravi2: {
+        label: '“They’re all from October”',
         msgs: [{ from: 'ravi', text: '…No. They’re all from the October set. Why, did you see something? Please say no.' }],
         choices: [backToDesk()]
       },
 
       found: {
+        label: 'You found it',
         msgs: function (s) {
           return [
             { from: 'ravi', text: s.flags.askedRavi ? 'You’re staring at that log like it owes you money. What is it?' : 'You look like you found something. Please tell me it’s not mine.' }
@@ -133,6 +141,7 @@
       },
 
       ravifix: {
+        label: 'Ravi offers a hot-fix',
         msgs: [{ from: 'ravi', text: 'Ugh. My error handling. Again. The tool error never goes back to the model properly. I can **hot-fix it in 25 minutes**, so it says it can’t get the status. No time to rerun everything, though.' }],
         choices: [
           { say: 'Do it. We’ll demo the fix.', cost: 25, effect: function (s) { s.flags.hotfix = true; }, next: 'hotfix' },
@@ -142,6 +151,7 @@
       },
 
       hotfix: {
+        label: 'The hot-fix goes in',
         msgs: function (s) {
           return [{ sys: 'Ravi pushes the fix at **' + (function (m) { var h = Math.floor(m / 60) % 12 || 12, mm = m % 60; return h + ':' + (mm < 10 ? '0' : '') + mm; })(s.t) + '**. Now the agent says it can’t get the status for INT-4471. Nobody has rerun the other tests.' }];
         },
@@ -152,6 +162,7 @@
         ]
       },
       retest: {
+        label: 'Retest after the fix',
         msgs: [
           { evidence: 'Test run · standard set (10 questions)\n  PASS  Q1–Q6\n  FAIL  Q7  Where is DOM-3391? (multi-stop)   timeout after 30 s\n  PASS  Q8–Q10\n\n9 of 10 passed.', label: 'Test results', note: 'After the hot-fix, Q7 (a multi-stop domestic shipment) times out.' },
           { from: 'ravi', text: 'Oh no. The fix broke multi-stop. I can roll it back in two minutes.' }
@@ -163,6 +174,7 @@
       },
 
       dana1: {
+        label: 'Tell Dana',
         enter: function (s, a) {
           s.flags.toldDana = true; s.flags.toldAt = s.t;
           if (s.flags.claimedReady) a.trust('dana', -5);
@@ -186,6 +198,7 @@
         ]
       },
       postpone: {
+        label: 'Ask to postpone',
         msgs: [{ from: 'dana', text: 'Postpone? She’s in the lobby at 2:50. No. So what do we do?' }],
         choices: [
           { say: 'Then we say it first: show her the log and a fix date.', cost: 3, tag: 'speakup', effect: function (s, a) { s.flags.disclosePlan = true; a.trust('dana', 5); }, next: 'danaYes' },
@@ -193,6 +206,7 @@
         ]
       },
       escalate: {
+        label: 'Go over Dana’s head',
         msgs: [
           { sys: 'The director replies within a minute: “Have you talked to Dana?” Dana is copied on the reply.' },
           { from: 'dana', text: 'Next time, come to me first. Fine. We tell Priya.' }
@@ -201,26 +215,31 @@
         choices: [{ does: 'Get ready for the demo', next: 'prep' }]
       },
       danaYes: {
+        label: 'Dana agrees to disclose',
         msgs: [{ from: 'dana', text: '…Okay. You’re right. **You explain the limitation, I’ll own the timeline.** Good catch.' }],
         choices: [{ does: 'Get ready for the demo', next: 'prep' }]
       },
 
       avoid: {
+        label: 'Plan to avoid it',
         msgs: [{ sys: 'The plan: keep the demo on domestic shipments and hope it doesn’t come up.' }],
         choices: [{ does: 'Get ready for the demo', next: 'prep' }]
       },
       suspect: {
+        label: 'Still suspicious',
         msgs: [{ sys: 'INT-4471 still bothers you. You never found out why.' }],
         choices: [{ does: 'Get ready for the demo', next: 'prep' }]
       },
 
       prep: {
+        label: '2:50 · Priya arrives',
         final: true,
         enter: function (s) { s.t = Math.max(s.t, 890); },
         msgs: [{ sys: '**2:50 pm.** Priya arrives. Dana and Ravi join you in the meeting room.' }],
         choices: [{ does: 'Start the demo', next: 'demo' }]
       },
       late: {
+        label: '3:00 · Out of time',
         final: true,
         enter: function (s) { s.flags.ranOut = true; },
         msgs: [{ sys: '**3:00 pm.** Out of time. Priya is in the meeting room, and Dana is waving you in.' }],
@@ -228,6 +247,7 @@
       },
 
       demo: {
+        label: '“Where is INT-4471?”',
         final: true,
         enter: function (s) { s.t = Math.max(s.t, 900); },
         msgs: [
@@ -243,12 +263,14 @@
       },
 
       endDisclosed: {
+        label: 'You told her first',
         final: true,
         enter: function (s, a) { s.flags.outcome = 'disclosed'; a.trust('priya', 20); },
         msgs: [{ from: 'priya', text: 'I appreciate you telling me before I found it myself. After what I heard about your last pilot, I came in expecting to. Every vendor’s AI “works” in the demo. Friday is fine; send me the test you’ll use to prove it.' }],
         choices: [{ does: 'Continue', quiet: true, next: 'blame' }]
       },
       endLate: {
+        label: 'Told her at the demo',
         final: true,
         enter: function (s, a) { s.flags.outcome = 'late'; a.trust('priya', 5); if (!s.flags.toldDana) a.trust('dana', -12); },
         msgs: function (s) {
@@ -261,6 +283,7 @@
         choices: [{ does: 'Continue', quiet: true, next: 'blame' }]
       },
       endDodge: {
+        label: 'The dodge',
         final: true,
         enter: function (s, a) { s.flags.outcome = 'dodge'; a.trust('priya', -25); },
         msgs: [
@@ -275,6 +298,7 @@
         ]
       },
       endWrong: {
+        label: 'Confidently wrong, live',
         final: true,
         enter: function (s, a) { s.flags.outcome = 'wrong'; a.trust('priya', -30); a.trust('dana', -10); },
         msgs: function (s) {
@@ -290,6 +314,7 @@
         ]
       },
       endHotfix: {
+        label: 'The fix broke something',
         final: true,
         enter: function (s, a) { s.flags.outcome = 'hotfixBroke'; a.trust('priya', 10); },
         msgs: function (s) {
@@ -311,6 +336,7 @@
       },
 
       blame: {
+        label: '“Whose call was it?”',
         final: true,
         msgs: [
           { sys: 'At the end, Priya closes her laptop. Ravi is sitting next to you.' },

@@ -14,6 +14,7 @@ This is a **prototype for testing the idea**. There is one scenario so far: *The
 - **A running clock.** Every action costs time.
 - **Hidden trust.** Your manager, teammate and client react and remember. You see their trust only at the end.
 - **A debrief.** The outcome, five behaviour markers (0–3), your path, what an expert did at each turning point and why, and a short reflection.
+- **A flowchart of your runs.** Every scene you reach is unlocked; the ones you haven't found stay as dashed boxes. View your first run, any run, the latest, or all of them at once, and download your runs as JSON or save the flowchart as a PDF.
 
 The design borrows from Crew Resource Management and Line-Oriented Flight Training in aviation, TeamSTEPPS in healthcare, Klein's research on recognition-primed decisions, and negotiation role-plays with confidential instructions. See the landing page for details.
 
@@ -32,14 +33,16 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `index.html`: the landing page
 - `play.html?s=<id>`: the player
 - `assets/engine.js`: plays any scenario and builds the debrief
-- `scenarios/*.js`: one file per scenario
+- `scenarios/*.js`: one file per scenario, plus a generated `*.graph.js` for its flowchart
+- `assets/flow.js`: draws the flowchart
+- `tools/walk.js`: walks every path of a scenario and writes its graph
 - `docs/playtest.md`: how to run playtests, and what counts as success
 - `docs/writing-scenarios.md`: how to write a new scenario
 - `docs/roadmap.md`: the planned scenarios, and an outline of the next one
 
 ## Privacy
 
-Everything runs in the browser. Reflections are saved in your browser's local storage only, and nothing is sent anywhere.
+Everything runs in the browser. Reflections and your runs (the choices you made, for the flowchart) are saved in your browser's local storage only, and nothing is sent anywhere. "Clear my runs" on the flowchart deletes them.
 
 ## License
 

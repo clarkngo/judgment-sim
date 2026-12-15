@@ -27,6 +27,112 @@
     fmt: fmt
   };
 
+  /* ---------- saved runs (this browser only) ---------- */
+  var G = (window.JS_GRAPHS || {})[S.id];
+  var RUNS = 'judgment-sim:' + S.id + ':runs';
+  function loadRuns() { try { var r = JSON.parse(localStorage.getItem(RUNS) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function recordRun(d) {
+    var runs = loadRuns();
+    runs.push({
+      n: runs.length ? runs[runs.length - 1].n + 1 : 1, at: new Date().toISOString(),
+      outcome: st.flags.outcome || '', title: d.outcome.title, color: d.outcome.color,
+      score: d.markers.reduce(function (a, m) { return a + m.score; }, 0),
+      markers: d.markers.map(function (m) { return { name: m.name, score: m.score }; }),
+      trust: JSON.parse(JSON.stringify(st.trust)),
+      steps: st.path.map(function (p) { return { n: p.node, c: p.c, at: fmt(p.at), text: p.text.replace(/\*/g, '') }; })
+    });
+    if (runs.length > 200) runs = [runs[0]].concat(runs.slice(-199)); // keep the first run and the latest
+    try { localStorage.setItem(RUNS, JSON.stringify(runs)); } catch (e) {}
+  }
+  function download(name, type, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  /* ---------- flowchart ---------- */
+  function flowMount(mode) {
+    var box = $('#flow'); if (!box || !G || !window.JSFlow) return;
+    var runs = loadRuns();
+    if (!runs.length) { box.innerHTML = '<h3 id="flow-h">Your flowchart</h3><p class="small muted">Finish a run to start your flowchart.</p>'; return; }
+    var last = runs[runs.length - 1];
+    var opts = [['all', 'All runs (' + runs.length + ')']];
+    if (runs.length > 5) opts.push(['recent', 'Last 5 runs']);
+    opts.push(['last', 'Most recent run (Run ' + last.n + ')']);
+    runs.forEach(function (r, i) { opts.push(['r' + r.n, 'Run ' + r.n + (i === 0 ? ' (first)' : '') + ' · ' + r.title]); });
+    if (!opts.some(function (o) { return o[0] === mode; })) mode = 'all';
+    function shown(m) {
+      if (m === 'all') return runs;
+      if (m === 'recent') return runs.slice(-5);
+      if (m === 'last') return [last];
+      var n = +m.slice(1); return runs.filter(function (r) { return r.n === n; });
+    }
+    function when(r) { try { return new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return r.at; } }
+    var recent = runs.slice(-10).reverse();
+    box.innerHTML = '<h3 id="flow-h">Your flowchart</h3>' +
+      '<p class="small muted">Every scene you reach is unlocked. Dashed boxes are ones you haven’t found yet. Saved in this browser only.</p>' +
+      '<p class="print-only">judgment-sim · ' + esc(S.title) + ' · <span id="flowPrintSel"></span> · ' + esc(new Date().toLocaleDateString()) + '</p>' +
+      '<div class="flowbar"><label for="flowSel">Show</label><select id="flowSel">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === mode ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
+      '<button class="btn ghost small" type="button" id="flowFit" aria-pressed="false">Fit to screen</button></div>' +
+      '<p class="small" id="flowStat"></p><ul class="fchips" id="flowChips" aria-label="Endings"></ul>' +
+      '<div class="fc-scroll" id="flowSvg" tabindex="0" role="region" aria-label="Flowchart, scrolls in both directions" aria-describedby="flowStat"></div>' +
+      '<details class="fc-text"><summary>Text version</summary><ol id="flowText"></ol></details>' +
+      '<div class="tw"><table class="t runs"><caption class="small muted">' + (runs.length > 10 ? 'Your latest 10 of ' + runs.length + ' runs. The JSON download has them all.' : 'Your runs') + '</caption><thead><tr><th scope="col">Run</th><th scope="col">When</th><th scope="col">Ending</th><th scope="col">Markers</th></tr></thead><tbody>' +
+      recent.map(function (r) { return '<tr><td>' + r.n + (r.n === runs[0].n ? ' (first)' : '') + '</td><td>' + esc(when(r)) + '</td><td><span class="dot" style="--c:' + r.color + '"></span>' + esc(r.title) + '</td><td>' + r.score + ' / 15</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="actions"><button class="btn ghost" type="button" id="flowJson">Download runs (.json)</button><button class="btn ghost" type="button" id="flowPdf">Save flowchart as PDF</button><button class="btn ghost" type="button" id="flowClear">Clear my runs</button></div>';
+    function draw() {
+      var m = $('#flowSel').value, sh = shown(m), single = sh.length === 1, x = window.JSFlow.stats(G, runs);
+      $('#flowStat').textContent = 'Endings found: ' + x.endingsFound + ' of ' + x.endingsTotal + ' · Scenes reached: ' + x.scenes + ' of ' + x.scenesTotal + ' · Runs: ' + runs.length;
+      $('#flowChips').innerHTML = Object.keys(G.endings).map(function (k) {
+        var e = G.endings[k];
+        return x.found[k] ? '<li style="--c:' + e.color + '"><b>' + esc(e.title) + '</b> <span class="muted">×' + x.found[k] + '</span></li>' : '<li class="locked">Ending not found yet</li>';
+      }).join('');
+      $('#flowSvg').innerHTML = window.JSFlow.render(G, runs, sh, single);
+      $('#flowText').innerHTML = single
+        ? sh[0].steps.map(function (s) { return '<li><b>' + esc(G.nodes[s.n] ? G.nodes[s.n].label : s.n) + '</b>: ' + md(s.text) + '</li>'; }).join('') + '<li><b>Ending</b>: ' + esc(sh[0].title) + '</li>'
+        : sh.map(function (r) { return '<li>Run ' + r.n + ': ' + esc(r.title) + ', ' + r.score + ' / 15</li>'; }).join('');
+      $('#flowPrintSel').textContent = $('#flowSel').selectedOptions[0].textContent;
+      fit(); centre();
+    }
+    function fit() {
+      var on = $('#flowFit').getAttribute('aria-pressed') === 'true';
+      $('#flowSvg').classList.toggle('fit', on);
+      $('#flowFit').textContent = on ? 'Actual size' : 'Fit to screen';
+    }
+    // Start with the first scene in view.
+    function centre() {
+      var sc = $('#flowSvg'), r = sc.querySelector('[data-n="' + G.first + '"] rect');
+      if (!r) return;
+      sc.scrollLeft = +r.getAttribute('x') + +r.getAttribute('width') / 2 - sc.clientWidth / 2; sc.scrollTop = 0;
+    }
+    $('#flowFit').onclick = function () { this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); fit(); centre(); };
+    $('#flowSel').onchange = draw;
+    draw();
+    $('#flowJson').onclick = function () {
+      download(S.id + '-runs.json', 'application/json', JSON.stringify({ app: 'judgment-sim', format: 1, exported: new Date().toISOString(), scenario: { id: S.id, title: S.title }, runs: loadRuns() }, null, 2) + '\n');
+    };
+    $('#flowPdf').onclick = function () {
+      var det = $('.fc-text'), was = det.open;
+      det.open = true; document.body.classList.add('print-flow');
+      window.addEventListener('afterprint', function () { document.body.classList.remove('print-flow'); det.open = was; }, { once: true });
+      window.print();
+    };
+    $('#flowClear').onclick = function () {
+      if (!confirm('Delete all ' + runs.length + ' saved runs of “' + S.title + '” from this browser? This can’t be undone.')) return;
+      try { localStorage.removeItem(RUNS); } catch (e) {}
+      flowMount('all'); $('#flow-h').setAttribute('tabindex', '-1'); $('#flow-h').focus();
+    };
+  }
+  function flowScreen() {
+    $('#app').innerHTML = '<div class="panel debrief flowpage"><div class="eyebrow">Flowchart · ' + esc(S.title) + '</div><section class="flow" id="flow" aria-labelledby="flow-h"></section>' +
+      '<div class="actions"><button class="btn" type="button" id="back">Back to the brief</button></div></div>';
+    flowMount('all');
+    $('#back').onclick = brief;
+    window.scrollTo(0, 0);
+    $('#flow-h').setAttribute('tabindex', '-1'); $('#flow-h').focus();
+  }
+
   /* ---------- brief ---------- */
   function brief() {
     st = fresh();
@@ -40,8 +146,11 @@
         return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small>' + (c[k].history ? '<span class="hist">' + md(c[k].history) + '</span>' : '') + '</span></li>';
       }).join('') + '</ul></div>' +
       '<p class="rules">How it works: every choice takes time, and the clock doesn’t stop. You won’t see a score while you play. People react to what you do, and they remember. At the end you get a debrief: what happened, how you handled it, and what an experienced engineer did at each turning point.</p>' +
-      '<div class="actions"><button class="btn" id="go" type="button">Start at ' + fmt(S.start) + '</button><a class="btn ghost" href="./">All scenarios</a></div></div>';
+      '<div class="actions"><button class="btn" id="go" type="button">Start at ' + fmt(S.start) + '</button>' +
+      (G && loadRuns().length ? '<button class="btn ghost" id="flowBtn" type="button">Your flowchart (' + loadRuns().length + (loadRuns().length === 1 ? ' run' : ' runs') + ')</button>' : '') +
+      '<a class="btn ghost" href="./">All scenarios</a></div></div>';
     $('#go').onclick = play;
+    if ($('#flowBtn')) $('#flowBtn').onclick = flowScreen;
     $('#go').focus({ preventScroll: true });
   }
 
@@ -128,7 +237,7 @@
 
   function pick(nid, c) {
     $('#choices').innerHTML = '';
-    st.path.push({ at: st.t, node: nid, text: c.say || c.does, tag: c.tag || '' });
+    st.path.push({ at: st.t, node: nid, c: S.nodes[nid].choices.indexOf(c), text: c.say || c.does, tag: c.tag || '' });
     if (c.say) addMsg({ from: 'you', text: c.say });
     else if (!c.quiet) addMsg({ sys: 'You ' + c.does.charAt(0).toLowerCase() + c.does.slice(1).replace(/\s*\(.*\)$/, '') + '.' });
     st.t += c.cost || 0;
@@ -140,6 +249,7 @@
   /* ---------- debrief ---------- */
   function debrief() {
     var d = S.debrief(st, api), c = S.cast;
+    if (!st.saved) { recordRun(d); st.saved = true; }
     var store = 'judgment-sim:' + S.id + ':reflect';
     var saved = {}; try { saved = JSON.parse(localStorage.getItem(store) || '{}'); } catch (e) {}
     var html = '<div class="panel debrief"><div class="eyebrow" style="font:800 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)">Debrief · ' + esc(S.title) + '</div>' +
@@ -154,6 +264,7 @@
         return '<div class="marker"><div class="top"><span>' + esc(m.name) + '</span><span class="dots" role="img" aria-label="' + m.score + ' of 3">' + [1, 2, 3].map(function (n) { return '<i class="' + (n <= m.score ? 'on' : '') + '"></i>'; }).join('') + '</span></div><p>' + md(m.note) + '</p></div>';
       }).join('') + '</div>' +
       '<h3>Your path</h3><ol class="path">' + st.path.map(function (p) { return '<li><time>' + fmt(p.at) + '</time>' + md(p.text) + '</li>'; }).join('') + '</ol>' +
+      (G ? '<section class="flow" id="flow" aria-labelledby="flow-h"></section>' : '') +
       '<h3>What an experienced engineer did</h3><p class="small muted">At each turning point: your move, theirs, and why. Green where you matched.</p>' +
       d.experts.map(function (x) {
         return '<div class="expert ' + (x.match ? 'match' : 'miss') + '"><h4>' + esc(x.moment) + '</h4><dl><dt>You</dt><dd>' + md(x.you) + '</dd><dt>Expert</dt><dd>' + md(x.expert) + '</dd><dt>Why</dt><dd>' + md(x.why) + '</dd></dl></div>';
@@ -163,6 +274,7 @@
       '<p class="small muted">Saved in this browser only. Nothing is sent anywhere.</p></div>' +
       '<div class="actions"><button class="btn" type="button" id="again">Play again</button><button class="btn ghost" type="button" id="dl">Download my debrief (.md)</button><a class="btn ghost" href="./">All scenarios</a></div></div>';
     $('#app').innerHTML = html;
+    flowMount('last');
     window.scrollTo(0, 0);
     document.querySelectorAll('.reflect textarea').forEach(function (t) {
       t.addEventListener('input', function () { saved[t.dataset.k] = t.value; try { localStorage.setItem(store, JSON.stringify(saved)); } catch (e) {} });

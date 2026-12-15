@@ -25,6 +25,7 @@ A scenario is one JavaScript file in `scenarios/` that registers itself on `wind
   trust: { key: 50 },               // starting trust, 0–100, hidden while playing
   nodes: {
     id: {
+      label: 'Short scene name',     // shown on the flowchart (required)
       enter(s, api) {},             // optional: runs on arrival
       msgs: [ { from: 'key', text }, { sys }, { evidence, label, note } ],  // or a function of state
       ask: 'Prompt above the choices',
@@ -42,6 +43,16 @@ A scenario is one JavaScript file in `scenarios/` that registers itself on `wind
 - `s.flags` holds anything you want to remember; `s.path` is the list of choices so far.
 
 Add the file to `play.html` with a `<script>` tag, and a card to `index.html`.
+
+## The flowchart
+
+Each scenario has a generated graph, `scenarios/<id>.graph.js`, listing every scene, every choice between scenes, and every ending. Regenerate it whenever you change the scenario, and add it to `play.html` after the scenario's script:
+
+```bash
+node tools/walk.js <id> --graph
+```
+
+The walk refuses to write a graph while any path has an error, and every node needs a `label`. Each ending node must set `s.flags.outcome` in `enter`, so the graph knows which ending it is.
 
 ## Before you publish
 
