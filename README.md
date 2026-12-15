@@ -35,6 +35,7 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `scenarios/*.js`: one file per scenario
 - `docs/playtest.md`: how to run playtests, and what counts as success
 - `docs/writing-scenarios.md`: how to write a new scenario
+- `docs/roadmap.md`: the planned scenarios, and an outline of the next one
 
 ## Privacy
 
