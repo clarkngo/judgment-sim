@@ -23,6 +23,8 @@ Six scenarios follow what a new AI engineer builds, in order, from a single agen
 
 They can be played in any order; 6 works best last. The plan behind them is in `docs/roadmap.md`.
 
+A second series, for people preparing for Microsoft’s **AI-901: Azure AI Fundamentals** exam, is being planned in `docs/roadmap-azure-ai-fundamentals.md`. judgment-sim is not affiliated with or endorsed by Microsoft.
+
 ## How it works
 
 - **A private brief.** You know one thing others don't.
@@ -56,6 +58,7 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `.github/ISSUE_TEMPLATE/playtest.md`: the issue template for logging a playtest session
 - `docs/writing-scenarios.md`: how to write a new scenario
 - `docs/roadmap.md`: the six scenarios and what each one plants
+- `docs/roadmap-azure-ai-fundamentals.md`: the planned AI-901 series
 
 ## Privacy
 

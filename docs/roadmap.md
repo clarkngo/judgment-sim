@@ -4,6 +4,8 @@ Six scenarios that follow what a new AI engineer actually builds, in order: an a
 
 The technical failure is the easy part to learn elsewhere. These scenarios are about the hour after you notice it.
 
+A second series, the **Azure AI Fundamentals track**, is planned in `roadmap-azure-ai-fundamentals.md`.
+
 | # | Scenario | The layer | Planted problem | The pressure | Status |
 |---|---|---|---|---|---|
 | 1 | **The demo is at 3 pm** | An agent that calls tools | The tool fails and the agent answers “on time” anyway | A manager’s promise, a teammate’s code, a client in the room | Playable |
