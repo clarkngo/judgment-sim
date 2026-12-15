@@ -1,18 +1,28 @@
-// Usage: node tools/walk.js <scenario-id>   (large scenarios: node --max-old-space-size=8192 tools/walk.js <id>)
+// Usage:
+//   node tools/walk.js <scenario-id>           check every path reaches the debrief
+//   node tools/walk.js <scenario-id> --graph   ...and write scenarios/<id>.graph.js for the flowchart
+// Large scenarios need more memory: node --max-old-space-size=8192 tools/walk.js <id>
+//
 // Exhaustive walk with memoisation: two runs that reach the same node with the same
-// state (time, flags, visits, trust, first choice) have identical futures, so we count
-// their paths once. Every distinct reachable state is still visited and debriefed.
+// state (time, flags, visits, trust, first choice) have identical futures, so their
+// paths are counted once. Every distinct reachable state is still visited and debriefed.
+// The walk mirrors go()/pick() in assets/engine.js, including the out-of-time redirect.
 const fs = require('fs'), path = require('path');
 const id = process.argv[2] || 'demo-at-3';
+const writeGraph = process.argv.includes('--graph');
 const root = path.join(__dirname, '..');
 global.window = {};
 eval(fs.readFileSync(path.join(root, 'scenarios', id + '.js'), 'utf8'));
 const S = window.JS_SCENARIOS[id];
-const memo = new Map(); let errors = [], nodes = new Set(), ends = 0, trustBad = 0;
-let best = -1, worst = 99, outcomes = {};
+if (!S) { console.error('No scenario ' + id); process.exit(1); }
+
+const memo = new Map(), nodes = new Set(), edges = new Map(), endingNode = {}, outcomeMeta = {};
+let errors = [], ends = 0, trustBad = 0, best = -1, worst = 99;
 const clone = st => JSON.parse(JSON.stringify(st));
 const mkApi = st => ({ trust: (k, d) => { st.trust[k] = Math.max(0, Math.min(100, st.trust[k] + d)); }, fmt: m => m });
 const key = (nid, st) => nid + '|' + st.t + '|' + JSON.stringify(st.flags) + '|' + JSON.stringify(st.visits) + '|' + JSON.stringify(st.trust) + '|' + (st.path[0] ? st.path[0].text : '');
+const redirect = (nid, st) => (nid !== 'END' && st.t >= S.deadline && S.nodes[nid] && !S.nodes[nid].final) ? S.late : nid;
+
 function arrive(st, nid) {
   if (nid === 'END') {
     ends++;
@@ -24,19 +34,24 @@ function arrive(st, nid) {
       d.experts.forEach(x => { if (!x.you || !x.expert || !x.why) throw new Error('empty expert field ' + x.moment); });
       Object.keys(S.trust).forEach(k => { if (st.trust[k] < 0 || st.trust[k] > 100) trustBad++; });
       const sc = d.markers.reduce((a, m) => a + m.score, 0);
-      best = Math.max(best, sc); worst = Math.min(worst, sc); outcomes[st.flags.outcome] = 1;
+      best = Math.max(best, sc); worst = Math.min(worst, sc);
+      if (!st.flags.outcome) throw new Error('flags.outcome not set');
+      outcomeMeta[st.flags.outcome] = { title: d.outcome.title, color: d.outcome.color };
     } catch (e) { errors.push(e.message + ' flags=' + JSON.stringify(st.flags)); }
     return 1;
   }
-  if (st.t >= S.deadline && S.nodes[nid] && !S.nodes[nid].final) nid = S.late;
+  nid = redirect(nid, st);
   const k = key(nid, st); if (memo.has(k)) return memo.get(k);
   const node = S.nodes[nid];
   if (!node) { errors.push('missing node ' + nid); return 0; }
+  if (!node.label) errors.push('node has no label: ' + nid);
   nodes.add(nid);
   let n = 0;
   try {
     st.visits[nid] = (st.visits[nid] || 0) + 1;
+    const before = st.flags.outcome;
     if (node.enter) node.enter(st, mkApi(st));
+    if (st.flags.outcome && st.flags.outcome !== before) endingNode[st.flags.outcome] = nid;
     const msgs = (typeof node.msgs === 'function' ? node.msgs(st, mkApi(st)) : (node.msgs || [])).filter(Boolean);
     msgs.forEach(m => { if (m.from && m.from !== 'you' && !S.cast[m.from]) throw new Error('unknown speaker ' + m.from); });
     const list = (node.choices || []).filter(c => !c.show || c.show(st));
@@ -46,12 +61,36 @@ function arrive(st, nid) {
       s2.path.push({ text: c.say || c.does });
       s2.t += c.cost || 0;
       if (c.effect) c.effect(s2, a2);
-      n += arrive(s2, typeof c.next === 'function' ? c.next(s2) : c.next);
+      const nx = typeof c.next === 'function' ? c.next(s2) : c.next;
+      const to = redirect(nx, s2), ek = nid + '>' + to;
+      if (!edges.has(ek)) edges.set(ek, new Set());
+      edges.get(ek).add(node.choices.indexOf(c));
+      n += arrive(s2, nx);
     });
   } catch (e) { errors.push(e.message + ' at ' + nid); }
   memo.set(k, n); return n;
 }
+
 const trust = {}; Object.keys(S.trust).forEach(k => trust[k] = S.trust[k]);
 const paths = arrive({ t: S.start, trust, flags: {}, path: [], notes: [], visits: {} }, S.first);
 const unreached = Object.keys(S.nodes).filter(n => !nodes.has(n));
-console.log(JSON.stringify({ id, paths, distinctStates: memo.size, distinctEndings: ends, nodesReached: nodes.size, nodesDefined: Object.keys(S.nodes).length, unreached, errorCount: errors.length, errors: errors.slice(0, 5), trustOutOfRange: trustBad, best, worst, outcomes: Object.keys(outcomes) }));
+console.log(JSON.stringify({ id, paths, distinctStates: memo.size, distinctEndings: ends, nodesReached: nodes.size, nodesDefined: Object.keys(S.nodes).length, unreached, errorCount: errors.length, errors: errors.slice(0, 5), trustOutOfRange: trustBad, best, worst, outcomes: Object.keys(outcomeMeta) }));
+
+if (writeGraph) {
+  if (errors.length) { console.error('Not writing a graph: fix the errors first.'); process.exit(1); }
+  const G = {
+    first: S.first,
+    nodes: {},
+    edges: [...edges].map(([k, cs]) => { const [from, to] = k.split('>'); return { from, to, c: [...cs].sort() }; }),
+    endings: {}
+  };
+  Object.keys(S.nodes).filter(n => nodes.has(n)).forEach(n => { G.nodes[n] = { label: S.nodes[n].label }; });
+  Object.keys(outcomeMeta).forEach(o => {
+    G.endings[o] = Object.assign({ node: endingNode[o] }, outcomeMeta[o]);
+    if (endingNode[o]) G.nodes[endingNode[o]].ending = o;
+  });
+  const out = '/* Generated by `node tools/walk.js ' + id + ' --graph`. Do not edit; regenerate after changing the scenario. */\n' +
+    "(window.JS_GRAPHS = window.JS_GRAPHS || {})['" + id + "'] = " + JSON.stringify(G) + ';\n';
+  fs.writeFileSync(path.join(root, 'scenarios', id + '.graph.js'), out);
+  console.log('wrote scenarios/' + id + '.graph.js: ' + Object.keys(G.nodes).length + ' scenes, ' + G.edges.length + ' edges, ' + Object.keys(G.endings).length + ' endings');
+}
