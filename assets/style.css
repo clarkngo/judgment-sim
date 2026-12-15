@@ -37,9 +37,10 @@ h1,h2,h3{font-family:var(--serif);line-height:1.2}
 .hero .eyebrow{font:800 .75rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .hero h1{font-size:clamp(2rem,5vw,3.1rem);margin:.3rem 0 .6rem;max-width:20ch}
 .hero p.lede{font-size:1.12rem;color:var(--muted);max-width:44rem}
+.series{margin:1.4rem 0 .2rem;font-size:1.2rem}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1rem;margin:1.2rem 0 2rem}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
-.card h3{margin:.1rem 0 .4rem;font-size:1.25rem}
+.card h3,.card h4{margin:.1rem 0 .4rem;font-size:1.25rem}
 .card .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
 .tag{font:700 .7rem var(--sans);letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:.1rem .55rem;color:var(--muted)}
 .card.soon{opacity:.75;border-style:dashed}
@@ -141,6 +142,7 @@ ol.path{padding-left:1.2rem;font-size:.92rem}ol.path li{margin-bottom:.3rem}ol.p
 @media (max-width:560px){.expert dl{grid-template-columns:1fr}}
 .expert dt{font-weight:700;color:var(--muted)}.expert dd{margin:0}
 .expert.match{border-left:5px solid var(--good)}.expert.miss{border-left:5px solid var(--warn)}
+.objectives{margin:.2rem 0 0;padding-left:1.2rem;font-size:.95rem}.objectives li{margin:.25rem 0}
 .reflect label{display:block;font-weight:700;margin:.9rem 0 .3rem}
 .reflect textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius:10px;padding:.6rem .7rem;font:inherit;background:var(--paper);color:var(--ink)}
 .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}

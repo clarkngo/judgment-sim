@@ -23,6 +23,7 @@ A scenario is one JavaScript file in `scenarios/` that registers itself on `wind
   setting: ['…'], brief: ['…'],     // paragraphs; **bold** and *italic* allowed
   cast: { key: { name, initials, role, color, history } },  // history: one line of shared past, shown in the brief
   trust: { key: 50 },               // starting trust, 0–100, hidden while playing
+  objectives: { title, note, items: ['…'] },  // optional: exam objectives listed in the debrief
   nodes: {
     id: {
       label: 'Short scene name',     // shown on the flowchart (required)

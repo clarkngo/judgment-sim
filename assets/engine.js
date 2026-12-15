@@ -296,6 +296,7 @@
       d.experts.map(function (x) {
         return '<div class="expert ' + (x.match ? 'match' : 'miss') + '"><h4>' + esc(x.moment) + '</h4><dl><dt>You</dt><dd>' + md(x.you) + '</dd><dt>Expert</dt><dd>' + md(x.expert) + '</dd><dt>Why</dt><dd>' + md(x.why) + '</dd></dl></div>';
       }).join('') +
+      (S.objectives ? '<h3>' + esc(S.objectives.title || 'Exam objectives this touched') + '</h3>' + (S.objectives.note ? '<p class="small muted">' + md(S.objectives.note) + '</p>' : '') + '<ul class="objectives">' + S.objectives.items.map(function (o) { return '<li>' + md(o) + '</li>'; }).join('') + '</ul>' : '') +
       '<h3>Reflect (no AI, a few minutes)</h3><div class="reflect">' +
       S.reflect.map(function (q, k) { return '<label for="r' + k + '">' + esc(q) + '</label><textarea id="r' + k + '" data-k="' + k + '">' + esc(saved[k] || '') + '</textarea>'; }).join('') +
       '<p class="small muted">Saved in this browser only. Nothing is sent anywhere.</p></div>' +
@@ -312,6 +313,7 @@
       Object.keys(S.trust).forEach(function (k) { lines.push('- ' + c[k].name + ': ' + st.trust[k] + ' (' + (st.trust[k] - S.trust[k] >= 0 ? '+' : '') + (st.trust[k] - S.trust[k]) + ')'); });
       lines.push('', '## Behaviour markers (0–3)'); d.markers.forEach(function (m) { lines.push('- ' + m.name + ': ' + m.score + '. ' + m.note.replace(/\*/g, '')); });
       lines.push('', '## Path'); st.path.forEach(function (p) { lines.push('- ' + fmt(p.at) + ' ' + p.text.replace(/\*/g, '')); });
+      if (S.objectives) { lines.push('', '## ' + (S.objectives.title || 'Exam objectives this touched')); S.objectives.items.forEach(function (o) { lines.push('- ' + o.replace(/\*/g, '')); }); }
       lines.push('', '## Reflection'); S.reflect.forEach(function (q, k) { lines.push('', '**' + q + '**', '', saved[k] || '_(blank)_'); });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/markdown' }));
