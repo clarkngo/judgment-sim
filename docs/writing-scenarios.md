@@ -1,0 +1,47 @@
+# Writing a scenario
+
+A scenario is one JavaScript file in `scenarios/` that registers itself on `window.JS_SCENARIOS`. The engine (`assets/engine.js`) plays it and shows the debrief. Look at `scenarios/demo-at-3.js` for a complete example.
+
+## Design rules
+
+1. **One planted problem, findable in under 10 minutes.** The player has to *choose* to look in the right place. A passing check that can't find the problem is a good decoy.
+2. **Each person has a pressure of their own.** The manager has a promise to keep, the teammate has their own code to defend, and the client has customers waiting. The conflict comes from these, not from villains.
+3. **Every action costs time.** The clock forces a trade-off between checking and acting.
+4. **Trust stays hidden while you play.** Players should read people, not meters. Trust is revealed in the debrief.
+5. **No single right answer, but an expert path.** Several paths should be reasonable. The debrief shows what an experienced practitioner did and *why*.
+6. **Score behaviour, not outcome.** A player can lose the client and still show good judgment, and the markers should say so.
+7. **Fictional people and companies only.** Write with practitioners, but change every name and detail.
+
+## Shape of the file
+
+```js
+(window.JS_SCENARIOS = window.JS_SCENARIOS || {})['my-id'] = {
+  id, title, length, company, channel,
+  start, deadline, deadlineLabel,   // minutes since midnight
+  first: 'start', late: 'late',     // first node; node to jump to when time runs out
+  setting: ['…'], brief: ['…'],     // paragraphs; **bold** and *italic* allowed
+  cast: { key: { name, initials, role, color } },
+  trust: { key: 50 },               // starting trust, 0–100, hidden while playing
+  nodes: {
+    id: {
+      enter(s, api) {},             // optional: runs on arrival
+      msgs: [ { from: 'key', text }, { sys }, { evidence, label, note } ],  // or a function of state
+      ask: 'Prompt above the choices',
+      final: true,                  // optional: the out-of-time redirect doesn't apply
+      choices: [ { say | does, cost, show(s), effect(s, api), next: 'id' | fn | 'END', tag, quiet } ]
+    }
+  },
+  debrief(s) { return { outcome: { title, text, color }, markers: [ { name, score 0–3, note } ], experts: [ { moment, you, expert, why, match } ] }; },
+  reflect: ['question', '…']
+};
+```
+
+- `say` is something the player says; `does` is an action (shown as "You …").
+- `api.trust(key, delta)` changes a person's trust.
+- `s.flags` holds anything you want to remember; `s.path` is the list of choices so far.
+
+Add the file to `play.html` with a `<script>` tag, and a card to `index.html`.
+
+## Before you publish
+
+Check that every path ends: run every combination of choices and confirm each one reaches the debrief without errors. The `demo-at-3` scenario has 16,137 paths.

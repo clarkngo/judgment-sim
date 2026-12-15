@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>judgment-sim · Practise the hard moments at work before they happen</title>
+<meta name="description" content="Short, high-stakes workplace scenarios with people who remember what you did, and a debrief at the end. A prototype for building judgment before the job.">
+<link rel="stylesheet" href="assets/style.css?v=3">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="top" aria-label="Site"><a class="brand" href="./" aria-current="page">judgment<span>-sim</span></a><a href="#scenarios">Scenarios</a><a href="#how">How it works</a><a href="https://github.com/clarkngo/judgment-sim">GitHub</a></nav>
+  <main id="main">
+  <header class="hero">
+    <div class="eyebrow">Prototype · testing the idea</div>
+    <h1>Practise the hard moments at work before they happen.</h1>
+    <p class="lede">Pilots train for engine failures in a simulator long before they meet one in the air. Most of us meet our first “the demo is in an hour and it’s broken” moment on the job. These are short scenarios with high stakes, office politics and people who remember what you did, followed by a debrief that shows what an experienced practitioner would have done.</p>
+    <p><a class="btn" href="play.html?s=demo-at-3">Play “The demo is at 3 pm”</a></p>
+  </header>
+
+  <section class="block" id="scenarios" aria-labelledby="sc-h">
+    <h2 id="sc-h">Scenarios</h2>
+    <div class="cards">
+      <article class="card">
+        <h3><a href="play.html?s=demo-at-3">The demo is at 3 pm</a></h3>
+        <p>Your team’s AI agent goes in front of a key client in an hour. Your manager has promised it handles everything. You have a nagging doubt.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">AI engineering</span><span class="tag">Evaluating AI output</span><span class="tag">Speaking up</span><span class="tag">Client honesty</span></div>
+      </article>
+      <article class="card soon">
+        <h3>Coming next</h3>
+        <p>Ideas being written with practitioners: the teammate whose code is clearly AI-generated and wrong; the stakeholder who keeps moving the goalposts; the safety concern on the shop floor that nobody wants to hear the day before an audit.</p>
+        <div class="tags"><span class="tag">Suggest one on GitHub</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="how" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="steps">
+      <li><b>A private brief</b>You get the situation, plus one thing only you know. The tension comes from hidden information, as it does at work.</li>
+      <li><b>The clock runs</b>Every action costs minutes. Checking more means less time to act. There’s no score on screen.</li>
+      <li><b>People remember</b>Your manager, teammate and client react to what you do, and their trust carries through to the end.</li>
+      <li><b>The debrief</b>What happened, how you did on five behaviours, your path, and what an experienced practitioner did at each turning point, and why.</li>
+    </ol>
+  </section>
+
+  <section class="block" aria-labelledby="why-h">
+    <h2 id="why-h">Why this might work</h2>
+    <p>The design borrows from fields that already train judgment under pressure. Whether it works here is what this prototype is for.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Design sources"><table class="t">
+      <thead><tr><th scope="col">Idea</th><th scope="col">Where it comes from</th><th scope="col">How it shows up here</th></tr></thead>
+      <tbody>
+        <tr><td>Train the people side, not just the technical side</td><td>Crew Resource Management and Line-Oriented Flight Training in aviation; TeamSTEPPS in healthcare</td><td>Scenarios turn on speaking up, disagreeing with evidence and owning mistakes, not only on the bug</td></tr>
+        <tr><td>Many short cases build pattern recognition</td><td>Gary Klein’s recognition-primed decision research; tactical decision games; the ShadowBox method</td><td>Ten-minute scenarios, with what an expert did at each turning point</td></tr>
+        <tr><td>Hidden, partly conflicting goals</td><td>Negotiation role-plays with confidential instructions</td><td>A private brief; characters with their own pressures</td></tr>
+        <tr><td>The debrief is where learning happens</td><td>Simulation-based medical education</td><td>Behaviour markers, your path, expert comparison and reflection</td></tr>
+        <tr><td>Rate behaviour, not outcome</td><td>Non-technical skills ratings (NOTECHS) for flight crews</td><td>Five behaviour markers, scored 0–3, separate from how it turned out</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="block" aria-labelledby="test-h">
+    <h2 id="test-h">What we’re testing</h2>
+    <ul>
+      <li>Is it engaging enough that people want to replay it and try a different path?</li>
+      <li>Does it feel real enough? Do the pressures (the clock, the manager, the teammate) feel like work?</li>
+      <li>Do players find the planted problem? What makes them look, or not?</li>
+      <li>Does the debrief change what people say they would do next time?</li>
+    </ul>
+    <p class="small muted">The plan for playtests is in <a href="https://github.com/clarkngo/judgment-sim/blob/main/docs/playtest.md">docs/playtest.md</a>. Nothing you type is sent anywhere: the game runs in your browser.</p>
+  </section>
+  </main>
+  <footer>
+    <p>A prototype by Clark Ngo. All people and companies in the scenarios are fictional. Scenario text and design: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT. <a href="https://github.com/clarkngo/judgment-sim">Source on GitHub</a>.</p>
+  </footer>
+</div>
+</body>
+</html>
