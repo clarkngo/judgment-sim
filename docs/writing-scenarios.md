@@ -6,11 +6,12 @@ A scenario is one JavaScript file in `scenarios/` that registers itself on `wind
 
 1. **One planted problem, findable in under 10 minutes.** The player has to *choose* to look in the right place. A passing check that can't find the problem is a good decoy.
 2. **Each person has a pressure of their own.** The manager has a promise to keep, the teammate has their own code to defend, and the client has customers waiting. The conflict comes from these, not from villains.
-3. **Every action costs time.** The clock forces a trade-off between checking and acting.
-4. **Trust stays hidden while you play.** Players should read people, not meters. Trust is revealed in the debrief.
-5. **No single right answer, but an expert path.** Several paths should be reasonable. The debrief shows what an experienced practitioner did and *why*.
-6. **Score behaviour, not outcome.** A player can lose the client and still show good judgment, and the markers should say so.
-7. **Fictional people and companies only.** Write with practitioners, but change every name and detail.
+3. **Each person has a history with you.** One line each in the brief (who backs you, who is touchy about what, who arrives sceptical), starting trust to match, and two or three moments where it pays off. Keep it to one line: the history is felt in how people talk, not explained.
+4. **Every action costs time.** The clock forces a trade-off between checking and acting.
+5. **Trust stays hidden while you play.** Players should read people, not meters. Trust is revealed in the debrief.
+6. **No single right answer, but an expert path.** Several paths should be reasonable. The debrief shows what an experienced practitioner did and *why*.
+7. **Score behaviour, not outcome.** A player can lose the client and still show good judgment, and the markers should say so.
+8. **Fictional people and companies only.** Write with practitioners, but change every name and detail.
 
 ## Shape of the file
 
@@ -20,7 +21,7 @@ A scenario is one JavaScript file in `scenarios/` that registers itself on `wind
   start, deadline, deadlineLabel,   // minutes since midnight
   first: 'start', late: 'late',     // first node; node to jump to when time runs out
   setting: ['…'], brief: ['…'],     // paragraphs; **bold** and *italic* allowed
-  cast: { key: { name, initials, role, color } },
+  cast: { key: { name, initials, role, color, history } },  // history: one line of shared past, shown in the brief
   trust: { key: 50 },               // starting trust, 0–100, hidden while playing
   nodes: {
     id: {

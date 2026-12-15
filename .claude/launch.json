@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "judgment-sim",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "3346"],
+      "port": 3346
+    }
+  ]
+}
