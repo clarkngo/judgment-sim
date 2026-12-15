@@ -226,14 +226,41 @@
     var list = (node.choices || []).filter(function (c) { return !c.show || c.show(st); });
     // Focus the prompt, not the first option, so no answer looks pre-selected.
     var q = document.createElement('div'); q.className = 'q'; q.tabIndex = -1; q.textContent = node.ask || 'Your move.'; box.appendChild(q);
-    setTimeout(function () { q.focus({ preventScroll: true }); }, 0);
+    var keys = list.length <= 9;
+    if (keys) { var h = document.createElement('p'); h.className = 'keyhint'; h.textContent = 'Press 1' + (list.length > 1 ? '–' + list.length : '') + ' to answer, or use ↑ ↓ and Enter.'; box.appendChild(h); }
     list.forEach(function (c, k) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'choice' + (c.does ? ' act' : '');
-      b.innerHTML = '<span class="lead">' + md(c.does || c.say) + '</span>' + (c.cost ? '<span class="cost">' + c.cost + ' min</span>' : '');
+      b.innerHTML = (keys ? '<span class="key" aria-hidden="true">' + (k + 1) + '</span>' : '') + '<span class="lead">' + md(c.does || c.say) + '</span>' + (c.cost ? '<span class="cost">' + c.cost + ' min</span>' : '');
+      if (keys) b.setAttribute('aria-keyshortcuts', String(k + 1));
       b.onclick = function () { if (!busy) pick(nid, c); };
       box.appendChild(b);
     });
+    // Bring the options into view (on a phone they're often below the fold), then focus the prompt.
+    setTimeout(function () {
+      box.scrollIntoView({ block: box.offsetHeight > innerHeight ? 'start' : 'nearest', behavior: fast ? 'instant' : 'smooth' });
+      q.focus({ preventScroll: true });
+    }, 0);
   }
+
+  // Keyboard: 1–9 picks an option; arrow keys, Home and End move between options.
+  document.addEventListener('keydown', function (e) {
+    var box = $('#choices');
+    if (!box || busy || e.altKey || e.ctrlKey || e.metaKey) return;
+    var bs = Array.prototype.slice.call(box.querySelectorAll('.choice'));
+    if (!bs.length || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+    if (/^[1-9]$/.test(e.key) && bs.length <= 9) {
+      var b = bs[+e.key - 1];
+      if (b) { e.preventDefault(); b.focus({ preventScroll: true }); b.click(); }
+      return;
+    }
+    if (!box.contains(document.activeElement)) return;
+    var i = bs.indexOf(document.activeElement), n = bs.length, to = -1;
+    if (e.key === 'ArrowDown') to = i < 0 ? 0 : (i + 1) % n;
+    else if (e.key === 'ArrowUp') to = i < 0 ? n - 1 : (i - 1 + n) % n;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = n - 1;
+    if (to >= 0) { e.preventDefault(); bs[to].focus(); }
+  });
 
   function pick(nid, c) {
     $('#choices').innerHTML = '';
