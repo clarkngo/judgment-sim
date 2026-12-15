@@ -23,7 +23,20 @@ Six scenarios follow what a new AI engineer builds, in order, from a single agen
 
 They can be played in any order; 6 works best last. The plan behind them is in `docs/roadmap.md`.
 
-A second series, for people preparing for Microsoft’s **AI-901: Azure AI Fundamentals** exam, is under way: scenarios 1, [Not everyone sounds like the test set](https://clarkngo.github.io/judgment-sim/play.html?s=test-set-voices) (speech to text; inclusiveness and fairness), 2, [Same contract, three summaries](https://clarkngo.github.io/judgment-sim/play.html?s=three-summaries) (model choice and parameters; reliability and safety), 3, [The agent said it was Sam](https://clarkngo.github.io/judgment-sim/play.html?s=agent-sam) (a single agent; transparency), 4, [Our happiest customers](https://clarkngo.github.io/judgment-sim/play.html?s=happiest-customers) (vision and image generation; transparency, reliability and safety), and 5, [Ninety-one percent sure](https://clarkngo.github.io/judgment-sim/play.html?s=ninety-one-percent) (information extraction; privacy and security), are playable, and the plan is in `docs/roadmap-azure-ai-fundamentals.md`. judgment-sim is not affiliated with or endorsed by Microsoft.
+## The Azure AI Fundamentals track
+
+A second series of six, for people preparing for Microsoft’s **AI-901: Azure AI Fundamentals** exam. Each puts one Microsoft Foundry workload and one responsible-AI principle into a workplace decision, and the debrief lists the exam objectives it touched. Each takes about 8 minutes, with two people to work with. judgment-sim is not affiliated with or endorsed by Microsoft.
+
+| # | Scenario | Workload | Principle | What goes wrong |
+|---|---|---|---|---|
+| 1 | [Not everyone sounds like the test set](https://clarkngo.github.io/judgment-sim/play.html?s=test-set-voices) | Speech to text | Inclusiveness, fairness | A pharmacy refill line tests at 96% on the team’s own voices, and does far worse for older callers and some accents |
+| 2 | [Same contract, three summaries](https://clarkngo.github.io/judgment-sim/play.html?s=three-summaries) | Model choice and parameters | Reliability and safety | The same contract gives three renewal dates, because of a temperature you set |
+| 3 | [The agent said it was Sam](https://clarkngo.github.io/judgment-sim/play.html?s=agent-sam) | A single agent | Transparency | A hotel chat agent tells guests it’s a person, and confirms refunds nobody approved |
+| 4 | [Our happiest customers](https://clarkngo.github.io/judgment-sim/play.html?s=happiest-customers) | Vision and image generation | Transparency, reliability and safety | Generated faces appear above real customers’ reviews, and a vision model gets product claims wrong |
+| 5 | [Ninety-one percent sure](https://clarkngo.github.io/judgment-sim/play.html?s=ninety-one-percent) | Information extraction | Privacy and security | Low-confidence invoice fields go straight to payments, and call transcripts keep card numbers |
+| 6 | [Rank them by sentiment](https://clarkngo.github.io/judgment-sim/play.html?s=rank-by-sentiment) | Text analysis | Accountability | A sentiment league table would put the agents on the hardest calls on coaching plans, and leaks customers’ health details |
+
+The plan behind them is in `docs/roadmap-azure-ai-fundamentals.md`.
 
 ## How it works
 
@@ -58,7 +71,7 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `.github/ISSUE_TEMPLATE/playtest.md`: the issue template for logging a playtest session
 - `docs/writing-scenarios.md`: how to write a new scenario
 - `docs/roadmap.md`: the six scenarios and what each one plants
-- `docs/roadmap-azure-ai-fundamentals.md`: the planned AI-901 series
+- `docs/roadmap-azure-ai-fundamentals.md`: the AI-901 series and what each one plants
 
 ## Privacy
 
