@@ -54,6 +54,8 @@ node tools/walk.js <id> --graph
 
 The walk refuses to write a graph while any path has an error, and every node needs a `label`. Each ending node must set `s.flags.outcome` in `enter`, so the graph knows which ending it is.
 
+The flowchart reads left to right, in story order. A scene that two or more loops return to (an "At your desk" hub) is drawn as a shaded phase panel with the scenes on those loops inside it, labelled with the hub's `label`, so give hubs a short place name. All endings share one column; scenes after an ending (a retro, a 9 am review) come after it.
+
 ## Before you publish
 
 Check that every path ends: `node tools/walk.js <id>` runs every combination of choices and confirms each one reaches the debrief without errors, with 5 markers and 6 expert moments, trust within 0–100, and every node reachable. It also prints the best and worst total scores (the expert path should score 15). `demo-at-3` has 16,137 paths; `bot-said-yes` has 1,371,078 (it needs `node --max-old-space-size=8192`).

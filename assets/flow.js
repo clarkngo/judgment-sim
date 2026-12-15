@@ -1,9 +1,10 @@
-/* judgment-sim flowchart: draws a scenario's graph (scenarios/<id>.graph.js) as layered
-   SVG, unlocking scenes you have reached and highlighting the runs you select.
-   No dependencies. Used by assets/engine.js. */
+/* judgment-sim flowchart: draws a scenario's graph (scenarios/<id>.graph.js) as a
+   left-to-right timeline in SVG. Scenes you keep returning to (a desk, an incident)
+   become shaded phase panels; endings line up in one column. Scenes unlock as you reach
+   them, and the runs you select are highlighted. No dependencies. Used by assets/engine.js. */
 (function () {
   'use strict';
-  var BW = 160, BH = 52, GX = 22, GY = 70, PAD = 24, DW = 14;
+  var BW = 160, BH = 52, GX = 64, GY = 18, PAD = 24, DW = 10, PP = 12, PT = 30, PG = 40;
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -20,61 +21,117 @@
   }
 
   // Story order: edges that loop back (found by depth-first search, e.g. "back to your
-  // desk") are drawn as a tag, not a line. The rest form a DAG, layered by longest path
-  // from the first scene, so a scene always sits below everything that can lead to it.
+  // desk") are not drawn as lines. The rest form a DAG, put in columns by longest path
+  // from the first scene, so a scene always sits right of everything that can lead to it.
+  // All endings share one column. A scene that two or more loops return to is a phase:
+  // it and the scenes on those loops get a shaded panel.
   function layout(G) {
-    var ids = Object.keys(G.nodes), fwd = {}, back = {}, state = {}, layer = {}, indeg = {};
-    ids.forEach(function (i) { fwd[i] = []; indeg[i] = 0; });
-    G.edges.forEach(function (e) { if (e.to !== 'END' && fwd[e.from] && fwd[e.to]) fwd[e.from].push(e.to); });
+    var ids = Object.keys(G.nodes), fwd = {}, rev = {}, back = {}, state = {}, layer = {}, indeg = {}, topo = [];
+    ids.forEach(function (i) { fwd[i] = []; rev[i] = []; indeg[i] = 0; });
+    G.edges.forEach(function (e) { if (e.to !== 'END' && fwd[e.from] && fwd[e.to] && fwd[e.from].indexOf(e.to) < 0) fwd[e.from].push(e.to); });
     (function dfs(u) {
       state[u] = 1;
       fwd[u].forEach(function (v) { if (state[v] === 1) back[u + '>' + v] = 1; else if (!state[v]) dfs(v); });
       state[u] = 2;
     })(G.first);
-    ids.forEach(function (u) { fwd[u].forEach(function (v) { if (!back[u + '>' + v]) indeg[v]++; }); });
+    ids.forEach(function (u) { fwd[u].forEach(function (v) { if (!back[u + '>' + v]) { indeg[v]++; rev[v].push(u); } }); });
     var q = ids.filter(function (i) { return !indeg[i]; });
-    q.forEach(function (i) { layer[i] = 0; });
-    while (q.length) {
-      var u = q.shift();
-      fwd[u].forEach(function (v) {
-        if (back[u + '>' + v]) return;
-        layer[v] = Math.max(layer[v] || 0, layer[u] + 1);
-        if (--indeg[v] === 0) q.push(v);
-      });
+    while (q.length) { var u = q.shift(); topo.push(u); fwd[u].forEach(function (v) { if (!back[u + '>' + v] && --indeg[v] === 0) q.push(v); }); }
+    ids.forEach(function (i) { if (topo.indexOf(i) < 0) topo.push(i); });
+    var isEnd = function (n) { return !!G.nodes[n].ending; }, E = 0;
+    function place(min) {
+      topo.forEach(function (n) { layer[n] = Math.max(min(n), rev[n].reduce(function (a, p) { return Math.max(a, layer[p] + 1); }, 0)); });
     }
-    // Long edges get a waypoint in every layer they cross, so they route between boxes
-    // instead of running behind them (the usual layered-graph technique).
-    ids.forEach(function (i) { if (layer[i] === undefined) layer[i] = 0; });
-    var nL = Math.max.apply(null, ids.map(function (i) { return layer[i]; })) + 1, layers = [], w = {}, preds = {}, routes = {};
+    place(function () { return 0; });
+    ids.forEach(function (n) { if (isEnd(n)) E = Math.max(E, layer[n]); });
+    place(function (n) { return isEnd(n) ? E : 0; });
+
+    // Phases: for each scene with 2+ loops back into it, the scenes on those loops.
+    var phase = {}, phases = [];
+    var hubs = {};
+    Object.keys(back).forEach(function (k) { var h = k.split('>')[1], f = k.split('>')[0]; (hubs[h] = hubs[h] || []).push(f); });
+    Object.keys(hubs).forEach(function (h) {
+      if (phase[h] !== undefined) return;
+      var mem = {}; mem[h] = 1;
+      hubs[h].forEach(function (f) {
+        var st = [f];
+        while (st.length) { var n = st.pop(); if (mem[n] || layer[n] <= layer[h] || isEnd(n) || phase[n] !== undefined) continue; mem[n] = 1; rev[n].forEach(function (p) { st.push(p); }); }
+      });
+      var list = Object.keys(mem);
+      if (list.length < 3) return;
+      var pi = phases.length; phases.push({ hub: h, label: G.nodes[h].label, nodes: list });
+      list.forEach(function (n) { phase[n] = pi; });
+    });
+
+    // Long edges get a waypoint in every column they cross, so they route between boxes.
+    var nL = Math.max.apply(null, ids.map(function (i) { return layer[i]; })) + 1, layers = [], h = {}, preds = {}, routes = {};
     for (var li = 0; li < nL; li++) layers.push([]);
-    ids.forEach(function (i) { layers[layer[i]].push(i); w[i] = BW; preds[i] = []; });
+    ids.forEach(function (i) { layers[layer[i]].push(i); h[i] = BH; preds[i] = []; });
     G.edges.forEach(function (e) {
       var ek = e.from + '>' + e.to;
-      if (e.to === 'END' || !w[e.from] || !w[e.to] || back[ek] || routes[ek]) return;
-      var chain = [e.from];
+      if (e.to === 'END' || !h[e.from] || !h[e.to] || back[ek] || routes[ek]) return;
+      var chain = [e.from], ph = phase[e.from] !== undefined && phase[e.from] === phase[e.to] ? phase[e.from] : undefined;
       for (var l = layer[e.from] + 1; l < layer[e.to]; l++) {
-        var d = '~' + ek + '~' + l; w[d] = DW; preds[d] = [chain[chain.length - 1]]; layers[l].push(d); chain.push(d);
+        var d = '~' + ek + '~' + l; h[d] = DW; preds[d] = [chain[chain.length - 1]]; layers[l].push(d); chain.push(d);
+        if (ph !== undefined) phase[d] = ph;
       }
       preds[e.to].push(chain[chain.length - 1]); chain.push(e.to);
       routes[ek] = chain;
     });
-    // Order each layer by the average position of its parents, then pack it around them.
+    // Order each column by the average height of its parents, keep each phase together,
+    // then pack it around them, with extra room around phase panels.
     var pos = {};
     layers.forEach(function (L, li) {
       var bc = {}, seq = L.slice();
       L.forEach(function (n) {
-        var xs = preds[n].filter(function (p) { return pos[p]; }).map(function (p) { return pos[p].x; });
-        bc[n] = xs.length ? xs.reduce(function (a, b) { return a + b; }, 0) / xs.length : 0;
+        var ys = preds[n].filter(function (p) { return pos[p]; }).map(function (p) { return pos[p].y; });
+        bc[n] = ys.length ? ys.reduce(function (a, b) { return a + b; }, 0) / ys.length : 0;
       });
       L.sort(function (a, b) { return bc[a] - bc[b] || seq.indexOf(a) - seq.indexOf(b); });
-      var total = L.reduce(function (a, n) { return a + w[n]; }, 0) + (L.length - 1) * GX;
-      var mid = L.reduce(function (a, n) { return a + bc[n]; }, 0) / L.length, x = mid - total / 2;
-      L.forEach(function (n) { pos[n] = { x: x + w[n] / 2, y: PAD + li * (BH + GY) }; x += w[n] + GX; });
+      var out = [], done = {};
+      L.forEach(function (n) {
+        if (done[n]) return;
+        if (phase[n] === undefined) { out.push(n); done[n] = 1; return; }
+        L.forEach(function (m) { if (!done[m] && phase[m] === phase[n]) { out.push(m); done[m] = 1; } });
+      });
+      L.splice.apply(L, [0, L.length].concat(out));
+      var gaps = L.map(function (n, k) {
+        if (!k) return 0;
+        var a = phase[L[k - 1]], b = phase[n];
+        return a === b ? GY : GY + PG + (b !== undefined ? PT : 0);
+      });
+      var total = L.reduce(function (a, n, k) { return a + h[n] + gaps[k]; }, 0);
+      var mid = L.reduce(function (a, n) { return a + bc[n]; }, 0) / L.length, y = mid - total / 2;
+      L.forEach(function (n, k) { y += gaps[k]; pos[n] = { x: PAD + li * (BW + GX) + BW / 2, y: y + h[n] / 2 }; y += h[n]; });
     });
-    var minX = Infinity, maxX = -Infinity;
-    Object.keys(pos).forEach(function (n) { minX = Math.min(minX, pos[n].x - w[n] / 2); maxX = Math.max(maxX, pos[n].x + w[n] / 2); });
-    Object.keys(pos).forEach(function (n) { pos[n].x += PAD - minX; });
-    return { pos: pos, back: back, routes: routes, W: maxX - minX + PAD * 2, H: PAD * 2 + nL * BH + (nL - 1) * GY };
+    // Phase panels: one padded block per column, joined across the gaps between columns.
+    phases.forEach(function (ph, pi) {
+      var cols = {};
+      Object.keys(pos).forEach(function (n) {
+        if (phase[n] !== pi) return;
+        var c = Math.round((pos[n].x - PAD - BW / 2) / (BW + GX)), t = pos[n].y - h[n] / 2, b = pos[n].y + h[n] / 2;
+        cols[c] = cols[c] ? { t: Math.min(cols[c].t, t), b: Math.max(cols[c].b, b) } : { t: t, b: b };
+      });
+      var keys = Object.keys(cols).map(Number).sort(function (a, b) { return a - b; });
+      ph.rects = [];
+      keys.forEach(function (c, k) {
+        var x = PAD + c * (BW + GX) - PP, top = cols[c].t - PP - (k ? 0 : PT);
+        ph.rects.push({ x: x, y: top, w: BW + PP * 2, h: cols[c].b + PP - top });
+        var nx = keys[k + 1];
+        if (nx === c + 1) {
+          var t2 = Math.max(top, cols[nx].t - PP), b2 = Math.min(cols[c].b + PP, cols[nx].b + PP);
+          if (b2 > t2) ph.rects.push({ x: x + BW + PP * 2 - 1, y: t2, w: GX - PP * 2 + 2, h: b2 - t2 });
+        }
+      });
+      ph.labelAt = { x: PAD + keys[0] * (BW + GX), y: cols[keys[0]].t - PP - PT + 19 };
+    });
+    var minY = Infinity, maxY = -Infinity;
+    Object.keys(pos).forEach(function (n) { minY = Math.min(minY, pos[n].y - h[n] / 2); maxY = Math.max(maxY, pos[n].y + h[n] / 2 + 16); });
+    phases.forEach(function (ph) { ph.rects.forEach(function (r) { minY = Math.min(minY, r.y); maxY = Math.max(maxY, r.y + r.h); }); });
+    var dy = PAD - minY;
+    Object.keys(pos).forEach(function (n) { pos[n].y += dy; });
+    phases.forEach(function (ph) { ph.rects.forEach(function (r) { r.y += dy; }); ph.labelAt.y += dy; });
+    return { pos: pos, back: back, routes: routes, phase: phase, phases: phases, W: PAD * 2 + nL * BW + (nL - 1) * GX, H: maxY - minY + PAD * 2 };
   }
 
   // What a set of runs covers: scenes, edges (with counts) and first-visit order.
@@ -95,47 +152,58 @@
      allRuns unlock scenes; shownRuns are highlighted. single: number the steps. */
   function render(G, allRuns, shown, single) {
     var L = layout(G), P = L.pos, seen = coverage(allRuns), on = coverage(shown);
-    var out = [];
-    // Forward edges first, so boxes draw over them.
+    var out = [], edges = [];
+    // Phase panels underneath everything, then edges, then boxes.
+    L.phases.forEach(function (ph) {
+      var known = ph.nodes.some(function (n) { return seen.nodes[n]; }), act = ph.nodes.some(function (n) { return on.nodes[n]; });
+      out.push('<path class="fc-phase' + (act ? ' on' : '') + '" d="' + ph.rects.map(function (r) { return 'M' + r.x + ' ' + r.y + 'h' + r.w + 'v' + r.h + 'h' + -r.w + 'z'; }).join('') + '"/>');
+      out.push('<text class="fc-phlbl" x="' + ph.labelAt.x + '" y="' + ph.labelAt.y + '">' + esc((known ? G.nodes[ph.hub].label : '?').toUpperCase()) + '</text>');
+    });
     Object.keys(L.routes).forEach(function (ek) {
-      var pts = L.routes[ek].map(function (id) { return P[id]; }), cnt = on.edges[ek] || 0;
+      var ids = L.routes[ek], pts = ids.map(function (id) { return P[id]; }), cnt = on.edges[ek] || 0;
       var cls = 'fc-edge' + (cnt ? ' on' : seen.edges[ek] ? ' seen' : ' locked');
-      var d = 'M' + pts[0].x + ' ' + (pts[0].y + BH);
+      var d = 'M' + (pts[0].x + BW / 2) + ' ' + pts[0].y;
       for (var i = 1; i < pts.length; i++) {
-        var a = pts[i - 1], b = pts[i], y1 = a.y + BH, y2 = b.y, dy = (y2 - y1) / 2;
-        d += ' C' + a.x + ' ' + (y1 + dy) + ' ' + b.x + ' ' + (y2 - dy) + ' ' + b.x + ' ' + y2;
-        if (i < pts.length - 1) d += ' L' + b.x + ' ' + (b.y + BH);
+        var a = pts[i - 1], b = pts[i], x1 = a.x + BW / 2, x2 = b.x - BW / 2, dx = (x2 - x1) / 2;
+        d += ' C' + (x1 + dx) + ' ' + a.y + ' ' + (x2 - dx) + ' ' + b.y + ' ' + x2 + ' ' + b.y;
+        if (i < pts.length - 1) d += ' L' + (b.x + BW / 2) + ' ' + b.y;
       }
-      out.push('<path class="' + cls + '" stroke-width="' + (cnt ? Math.min(6, 2 + (cnt - 1) * 0.8) : 1.2) + '" d="' + d + '"/>');
+      edges.push({ on: !!cnt, s: '<path class="' + cls + '" stroke-width="' + (cnt ? Math.min(6, 2 + (cnt - 1) * 0.8) : 1.2) + '" d="' + d + '"/>' });
     });
     // Highlighted edges last among edges, so they sit on top of the faint ones.
-    out.sort(function (a, b) { return (a.indexOf(' on"') > 0) - (b.indexOf(' on"') > 0); });
+    edges.sort(function (a, b) { return a.on - b.on; }).forEach(function (e) { out.push(e.s); });
     Object.keys(G.nodes).forEach(function (n) {
       var p = P[n], g = G.nodes[n], end = g.ending && G.endings[g.ending];
-      var isSeen = !!seen.nodes[n], isOn = !!on.nodes[n], x = p.x - BW / 2, y = p.y;
-      var cls = 'fc-node' + (isOn ? ' on' : isSeen ? ' seen' : ' locked') + (end ? ' end' : '');
-      var stroke = end && isSeen ? ' style="stroke:' + end.color + '"' : '';
+      var isSeen = !!seen.nodes[n], isOn = !!on.nodes[n], x = p.x - BW / 2, y = p.y - BH / 2;
+      var cls = 'fc-node' + (isOn ? ' on' : isSeen ? ' seen' : ' locked') + (end ? ' end' : '') + (n === G.first ? ' first' : '');
       out.push('<g class="' + cls + '" data-n="' + esc(n) + '">');
-      out.push('<rect x="' + x + '" y="' + y + '" width="' + BW + '" height="' + BH + '" rx="9"' + stroke + '/>');
-      if (end) out.push('<text class="fc-cap" x="' + p.x + '" y="' + (y + 13) + '" text-anchor="middle"' + (isSeen ? ' style="fill:' + end.color + '"' : '') + '>ENDING</text>');
+      out.push('<rect x="' + x + '" y="' + y + '" width="' + BW + '" height="' + BH + '" rx="6"/>');
+      if (end && isSeen) out.push('<rect class="fc-stripe" x="' + x + '" y="' + y + '" width="7" height="' + BH + '" rx="3" style="fill:' + end.color + '"/>');
+      var cx = p.x + (end && isSeen ? 3 : 0);
+      if (end) out.push('<text class="fc-cap" x="' + cx + '" y="' + (y + 13) + '" text-anchor="middle"' + (isSeen ? ' style="fill:' + end.color + '"' : '') + '>ENDING</text>');
+      else if (n === G.first) out.push('<text class="fc-cap" x="' + cx + '" y="' + (y + 13) + '" text-anchor="middle">START</text>');
       var lines = isSeen ? wrap(end ? end.title : g.label, 23) : ['?'];
-      var top = y + BH / 2 + (end ? 7 : 4) - (lines.length - 1) * 7;
-      lines.forEach(function (t, i) { out.push('<text class="fc-lbl" x="' + p.x + '" y="' + (top + i * 14) + '" text-anchor="middle">' + esc(t) + '</text>'); });
+      var top = y + BH / 2 + (end || n === G.first ? 7 : 4) - (lines.length - 1) * 7;
+      lines.forEach(function (t, i) { out.push('<text class="fc-lbl" x="' + cx + '" y="' + (top + i * 14) + '" text-anchor="middle">' + esc(t) + '</text>'); });
       if (isOn && (single ? on.order[n] : on.nodes[n] > 1)) {
         var badge = single ? String(on.order[n]) : '×' + on.nodes[n];
         out.push('<circle class="fc-badge" cx="' + (x + 2) + '" cy="' + (y + 2) + '" r="11"/><text class="fc-badget" x="' + (x + 2) + '" y="' + (y + 6) + '" text-anchor="middle">' + badge + '</text>');
       }
-      // Returns to an earlier scene, as a tag under the box.
+      // Returns to an earlier scene: inside a phase, a ↩ beside the box (the panel says
+      // where); elsewhere, a tag under the box naming the scene.
       if (isSeen) {
         var backs = [];
         G.edges.forEach(function (e) {
           if (e.from !== n || e.to === 'END' || !P[e.to] || !L.back[n + '>' + e.to]) return;
           var ek = n + '>' + e.to; if (!seen.edges[ek]) return;
-          backs.push({ label: G.nodes[e.to].label, on: !!on.edges[ek] });
+          backs.push({ to: e.to, label: G.nodes[e.to].label, on: !!on.edges[ek] });
         });
-        if (backs.length) {
-          var t = backs.map(function (b) { return b.label; }).join(', ');
-          out.push('<text class="fc-back' + (backs.some(function (b) { return b.on; }) ? ' on' : '') + '" x="' + p.x + '" y="' + (y + BH + 15) + '" text-anchor="middle">↩ ' + esc(t.length > 26 ? t.slice(0, 25) + '…' : t) + '</text>');
+        var inPh = backs.filter(function (b) { return L.phase[n] !== undefined && L.phases[L.phase[n]].hub === b.to; });
+        var other = backs.filter(function (b) { return inPh.indexOf(b) < 0; });
+        if (inPh.length) out.push('<text class="fc-back' + (inPh.some(function (b) { return b.on; }) ? ' on' : '') + '" x="' + (x + BW + 5) + '" y="' + (p.y + 4) + '">↩</text>');
+        if (other.length) {
+          var t = other.map(function (b) { return b.label; }).join(', ');
+          out.push('<text class="fc-back' + (other.some(function (b) { return b.on; }) ? ' on' : '') + '" x="' + p.x + '" y="' + (y + BH + 13) + '" text-anchor="middle">↩ ' + esc(t.length > 26 ? t.slice(0, 25) + '…' : t) + '</text>');
         }
       }
       out.push('</g>');

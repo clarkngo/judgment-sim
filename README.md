@@ -14,7 +14,7 @@ This is a **prototype for testing the idea**. There is one scenario so far: *The
 - **A running clock.** Every action costs time.
 - **Hidden trust.** Your manager, teammate and client react and remember. You see their trust only at the end.
 - **A debrief.** The outcome, five behaviour markers (0–3), your path, what an expert did at each turning point and why, and a short reflection.
-- **A flowchart of your runs.** Every scene you reach is unlocked; the ones you haven't found stay as dashed boxes. View your first run, any run, the latest, or all of them at once, and download your runs as JSON or save the flowchart as a PDF.
+- **A flowchart of your runs.** A left-to-right timeline of the story, with the places you keep coming back to as shaded phases, the endings lined up at the end, and how much you've explored. Every scene you reach is unlocked; the ones you haven't found stay as dashed boxes. View your first run, any run, the latest, or all of them at once, and download your runs as JSON or save the flowchart as a PDF.
 
 The design borrows from Crew Resource Management and Line-Oriented Flight Training in aviation, TeamSTEPPS in healthcare, Klein's research on recognition-primed decisions, and negotiation role-plays with confidential instructions. See the landing page for details.
 
