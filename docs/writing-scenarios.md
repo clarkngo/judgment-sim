@@ -45,4 +45,6 @@ Add the file to `play.html` with a `<script>` tag, and a card to `index.html`.
 
 ## Before you publish
 
-Check that every path ends: run every combination of choices and confirm each one reaches the debrief without errors. The `demo-at-3` scenario has 16,137 paths.
+Check that every path ends: `node tools/walk.js <id>` runs every combination of choices and confirms each one reaches the debrief without errors, with 5 markers and 6 expert moments, trust within 0–100, and every node reachable. It also prints the best and worst total scores (the expert path should score 15). `demo-at-3` has 16,137 paths; `bot-said-yes` has 1,371,078 (it needs `node --max-old-space-size=8192`).
+
+Keep the hub small. Every cheap action that can be done in any order multiplies the paths, and a hub with nine options is also too many for a ten-minute scenario.

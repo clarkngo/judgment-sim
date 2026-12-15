@@ -110,7 +110,7 @@ footer{border-top:1px solid var(--line);margin-top:2.5rem;padding:1.2rem 0 2.5re
 .brief .eyebrow{font:800 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .brief h1{margin:.2rem 0 .6rem;font-size:clamp(1.7rem,4vw,2.4rem)}
 .private{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.8rem 1rem;margin:1rem 0}
-.private b{display:block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.private>b{display:block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .rules{font-size:.9rem;color:var(--muted)}
 .debrief{max-width:860px;margin:1.5rem auto 3rem;padding:1.6rem 1.7rem}
 .outcome{border-radius:12px;padding:1rem 1.1rem;margin:.6rem 0 1.2rem;border:1px solid var(--line);border-left:6px solid var(--c)}
