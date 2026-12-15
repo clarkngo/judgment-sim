@@ -84,6 +84,14 @@ footer{border-top:1px solid var(--line);margin-top:2.5rem;padding:1.2rem 0 2.5re
 .choice:hover{border-color:var(--accent)}
 .choice .cost{flex:none;font:700 .72rem var(--sans);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.05rem .5rem}
 .choice.act .lead{font-style:italic}
+.choice{min-height:44px;touch-action:manipulation}
+.choice .lead{flex:1}
+.choice .key{flex:none;display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border:1px solid var(--line);border-radius:6px;font:700 .75rem var(--sans);color:var(--muted)}
+.choice:focus-visible .key{border-color:var(--accent);color:var(--accent)}
+.choices .keyhint{margin:-.2rem 0 .1rem;font-size:.8rem;color:var(--muted)}
+.choices{scroll-margin:.5rem;padding-bottom:max(.9rem,env(safe-area-inset-bottom))}
+@media (hover:none),(pointer:coarse){.choice .key,.choices .keyhint{display:none}}
+@media (max-width:560px){.choices{padding-left:.7rem;padding-right:.7rem}.choice{padding:.8rem .85rem;gap:.6rem}.feed{padding:.8rem .7rem}}
 .side{display:grid;gap:1rem;position:sticky;top:1rem}
 @media (max-width:860px){.side{position:static;order:-1;grid-template-columns:1fr 1fr;gap:.6rem}.side .cast{display:none}.clock,.notes{padding:.7rem .8rem}.clock .now{font-size:1.5rem}}
 @media (max-width:460px){.side{grid-template-columns:minmax(0,1fr)}}
