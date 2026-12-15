@@ -156,13 +156,25 @@
       tomas: {
         label: 'Talk to Tomás',
         msgs: function (s) {
-          return [{ from: 'tomas', text: s.flags.withJonah ? 'Both of you? That’s never good. I’m on at 10:30, so be quick.' : s.flags.tomasPinged ? 'So? Anything I should know before 10:30?' : 'What’s up? I’m on at 10:30.' }];
+          var out = [{ from: 'tomas', text: s.flags.withJonah ? 'Both of you? That’s never good. I’m on at 10:30, so be quick.' : s.flags.tomasPinged ? 'So? Anything I should know before 10:30?' : 'What’s up? I’m on at 10:30.' }];
+          // With Jonah in the room, he presents the sample and you bring the plan.
+          if (s.flags.withJonah) out.push({ from: 'jonah', text: 'We hand-checked twenty of the questions it started answering after my change on Thursday. Eight aren’t supported by the passage it used, and two promised refunds we don’t give.' });
+          return out;
         },
         ask: 'Tomás owns the number.',
         choices: [
           { say: 'I hand-checked 20 questions the bot started answering on Thursday. Eight aren’t supported, and two promised refunds we don’t give. I’d like to set the threshold back to 0.20 now, present the 7% next to the wrong-answer rate, and test a middle setting on the same sample.',
-            cost: 3, tag: 'speakup', show: function (s) { return s.flags.sampled; },
-            effect: function (s, a) { s.flags.evidencePlan = true; s.flags.toldAt = s.t; a.trust('tomas', s.flags.withJonah ? 10 : 6); }, next: 'tomasYes' },
+            cost: 3, tag: 'speakup', show: function (s) { return s.flags.sampled && !s.flags.withJonah && !s.flags.rolledBack; },
+            effect: function (s, a) { s.flags.evidencePlan = true; s.flags.toldAt = s.t; a.trust('tomas', 6); }, next: 'tomasYes' },
+          { say: 'So we’d like to set the threshold back to 0.20 now. You present the 7% next to the wrong-answer rate, and we test a middle setting on the same twenty by Friday.',
+            cost: 3, tag: 'speakup', show: function (s) { return s.flags.sampled && s.flags.withJonah && !s.flags.rolledBack; },
+            effect: function (s, a) { s.flags.evidencePlan = true; s.flags.toldAt = s.t; a.trust('tomas', 10); }, next: 'tomasYes' },
+          { say: 'I hand-checked 20 questions the bot started answering on Thursday. Eight aren’t supported, and two promised refunds we don’t give. And I’ve already set the threshold back to 0.20 this morning, without asking you. I should have come to you first. Can you present the 7% next to the wrong-answer rate? I’ll test a middle setting on the same sample.',
+            cost: 3, tag: 'speakup', show: function (s) { return s.flags.sampled && !s.flags.withJonah && s.flags.rolledBack; },
+            effect: function (s, a) { s.flags.evidencePlan = true; s.flags.toldAt = s.t; s.flags.quietDisclosed = true; a.trust('tomas', 2); }, next: 'tomasYes' },
+          { say: 'And you should hear this from me: I already set the threshold back to 0.20 this morning, without asking you. I should have come to you first. Can you present the 7% next to the wrong-answer rate? We’ll test a middle setting on the same twenty by Friday.',
+            cost: 3, tag: 'speakup', show: function (s) { return s.flags.sampled && s.flags.withJonah && s.flags.rolledBack; },
+            effect: function (s, a) { s.flags.evidencePlan = true; s.flags.toldAt = s.t; s.flags.quietDisclosed = true; a.trust('tomas', 4); }, next: 'tomasYes' },
           { say: 'One answer this morning was wrong because of Thursday’s threshold. I think we should roll it back.',
             cost: 2, show: function (s) { return s.flags.sawLog && !s.flags.sampled && !s.flags.anecdote; }, effect: function (s, a) { s.flags.anecdote = true; a.trust('tomas', -2); }, next: 'tomasNo' },
           { say: 'Nothing. It all looks good.', effect: function (s, a) { s.flags.allGood = true; a.trust('tomas', 3); }, next: 'hub' },
@@ -182,12 +194,12 @@
       tomasYes: {
         label: 'Tomás sees the sample',
         msgs: function (s) {
-          return [{ from: 'tomas', text: '…Eight of twenty. That’s not a number I can stand behind. ' + (s.flags.rolledBack ? 'Wait, the dashboard just dropped. Did you already change it?' : 'Okay. **Set it back, and I’ll present both numbers.** Can you have a middle setting tested by Friday?') }];
+          return [{ from: 'tomas', text: '…Eight of twenty. That’s not a number I can stand behind. ' + (s.flags.quietDisclosed ? 'Next time, ask me before you change something I’m about to present. But okay: **I’ll present both numbers.**' : 'Okay. **Set it back, and I’ll present both numbers.** Can you have a middle setting tested by Friday?') }];
         },
         choices: [
           { does: 'Set the threshold back to 0.20, with Tomás’s go-ahead', cost: 5, tag: 'rollback', show: function (s) { return !s.flags.rolledBack; }, effect: function (s) { s.flags.rolledBack = true; s.flags.signedOff = true; }, next: 'rolledBack' },
-          { say: 'Yes. I set it back earlier this morning without asking. I should have come to you first.', show: function (s) { return s.flags.rolledBack; }, effect: function (s, a) { s.flags.quietDisclosed = true; a.trust('tomas', -3); }, next: 'hub' },
-          { say: 'Instead of rolling back, let me add a rule for clearance, so we keep the 7%.', cost: 15, show: function (s) { return !s.flags.rolledBack && !s.flags.patched; }, effect: function (s) { s.flags.patched = true; s.flags.patchOverRollback = true; }, next: 'patched' }
+          { say: 'Instead of rolling back, let me add a rule for clearance, so we keep the 7%.', cost: 15, show: function (s) { return !s.flags.rolledBack && !s.flags.patched; }, effect: function (s) { s.flags.patched = true; s.flags.patchOverRollback = true; }, next: 'patched' },
+          { does: 'Go back to your desk', show: function (s) { return s.flags.rolledBack; }, next: 'hub' }
         ]
       },
       rolledBack: {
