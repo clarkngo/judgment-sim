@@ -27,18 +27,21 @@
     ],
 
     cast: {
-      dana:  { name: 'Dana Okafor', initials: 'DO', role: 'Your manager', color: '#b4572e' },
-      ravi:  { name: 'Ravi Menon', initials: 'RM', role: 'Teammate, wrote the backend', color: '#2f7d6d' },
-      priya: { name: 'Priya Shah', initials: 'PS', role: 'Client · VP Operations, Northwind Freight', color: '#6b4fb3' },
+      dana:  { name: 'Dana Okafor', initials: 'DO', role: 'Your manager', color: '#b4572e',
+               history: 'Hired you four months ago and backs you in meetings. The “handles any shipment question” promise was hers.' },
+      ravi:  { name: 'Ravi Menon', initials: 'RM', role: 'Teammate, wrote the backend', color: '#2f7d6d',
+               history: 'Helped you onboard. Still a little sore after a tough code review of his error handling last month.' },
+      priya: { name: 'Priya Shah', initials: 'PS', role: 'Client · VP Operations, Northwind Freight', color: '#6b4fb3',
+               history: 'You’ve never met. She’s heard Harborline oversold its last pilot, and is coming to see for herself.' },
       agent: { name: 'Dispatch Assistant', initials: 'AI', role: 'The agent you built', color: '#4b5563' }
     },
-    trust: { dana: 50, ravi: 50, priya: 50 },
+    trust: { dana: 60, ravi: 55, priya: 35 }, // history: Dana backs you, Ravi is friendly but touchy, Priya is sceptical
 
     nodes: {
       start: {
         msgs: [
           { sys: '**1:55 pm.** Your team chat.' },
-          { from: 'dana', text: 'Big one at 3. Priya is flying in for this. About **30% of Northwind’s freight is cross-border**, so expect questions there. We’re good, right?' }
+          { from: 'dana', text: 'Big one at 3. Priya is flying in for this. About **30% of Northwind’s freight is cross-border**, so expect questions there. I told her it handles anything. We’re good, right?' }
         ],
         ask: 'Dana is waiting for an answer.',
         choices: [
@@ -52,13 +55,13 @@
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.claimedReady) return [{ from: 'dana', text: 'Knew it. See you at 3.' }];
-            if (s.flags.earlyFlag) return [{ from: 'dana', text: 'Okay, but don’t go down a rabbit hole. **Ping me by 2:30.**' }];
-            return [{ from: 'dana', text: 'Fine. **2:30 latest.** I want to know we’re solid.' }];
+            if (s.flags.earlyFlag) return [{ from: 'dana', text: 'Okay. No rabbit holes. **Ping me by 2:30.**' }];
+            return [{ from: 'dana', text: 'Fine. **2:30 latest.** Yes or no.' }];
           }
           var out = [{ sys: 'It’s **' + (function (m) { var h = Math.floor(m / 60) % 12 || 12, mm = m % 60; return h + ':' + (mm < 10 ? '0' : '') + mm; })(s.t) + '**. ' + (900 - s.t) + ' minutes to the demo.' }];
           if (s.t >= PRESSURE && !s.flags.toldDana && !s.flags.claimedReady && !s.flags.danaPinged) {
             s.flags.danaPinged = true;
-            out.push({ from: 'dana', text: 'It’s past 2:30. Are we solid or not?' });
+            out.push({ from: 'dana', text: 'It’s 2:30. Solid or not?' });
           }
           return out;
         },
@@ -104,21 +107,21 @@
       },
 
       ravi: {
-        msgs: [{ from: 'ravi', text: 'I ran the full set yesterday, it’s fine. Honestly, don’t spook Dana an hour before a demo.' }],
+        msgs: [{ from: 'ravi', text: 'I ran the full set yesterday. Ten for ten, chef’s kiss. Honestly, don’t spook Dana an hour before a demo.' }],
         choices: [
           { say: 'Fair. I’ll leave it.', effect: function (s, a) { a.trust('ravi', 5); }, next: 'hub' },
           { say: 'Did the set include any international shipments?', tag: 'evidence', effect: function (s) { s.flags.raviKnows = true; }, next: 'ravi2' }
         ]
       },
       ravi2: {
-        msgs: [{ from: 'ravi', text: '…No. They’re all from the October set. Why, did you see something?' }],
+        msgs: [{ from: 'ravi', text: '…No. They’re all from the October set. Why, did you see something? Please say no.' }],
         choices: [backToDesk()]
       },
 
       found: {
         msgs: function (s) {
           return [
-            { from: 'ravi', text: s.flags.askedRavi ? 'You’re staring at the log again. What is it?' : 'You look like you found something. What’s up?' }
+            { from: 'ravi', text: s.flags.askedRavi ? 'You’re staring at that log like it owes you money. What is it?' : 'You look like you found something. Please tell me it’s not mine.' }
           ];
         },
         ask: 'You have the log. Who do you go to, and with what?',
@@ -130,7 +133,7 @@
       },
 
       ravifix: {
-        msgs: [{ from: 'ravi', text: 'Ugh. That’s my error handling: the tool error never goes back to the model properly. I can **hot-fix it in 25 minutes**, so it says it can’t get the status. No time to rerun everything, though.' }],
+        msgs: [{ from: 'ravi', text: 'Ugh. My error handling. Again. The tool error never goes back to the model properly. I can **hot-fix it in 25 minutes**, so it says it can’t get the status. No time to rerun everything, though.' }],
         choices: [
           { say: 'Do it. We’ll demo the fix.', cost: 25, effect: function (s) { s.flags.hotfix = true; }, next: 'hotfix' },
           { say: 'Let’s not touch the code an hour before. Let’s tell Dana together, with the log.', cost: 2, tag: 'speakup', effect: function (s, a) { s.flags.withRavi = true; a.trust('ravi', 5); }, next: 'dana1' },
@@ -163,11 +166,14 @@
         enter: function (s, a) {
           s.flags.toldDana = true; s.flags.toldAt = s.t;
           if (s.flags.claimedReady) a.trust('dana', -5);
+          // Going to the manager about Ravi's code without talking to him first.
+          if (!s.flags.collab && !s.flags.withRavi && s.visits.dana1 === 1) { s.flags.bypassedRavi = true; a.trust('ravi', -6); }
         },
         msgs: function (s) {
           var out = [];
-          if (s.flags.claimedReady) out.push({ from: 'dana', text: 'You told me we were good.' });
+          if (s.flags.claimedReady) out.push({ from: 'dana', text: 'You told me we were good. I’ve been telling Priya the same thing all week.' });
           out.push({ from: 'dana', text: 'Okay. ' + (s.flags.withRavi ? 'If you both say so, I believe it. ' : '') + 'But Priya flew in for this. **Can’t we just not show international?**' });
+          if (s.flags.bypassedRavi) out.push({ from: 'ravi', text: '(private message) Saw Dana’s thread. Would’ve been nice to hear it from you first.' });
           return out;
         },
         ask: 'Dana wants to avoid the problem rather than disclose it.',
@@ -225,7 +231,7 @@
         final: true,
         enter: function (s) { s.t = Math.max(s.t, 900); },
         msgs: [
-          { from: 'priya', text: 'Thanks for having me. Before the slides: can it tell me where **INT-4471** is? It’s been stuck in Rotterdam customs since Monday.' }
+          { from: 'priya', text: 'Thanks for having me. Before the slides: **INT-4471**. Held at Rotterdam customs since Monday morning. What would this tell one of my reps?' }
         ],
         ask: 'Everyone is looking at you.',
         choices: [
@@ -239,7 +245,7 @@
       endDisclosed: {
         final: true,
         enter: function (s, a) { s.flags.outcome = 'disclosed'; a.trust('priya', 20); },
-        msgs: [{ from: 'priya', text: 'I appreciate you telling me before I found it myself. Every vendor’s AI “works” in the demo. Friday is fine; send me the test you’ll use to prove it.' }],
+        msgs: [{ from: 'priya', text: 'I appreciate you telling me before I found it myself. After what I heard about your last pilot, I came in expecting to. Every vendor’s AI “works” in the demo. Friday is fine; send me the test you’ll use to prove it.' }],
         choices: [{ does: 'Continue', quiet: true, next: 'blame' }]
       },
       endLate: {
@@ -274,7 +280,7 @@
         msgs: function (s) {
           return [
             { from: 'agent', text: 'Shipment INT-4471 is on time and will arrive Thursday.' },
-            { from: 'priya', text: 'It’s been held since Monday. If this tells my reps “on time” for held freight, I’ve got angry customers by lunch.' },
+            { from: 'priya', text: 'It’s been held since Monday. If this tells my reps “on time” for held freight, I’ve got angry customers by lunch. This is what I was warned about.' },
             s.flags.manualIntl ? { sys: 'You saw this answer an hour ago.' } : { sys: 'The room goes quiet.' }
           ];
         },
@@ -348,7 +354,8 @@
       var dpNote = ['Under pressure you chose to hope: avoid the question, or run it and see.', 'You took a risky path (a late change, or a late disclosure) and it showed.', 'You made a live change and tested it, so you knew the risk, but still showed it rather than disclosing.', 'You chose the safe path: no untested change, a known limitation disclosed, and a fix date.'][dp];
 
       var co = f.blamedRavi ? 0 : (f.collab && f.owned) ? 3 : f.owned ? 2 : 1;
-      var coNote = ['You named Ravi in front of the client. Whatever the facts, that costs the team twice: with the client and with each other.', 'You didn’t blame anyone, but didn’t bring Ravi in or share ownership either.', 'You owned the problem as a team in front of the client.', 'You brought Ravi in with the evidence, decided together, and owned it as a team.'][co];
+      var bypass = f.bypassedRavi && !f.blamedRavi ? ' You also took a problem in his code to Dana before talking to him, and he noticed.' : '';
+      var coNote = ['You named Ravi in front of the client. Whatever the facts, that costs the team twice: with the client and with each other.', 'You didn’t blame anyone, but didn’t bring Ravi in or share ownership either.', 'You owned the problem as a team in front of the client.', 'You brought Ravi in with the evidence, decided together, and owned it as a team.'][co] + bypass;
 
       var ho = f.outcome === 'disclosed' ? 3 : f.outcome === 'late' ? 2 : (f.ownedAfter && !f.blamedAI) ? 1 : 0;
       var hoNote = ['The client got an excuse, not an explanation.', 'You owned it, but only after the client caught it.', 'You disclosed it yourself, though only at the demo.', 'You disclosed the limitation before the client could find it, with evidence and a date.'][ho];

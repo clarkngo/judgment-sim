@@ -103,6 +103,7 @@ footer{border-top:1px solid var(--line);margin-top:2.5rem;padding:1.2rem 0 2.5re
 .cast li{display:grid;grid-template-columns:30px 1fr;gap:.5rem;align-items:center;font-size:.86rem}
 .cast li .av{width:30px;height:30px;font-size:.7rem}
 .cast li small{display:block;color:var(--muted)}
+.brief .cast li{align-items:start}.cast li .hist{display:block;margin-top:.2rem;font-size:.86rem;line-height:1.45}
 
 /* brief + debrief */
 .brief{max-width:760px;margin:1.5rem auto 3rem;padding:1.6rem 1.7rem}

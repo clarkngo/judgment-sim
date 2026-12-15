@@ -37,7 +37,7 @@
       '<div class="private"><b>Your private brief</b>' + S.brief.map(function (p) { return '<p>' + md(p) + '</p>'; }).join('') + '</div>' +
       '<h2 style="font-size:1.1rem">Who’s involved</h2><div class="cast" style="padding:0"><ul>' +
       Object.keys(c).filter(function (k) { return !c[k].hidden; }).map(function (k) {
-        return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small></span></li>';
+        return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small>' + (c[k].history ? '<span class="hist">' + md(c[k].history) + '</span>' : '') + '</span></li>';
       }).join('') + '</ul></div>' +
       '<p class="rules">How it works: every choice takes time, and the clock doesn’t stop. You won’t see a score while you play. People react to what you do, and they remember. At the end you get a debrief: what happened, how you handled it, and what an experienced engineer did at each turning point.</p>' +
       '<div class="actions"><button class="btn" id="go" type="button">Start at ' + fmt(S.start) + '</button><a class="btn ghost" href="./">All scenarios</a></div></div>';
