@@ -23,7 +23,7 @@ Six scenarios follow what a new AI engineer builds, in order, from a single agen
 
 They can be played in any order; 6 works best last. The plan behind them is in `docs/roadmap.md`.
 
-A second series, for people preparing for Microsoft’s **AI-901: Azure AI Fundamentals** exam, is under way: scenarios 1, [Not everyone sounds like the test set](https://clarkngo.github.io/judgment-sim/play.html?s=test-set-voices) (speech to text; inclusiveness and fairness), and 2, [Same contract, three summaries](https://clarkngo.github.io/judgment-sim/play.html?s=three-summaries) (model choice and parameters; reliability and safety), are playable, and the plan is in `docs/roadmap-azure-ai-fundamentals.md`. judgment-sim is not affiliated with or endorsed by Microsoft.
+A second series, for people preparing for Microsoft’s **AI-901: Azure AI Fundamentals** exam, is under way: scenarios 1, [Not everyone sounds like the test set](https://clarkngo.github.io/judgment-sim/play.html?s=test-set-voices) (speech to text; inclusiveness and fairness), 2, [Same contract, three summaries](https://clarkngo.github.io/judgment-sim/play.html?s=three-summaries) (model choice and parameters; reliability and safety), and 3, [The agent said it was Sam](https://clarkngo.github.io/judgment-sim/play.html?s=agent-sam) (a single agent; transparency), are playable, and the plan is in `docs/roadmap-azure-ai-fundamentals.md`. judgment-sim is not affiliated with or endorsed by Microsoft.
 
 ## How it works
 
