@@ -6,7 +6,22 @@ Short scenarios with high stakes, office politics and people who remember what y
 
 **Play:** https://clarkngo.github.io/judgment-sim/
 
-This is a **prototype for testing the idea**. There is one scenario so far: *The demo is at 3 pm*, about evaluating an AI agent an hour before a client demo.
+This is a **prototype for testing the idea**.
+
+## The scenarios
+
+Six scenarios follow what a new AI engineer builds, in order, from a single agent to launching a whole system. Each plants the failure that part is known for, and surrounds it with people who have good reasons to want it ignored. Each takes about 10 minutes.
+
+| # | Scenario | What you build | What goes wrong |
+|---|---|---|---|
+| 1 | [The demo is at 3 pm](https://clarkngo.github.io/judgment-sim/play.html?s=demo-at-3) | An agent that calls tools | A tool fails, and the agent tells the client “on time” anyway, an hour before the demo |
+| 2 | [The bot said yes](https://clarkngo.github.io/judgment-sim/play.html?s=bot-said-yes) | Retrieval over documents | A lowered relevance threshold turns honest “I don’t know”s into confident wrong answers, and the metric looks great |
+| 3 | [Nineteen out of twenty](https://clarkngo.github.io/judgment-sim/play.html?s=nineteen-of-twenty) | Checking model output; background jobs | About 1 run in 20 saves $0 rent and reports “complete”, before a Friday release |
+| 4 | [The page at 2 am](https://clarkngo.github.io/judgment-sim/play.html?s=page-at-2am) | Monitoring in production | You’re on call: last season’s timetable is still in the index, the dashboards are green, and the alert was muted |
+| 5 | [Walk me through this](https://clarkngo.github.io/judgment-sim/play.html?s=walk-me-through) | Explaining what you built | Nobody can explain a teammate’s AI-written module a week before the client’s review, and it flags the smallest businesses as risky |
+| 6 | [Version one](https://clarkngo.github.io/judgment-sim/play.html?s=version-one) | Launching the whole system | Launch day: every part passes its tests, and the app tells members their claim is approved when it isn’t |
+
+They can be played in any order; 6 works best last. The plan behind them is in `docs/roadmap.md`.
 
 ## How it works
 
@@ -14,6 +29,7 @@ This is a **prototype for testing the idea**. There is one scenario so far: *The
 - **A running clock.** Every action costs time.
 - **Hidden trust.** Your manager, teammate and client react and remember. You see their trust only at the end.
 - **A debrief.** The outcome, five behaviour markers (0–3), your path, what an expert did at each turning point and why, and a short reflection.
+- **Keyboard and phone friendly.** Answer with the number keys or the arrow keys and Enter; on a phone, your options scroll into view after each message.
 - **A flowchart of your runs.** A left-to-right timeline of the story, with the places you keep coming back to as shaded phases, the endings lined up at the end, and how much you've explored. Every scene you reach is unlocked; the ones you haven't found stay as dashed boxes. View your first run, any run, the latest, or all of them at once, and download your runs as JSON or save the flowchart as a PDF.
 
 The design borrows from Crew Resource Management and Line-Oriented Flight Training in aviation, TeamSTEPPS in healthcare, Klein's research on recognition-primed decisions, and negotiation role-plays with confidential instructions. See the landing page for details.
@@ -36,9 +52,10 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `scenarios/*.js`: one file per scenario, plus a generated `*.graph.js` for its flowchart
 - `assets/flow.js`: draws the flowchart
 - `tools/walk.js`: walks every path of a scenario and writes its graph
-- `docs/playtest.md`: how to run playtests, and what counts as success
+- `docs/playtest.md`: how to run playtests, what to watch for in each scenario, and what counts as success
+- `.github/ISSUE_TEMPLATE/playtest.md`: the issue template for logging a playtest session
 - `docs/writing-scenarios.md`: how to write a new scenario
-- `docs/roadmap.md`: the planned scenarios, and an outline of the next one
+- `docs/roadmap.md`: the six scenarios and what each one plants
 
 ## Privacy
 
