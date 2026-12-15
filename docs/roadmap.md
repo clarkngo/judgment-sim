@@ -1,6 +1,6 @@
 # Roadmap: the AI engineer track
 
-Five scenarios that follow what a new AI engineer actually builds, in order: an agent that calls tools, retrieval over company documents, checks on model output and background jobs, monitoring in production, and explaining what you built. Each scenario plants the failure that layer is known for, and surrounds it with people who have good reasons to want it ignored.
+Six scenarios that follow what a new AI engineer actually builds, in order: an agent that calls tools, retrieval over company documents, checks on model output and background jobs, monitoring in production, explaining what you built, and finally launching the whole system. Each scenario plants the failure that layer is known for, and surrounds it with people who have good reasons to want it ignored.
 
 The technical failure is the easy part to learn elsewhere. These scenarios are about the hour after you notice it.
 
@@ -11,6 +11,7 @@ The technical failure is the easy part to learn elsewhere. These scenarios are a
 | 3 | **Nineteen out of twenty** | Checking model output; background jobs | About 1 time in 20 the model writes the rent as words; the background job quietly saves $0 and reports “complete”, and a retry can’t catch it | “It passed when I tried it”, and a Friday release | Playable |
 | 4 | **The page at 2 am** | Monitoring in production | Last season’s timetable is still in the index; the dashboards stay green because faithfulness checks answers against sources, not whether the sources are current, and the thumbs-down alert was muted for being noisy | You’re on call: who do you wake, what does the client hear, and do you fix it at 2 am? | Playable |
 | 5 | **Walk me through this** | Explaining what you built | A teammate’s 1,400-line AI-written module turns unreadable bank-statement pages into $0 months, so phone-photo uploads get flagged as risky; nobody can explain why, a week before the client’s review | Fairness to applicants and to the teammate, being honest about AI use, defending one decision | Playable |
+| 6 | **Version one** | Launching the whole system | Every part passes its own tests, but a claim the photo check sends to a human adjuster still finishes as “complete”, and the push notification tells the member “approved” | Launch day, a demo the board loved, a client whose members are booking contractors, and a seam between your work and a teammate’s | Playable |
 
 Each one follows `writing-scenarios.md`: one planted problem findable in under ten minutes, a decoy check that passes, a history with each person, hidden trust, and an expert path that’s reasonable rather than heroic.
 
