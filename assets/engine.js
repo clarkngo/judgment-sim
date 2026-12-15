@@ -71,19 +71,19 @@
     function when(r) { try { return new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return r.at; } }
     var recent = runs.slice(-10).reverse();
     box.innerHTML = '<h3 id="flow-h">Your flowchart</h3>' +
-      '<p class="small muted">Every scene you reach is unlocked. Dashed boxes are ones you haven’t found yet. Saved in this browser only.</p>' +
+      '<p class="small muted">Read it left to right, in story order. Shaded panels are places you keep coming back to. Every scene you reach is unlocked; dashed boxes are ones you haven’t found yet. Saved in this browser only.</p>' +
       '<p class="print-only">judgment-sim · ' + esc(S.title) + ' · <span id="flowPrintSel"></span> · ' + esc(new Date().toLocaleDateString()) + '</p>' +
       '<div class="flowbar"><label for="flowSel">Show</label><select id="flowSel">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === mode ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
       '<button class="btn ghost small" type="button" id="flowFit" aria-pressed="false">Fit to screen</button></div>' +
       '<p class="small" id="flowStat"></p><ul class="fchips" id="flowChips" aria-label="Endings"></ul>' +
-      '<div class="fc-scroll" id="flowSvg" tabindex="0" role="region" aria-label="Flowchart, scrolls in both directions" aria-describedby="flowStat"></div>' +
+      '<div class="fc-scroll" id="flowSvg" tabindex="0" role="region" aria-label="Flowchart, left to right in story order; scrolls in both directions" aria-describedby="flowStat"></div>' +
       '<details class="fc-text"><summary>Text version</summary><ol id="flowText"></ol></details>' +
       '<div class="tw"><table class="t runs"><caption class="small muted">' + (runs.length > 10 ? 'Your latest 10 of ' + runs.length + ' runs. The JSON download has them all.' : 'Your runs') + '</caption><thead><tr><th scope="col">Run</th><th scope="col">When</th><th scope="col">Ending</th><th scope="col">Markers</th></tr></thead><tbody>' +
       recent.map(function (r) { return '<tr><td>' + r.n + (r.n === runs[0].n ? ' (first)' : '') + '</td><td>' + esc(when(r)) + '</td><td><span class="dot" style="--c:' + r.color + '"></span>' + esc(r.title) + '</td><td>' + r.score + ' / 15</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<div class="actions"><button class="btn ghost" type="button" id="flowJson">Download runs (.json)</button><button class="btn ghost" type="button" id="flowPdf">Save flowchart as PDF</button><button class="btn ghost" type="button" id="flowClear">Clear my runs</button></div>';
     function draw() {
       var m = $('#flowSel').value, sh = shown(m), single = sh.length === 1, x = window.JSFlow.stats(G, runs);
-      $('#flowStat').textContent = 'Endings found: ' + x.endingsFound + ' of ' + x.endingsTotal + ' · Scenes reached: ' + x.scenes + ' of ' + x.scenesTotal + ' · Runs: ' + runs.length;
+      $('#flowStat').innerHTML = '<b class="pct">' + Math.round(100 * x.scenes / x.scenesTotal) + '%</b> explored · Endings found: ' + x.endingsFound + ' of ' + x.endingsTotal + ' · Scenes reached: ' + x.scenes + ' of ' + x.scenesTotal + ' · Runs: ' + runs.length;
       $('#flowChips').innerHTML = Object.keys(G.endings).map(function (k) {
         var e = G.endings[k];
         return x.found[k] ? '<li style="--c:' + e.color + '"><b>' + esc(e.title) + '</b> <span class="muted">×' + x.found[k] + '</span></li>' : '<li class="locked">Ending not found yet</li>';
@@ -104,7 +104,7 @@
     function centre() {
       var sc = $('#flowSvg'), r = sc.querySelector('[data-n="' + G.first + '"] rect');
       if (!r) return;
-      sc.scrollLeft = +r.getAttribute('x') + +r.getAttribute('width') / 2 - sc.clientWidth / 2; sc.scrollTop = 0;
+      sc.scrollLeft = 0; sc.scrollTop = +r.getAttribute('y') + +r.getAttribute('height') / 2 - sc.clientHeight / 2;
     }
     $('#flowFit').onclick = function () { this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); fit(); centre(); };
     $('#flowSel').onchange = draw;

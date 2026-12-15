@@ -169,6 +169,11 @@ ol.path{padding-left:1.2rem;font-size:.92rem}ol.path li{margin-bottom:.3rem}ol.p
 .fc-cap{fill:var(--muted);font:800 9px var(--sans);letter-spacing:.12em}
 .fc-badge{fill:var(--accent)}.fc-badget{fill:var(--accent-ink);font:800 10px var(--sans)}
 .fc-back{fill:var(--muted);font:11px var(--sans)}.fc-back.on{fill:var(--accent);font-weight:700}
+.fc-phase{fill:var(--soft);opacity:.55;stroke:none}.fc-phase.on{opacity:.9}
+.fc-phlbl{fill:var(--muted);font:800 11px var(--sans);letter-spacing:.14em}
+.fc-stripe{stroke:none}
+.fc-node.first rect{stroke-width:2.4}
+#flowStat .pct{font-size:1.35rem;margin-right:.15rem}
 .fc-text{margin:.8rem 0}.fc-text summary{cursor:pointer;font-weight:700;font-size:.92rem}.fc-text ol{font-size:.9rem}
 .runs caption{text-align:left;padding-bottom:.3rem}
 .runs .dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--c);margin-right:.4rem}
@@ -180,7 +185,8 @@ ol.path{padding-left:1.2rem;font-size:.92rem}ol.path li{margin-bottom:.3rem}ol.p
   body.print-flow .print-only{display:block;font-weight:700}
   body.print-flow .panel{border:0;box-shadow:none;padding:0}
   body.print-flow .fc-scroll{overflow:visible;max-height:none;border:0}
-  body.print-flow .fc{width:100%;height:20cm;page-break-inside:avoid}
+  @page{size:landscape;margin:1.2cm}
+  body.print-flow .fc{width:100%;height:auto;max-height:13.5cm;page-break-inside:avoid}
   body.print-flow :focus{outline:none!important}
   body.print-flow .fchips{margin-bottom:.3rem}
   .fc-node,.fc-edge,.fchips li,.runs .dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
