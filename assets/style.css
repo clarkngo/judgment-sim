@@ -336,3 +336,16 @@ body.theme-operator .private{border-radius:0 4px 4px 0}
 .track[data-track="ot"] .series::before{content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--good);margin-right:.5rem;vertical-align:.12em}
 body.theme-operator .feedhead>span:not(.chan){white-space:nowrap}
 body.theme-operator .feedhead .chan{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- rewind: replay from a turning point ---------- */
+.rewind{list-style:none;margin:.4rem 0 .4rem;padding:0;display:grid;gap:.45rem}
+.rewind .rw{display:grid;gap:.15rem;width:100%;text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:.6rem .8rem;font:inherit;cursor:pointer;min-height:44px}
+.rewind .rw:hover{border-color:var(--accent)}
+.rewind .rw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rewind .when{font:700 .8rem var(--sans);color:var(--accent)}
+.rewind .said{font-size:.9rem;color:var(--muted)}
+.feed li.rewound{text-align:left;font-style:normal;border:1px dashed var(--line);border-radius:10px;padding:.6rem .8rem}
+.feed li.rewound details{margin-top:.35rem}
+.feed li.rewound summary{cursor:pointer;color:var(--accent);font-weight:600}
+.feed li.rewound ol{margin:.4rem 0 0;padding-left:1.2rem;font-size:.88rem;color:var(--muted)}
+.feed li.rewound .t{font-variant-numeric:tabular-nums;font-weight:600;margin-right:.3rem}

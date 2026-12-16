@@ -20,6 +20,7 @@
     channel: 'claimwise-launch',
     start: T(9, 50), deadline: LAUNCH, deadlineLabel: 'the 11:00 launch',
     first: 'start', late: 'launch',
+    rewind: true,  // the debrief offers "Replay from a turning point"
 
     setting: [
       'You’re an engineer at **Harrow Digital**. For six months your team has built **Claimwise** for **Fieldstone Mutual**, a home-insurance co-op. Members photograph storm damage on their phone; an assistant asks follow-up questions and looks up their policy; a background job checks the photos and drafts an estimate, sending anything doubtful to a human adjuster; and a push notification tells the member when it’s done.',

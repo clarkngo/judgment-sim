@@ -24,6 +24,7 @@ A scenario is one JavaScript file in `scenarios/` that registers itself on `wind
   cast: { key: { name, initials, role, color, history } },  // history: one line of shared past, shown in the brief
   trust: { key: 50 },               // starting trust, 0–100, hidden while playing
   objectives: { title, note, items: ['…'] },  // optional: exam objectives listed in the debrief
+  rewind: true,  // optional: the debrief offers "Replay from a turning point" (on for the AI engineer track)
   theme: 'operator',  // optional: the OT track's control-room look (body.theme-operator in style.css)
   further: { text, label, href },  // optional: a 'Go deeper' link at the end of the debrief (https only)
   nodes: {

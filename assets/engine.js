@@ -59,7 +59,7 @@
     var runs = loadRuns();
     runs.push({
       n: runs.length ? runs[runs.length - 1].n + 1 : 1, at: new Date().toISOString(),
-      outcome: st.flags.outcome || '', title: d.outcome.title, color: d.outcome.color,
+      outcome: st.flags.outcome || '', title: d.outcome.title, color: d.outcome.color, rewound: !!st.rewound,
       score: d.markers.reduce(function (a, m) { return a + m.score; }, 0),
       markers: d.markers.map(function (m) { return { name: m.name, score: m.score }; }),
       trust: JSON.parse(JSON.stringify(st.trust)),
@@ -179,7 +179,8 @@
   }
 
   /* ---------- play ---------- */
-  function play() {
+  function play(resumeAt) {
+    if (typeof resumeAt !== 'string') resumeAt = null;
     var c = S.cast;
     var sndBtn = function (id) { return '<button class="sound" id="' + id + '" type="button" aria-pressed="' + soundOn + '"><span aria-hidden="true" class="ico"></span>Sound<span class="state" aria-hidden="true">' + (soundOn ? ' on' : ' off') + '</span></button>'; };
     var people = '<ul class="people">' + Object.keys(c).filter(function (k) { return !c[k].hidden; }).map(function (k) {
@@ -220,7 +221,19 @@
     sheet.addEventListener('close', function () { $('#sbNotes').focus({ preventScroll: true }); }); // Escape closes it too
     shownT = null; lastPick = null;
     tick();
-    go(S.first);
+    if (resumeAt) {
+      // Rewound: bring back the notes, and say what already happened, folded away.
+      st.notes.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; $('#notes').appendChild(li); });
+      if (st.notes.length) { $('#notes').hidden = false; $('#noteEmpty').hidden = true; }
+      $('#sbCount').textContent = st.notes.length;
+      var li = document.createElement('li'); li.className = 'sys rewound';
+      li.innerHTML = '<b>Rewound to ' + esc(fmt(st.t)) + '.</b> Everything before this happened as you played it.' +
+        '<details><summary>What you did before</summary><ol>' + st.path.map(function (p) {
+          return '<li><span class="t">' + esc(fmt(p.at)) + '</span> ' + md(p.text) + '</li>';
+        }).join('') + '</ol></details>';
+      $('#feed').appendChild(li);
+    }
+    go(resumeAt || S.first);
   }
 
   function paintClock(t) {
@@ -383,6 +396,52 @@
     go(nx);
   }
 
+  /* ---------- rewind: replay from a turning point ---------- */
+  // Rebuild the state at decision k by silently replaying the choices before it, exactly as
+  // go()/pick() would. Returns the scene to resume at, or null if the run no longer fits the
+  // scenario (for example, a run saved before the scenario was changed).
+  function enterSilently(nid) {
+    if (st.t >= S.deadline && S.nodes[nid] && !S.nodes[nid].final) nid = S.late;
+    var node = S.nodes[nid];
+    if (!node) return null;
+    st.from = st.at || null; st.at = nid;
+    st.visits[nid] = (st.visits[nid] || 0) + 1;
+    if (node.enter) node.enter(st, api);
+    var msgs = typeof node.msgs === 'function' ? node.msgs(st, api) : (node.msgs || []);
+    var re = node.after && st.from && node.after[st.from];
+    if (typeof re === 'function') re = re(st, api);
+    if (re) msgs = [].concat(re, msgs);
+    msgs.filter(Boolean).forEach(function (m) { if (m.note && st.notes.indexOf(m.note) < 0) st.notes.push(m.note); });
+    return nid;
+  }
+  function rewindTo(path, k) {
+    st = fresh();
+    var nid = S.first;
+    for (var i = 0; i < k; i++) {
+      nid = enterSilently(nid);
+      var step = path[i], node = nid && S.nodes[nid], c = node && node.choices[step.c];
+      if (!c || step.node !== nid || (c.show && !c.show(st))) return null;
+      st.path.push({ at: st.t, node: nid, c: step.c, text: c.say || c.does, tag: c.tag || '' });
+      st.t += c.cost || 0;
+      if (c.effect) c.effect(st, api);
+      nid = typeof c.next === 'function' ? c.next(st) : c.next;
+      if (nid === 'END') return null;
+    }
+    if (st.t >= S.deadline && S.nodes[nid] && !S.nodes[nid].final) nid = S.late;
+    if (nid !== path[k].node) return null;
+    st.rewound = true;
+    return nid;
+  }
+  // The decisions worth rewinding to: things you said, not walking back to your desk.
+  function turningPoints(path) {
+    var out = [];
+    path.forEach(function (p, k) {
+      var c = S.nodes[p.node] && S.nodes[p.node].choices[p.c];
+      if (c && c.say) out.push({ k: k, at: p.at, label: S.nodes[p.node].label, text: p.text });
+    });
+    return out;
+  }
+
   /* ---------- debrief ---------- */
   // Scenarios colour their endings green (best), amber (partial) and red (worst); name the colour in words too.
   var OUTCOME_KIND = { '#1f7a4d': 'Good ending', '#a86a00': 'Mixed ending', '#b3362f': 'Poor ending' };
@@ -413,7 +472,8 @@
   }
 
   function debrief() {
-    var d = S.debrief(st, api), c = S.cast;
+    var d = S.debrief(st, api), c = S.cast, runPath = st.path.slice();
+    var points = S.rewind ? turningPoints(runPath) : [];
     if (!st.saved) { recordRun(d); st.saved = true; }
     var store = 'judgment-sim:' + S.id + ':reflect';
     var saved = {}; try { saved = JSON.parse(localStorage.getItem(store) || '{}'); } catch (e) {}
@@ -439,6 +499,10 @@
       (S.objectives ? '<h3>' + esc(S.objectives.title || 'Exam objectives this touched') + '</h3>' + (S.objectives.note ? '<p class="small muted">' + md(S.objectives.note) + '</p>' : '') + '<ul class="objectives">' + S.objectives.items.map(function (o) { return '<li>' + md(o) + '</li>'; }).join('') + '</ul>' : '') +
       // Optional link onward (the OT track points to the paired ScriptedOT module). https links only.
       (S.further && /^https:\/\//.test(S.further.href) ? '<h3>Go deeper</h3><p class="further">' + md(S.further.text) + ' <a href="' + esc(S.further.href) + '">' + esc(S.further.label) + '</a></p>' : '') +
+      (points.length ? '<h3 id="rw-h">Replay from a turning point</h3><p class="small muted">Go back to one of your decisions and try something else. Everything before it happens as you played it, and the new run is saved alongside this one.</p>' +
+        '<ol class="rewind" aria-labelledby="rw-h">' + points.map(function (p) {
+          return '<li><button type="button" class="rw" data-k="' + p.k + '"><span class="when">' + esc(fmt(p.at)) + ' · ' + esc(p.label) + '</span><span class="said">You said: “' + esc(p.text.replace(/\*/g, '').slice(0, 140)) + (p.text.length > 140 ? '…' : '') + '”</span></button></li>';
+        }).join('') + '</ol><p class="small muted" id="rwMsg" role="status"></p>' : '') +
       '<h3>Reflect (no AI, a few minutes)</h3><div class="reflect">' +
       S.reflect.map(function (q, k) { return '<label for="r' + k + '">' + esc(q) + '</label><textarea id="r' + k + '" data-k="' + k + '">' + esc(saved[k] || '') + '</textarea>'; }).join('') +
       '<p class="small muted">Saved in this browser only. Nothing is sent anywhere.</p></div>' +
@@ -451,6 +515,13 @@
       t.addEventListener('input', function () { saved[t.dataset.k] = t.value; try { localStorage.setItem(store, JSON.stringify(saved)); } catch (e) {} });
     });
     $('#again').onclick = brief;
+    document.querySelectorAll('.rewind .rw').forEach(function (b) {
+      b.onclick = function () {
+        var at = rewindTo(runPath, +b.dataset.k);
+        if (!at) { $('#rwMsg').textContent = 'That run doesn’t match this version of the scenario any more, so it can’t be replayed. Play again instead.'; return; }
+        play(at);
+      };
+    });
     $('#dl').onclick = function () {
       var lines = ['# Debrief: ' + S.title, '', '**Outcome:** ' + d.outcome.title, '', d.outcome.text, '', '## Trust'];
       Object.keys(S.trust).forEach(function (k) { lines.push('- ' + c[k].name + ': ' + st.trust[k] + ' (' + (st.trust[k] - S.trust[k] >= 0 ? '+' : '') + (st.trust[k] - S.trust[k]) + ')'); });

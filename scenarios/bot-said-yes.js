@@ -16,6 +16,7 @@
     channel: 'ask-copperleaf',
     start: T(9, 30), deadline: REVIEW, deadlineLabel: 'Tomás’s review',
     first: 'start', late: 'review',
+    rewind: true,  // the debrief offers "Replay from a turning point"
 
     setting: [
       'You’re a junior AI engineer, six weeks in, at **Copperleaf Outfitters**, an online outdoor-gear shop. Your team runs **Ask Copperleaf**, a support assistant that answers customers from the company’s policy documents. It finds the most relevant passages and answers only from those. If nothing is relevant enough, it says “I don’t know” and offers a person.',
