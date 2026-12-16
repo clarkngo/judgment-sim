@@ -22,8 +22,8 @@ if (args.includes('--changed')) {
 if (!ids.length) ids = args.includes('--changed') ? [] : all;
 if (!ids.length) { console.log('No scenarios changed.'); process.exit(0); }
 
-// Big walks use several GB each; keep the number running at once modest.
-const slots = Math.max(1, Math.min(ids.length, Math.floor(os.totalmem() / 2 ** 30 / 4), os.cpus().length - 1));
+// Each walk now needs well under 1 GB, so one per spare CPU core.
+const slots = Math.max(1, Math.min(ids.length, os.cpus().length - 1));
 const queue = ids.slice(), results = [];
 let running = 0, failed = false;
 const t0 = Date.now();
