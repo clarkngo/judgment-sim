@@ -93,7 +93,7 @@
     function when(r) { try { return new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return r.at; } }
     var recent = runs.slice(-10).reverse();
     box.innerHTML = '<h3 id="flow-h">Your flowchart</h3>' +
-      '<p class="small muted">Read it left to right, in story order. Shaded panels are places you keep coming back to. Every scene you reach is unlocked; dashed boxes are ones you haven’t found yet. Saved in this browser only.</p>' +
+      '<p class="small muted">Read it left to right, in story order. Shaded panels are places you keep coming back to. Every scene you reach is unlocked; dashed boxes are ones you haven’t found yet. Saved in this browser only; <a href="sync.html">move it to another device</a>.</p>' +
       '<p class="print-only">judgment-sim · ' + esc(S.title) + ' · <span id="flowPrintSel"></span> · ' + esc(new Date().toLocaleDateString()) + '</p>' +
       '<div class="flowbar"><label for="flowSel">Show</label><select id="flowSel">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === mode ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
       '<button class="btn ghost small" type="button" id="flowFit" aria-pressed="false">Fit to screen</button></div>' +

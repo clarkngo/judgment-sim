@@ -76,7 +76,7 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 
 ## Privacy
 
-Everything runs in the browser. Reflections and your runs (the choices you made, for the flowchart) are saved in your browser's local storage only, and nothing is sent anywhere. "Clear my runs" on the flowchart deletes them.
+Everything runs in the browser. Reflections and your runs (the choices you made, for the flowchart) are saved in your browser's local storage only, and nothing is sent anywhere. "Clear my runs" on the flowchart deletes them. To move them to another device, the [Sync page](https://clarkngo.github.io/judgment-sim/sync.html) gives you a code to copy and paste on the other device, where it merges in; the code is made and read in the page, so nothing is uploaded.
 
 ## License
 

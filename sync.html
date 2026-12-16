@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync progress · judgment-sim</title>
+<meta name="description" content="Move your judgment-sim runs and reflections to another device with a code you copy and paste. Nothing is sent anywhere.">
+<link rel="stylesheet" href="assets/style.css?v=25">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="top" aria-label="Site"><a class="brand" href="./">judgment<span>-sim</span></a><a href="./#scenarios">Scenarios</a><a href="./#how">How it works</a><a href="sync.html" aria-current="page">Sync</a></nav>
+  <main id="main">
+  <header class="hero">
+    <div class="eyebrow">Sync</div>
+    <h1>Take your progress with you</h1>
+    <p class="lede">Your runs, flowcharts and reflections are saved in this browser only. Copy a code here, paste it on your laptop, tablet or phone, and it merges in. Nothing is sent anywhere: you carry the code yourself.</p>
+  </header>
+
+  <section class="block sync" aria-labelledby="out-h">
+    <h2 id="out-h">1 · Copy from this device</h2>
+    <p id="have" class="small">Checking this browser…</p>
+    <label for="code" class="small muted">Your progress code</label>
+    <textarea id="code" readonly rows="4" spellcheck="false" autocomplete="off"></textarea>
+    <p class="small muted" id="size"></p>
+    <div class="actions"><button class="btn" type="button" id="copy">Copy progress code</button></div>
+    <p class="small" id="copyMsg" role="status" aria-live="polite"></p>
+    <p class="small muted">Send it to yourself any way you like: a notes app, an email, a message.</p>
+  </section>
+
+  <section class="block sync" aria-labelledby="in-h">
+    <h2 id="in-h">2 · Paste on the other device</h2>
+    <p class="small">Importing adds to what’s here. Runs combine, and importing the same code twice never counts a run twice. Reflection answers fill in blanks; where both devices answered the same question differently, this device’s answer is kept.</p>
+    <label for="paste" class="small muted">Paste a code that starts with “jsim1.”</label>
+    <textarea id="paste" rows="4" spellcheck="false" autocomplete="off" placeholder="jsim1.…"></textarea>
+    <div class="actions"><button class="btn" type="button" id="import">Import and merge</button></div>
+    <p class="small" id="importMsg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="block sync" aria-labelledby="tip-h">
+    <h2 id="tip-h">Good to know</h2>
+    <ul class="small">
+      <li>To keep several devices in step, import each one’s code on the others.</li>
+      <li>A code holds your runs (the choices you made, endings and scores) and your reflection answers. It holds no name or account, and your sound setting stays on each device.</li>
+      <li>Anyone with your code can read your reflection answers, so share it only with yourself.</li>
+    </ul>
+  </section>
+  </main>
+  <footer>
+    <p>A prototype by Clark Ngo. All people and companies in the scenarios are fictional. <a href="https://github.com/clarkngo/judgment-sim">Source on GitHub</a>.</p>
+  </footer>
+</div>
+<script src="assets/sync.js?v=25"></script>
+</body>
+</html>
