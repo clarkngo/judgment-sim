@@ -18,6 +18,7 @@ Six scenarios follow what a new AI engineer builds, in order, from a single agen
 | 2 | [The bot said yes](https://clarkngo.github.io/judgment-sim/play.html?s=bot-said-yes) | Retrieval over documents | A lowered relevance threshold turns honest “I don’t know”s into confident wrong answers, and the metric looks great |
 | 3 | [Nineteen out of twenty](https://clarkngo.github.io/judgment-sim/play.html?s=nineteen-of-twenty) | Checking model output; background jobs | About 1 run in 20 saves $0 rent and reports “complete”, before a Friday release |
 | 4 | [The page at 2 am](https://clarkngo.github.io/judgment-sim/play.html?s=page-at-2am) | Monitoring in production | You’re on call: last season’s timetable is still in the index, the dashboards are green, and the alert was muted |
+| 4b | [The alert you muted](https://clarkngo.github.io/judgment-sim/play.html?s=alert-you-muted) | The same night, from another seat | You’re Kai, the secondary on call who muted the alert. A first-week primary pages you, wants to reindex at 2 am, and the client asks why monitoring didn’t catch it |
 | 5 | [Walk me through this](https://clarkngo.github.io/judgment-sim/play.html?s=walk-me-through) | Explaining what you built | Nobody can explain a teammate’s AI-written module a week before the client’s review, and it flags the smallest businesses as risky |
 | 6 | [Version one](https://clarkngo.github.io/judgment-sim/play.html?s=version-one) | Launching the whole system | Launch day: every part passes its tests, and the app tells members their claim is approved when it isn’t |
 
