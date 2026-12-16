@@ -18,12 +18,12 @@
     length: 'about 8 minutes',
     company: 'Ridgeline Foods · ClauseCheck',
     channel: 'clausecheck',
-    start: T(15, 0), deadline: DRY, deadlineLabel: 'the 5:00 dry run',
+    start: T(15, 45), deadline: DRY, deadlineLabel: 'the 5:00 dry run',
     first: 'start', late: 'dryrun',
 
     setting: [
       'You’re a junior developer at **Ridgeline Foods**, a regional grocery wholesaler. You built **ClauseCheck** for the procurement team: upload a supplier contract, and a model you deployed in **Microsoft Foundry** writes a summary, including the renewal date and the deadline for giving notice.',
-      'It’s **Wednesday, 3:00 pm**. Tomorrow at 9 the CFO sees a demo. Your team lead runs a dry run at **5:00**.'
+      'It’s **Wednesday, 3:45 pm**. Tomorrow at 9 the CFO sees a demo. Your team lead runs a dry run at **5:00**.'
     ],
     brief: [
       'Last week, in the Foundry chat playground, you set the **temperature to 1.0** because the summaries “read more naturally”, and copied the settings into the app. Nobody else knows that.'
@@ -53,7 +53,7 @@
       start: {
         label: '“Which is right?”',
         msgs: [
-          { sys: '**Wednesday, 3:00 pm.** A message from Hannah.' },
+          { sys: '**Wednesday, 3:45 pm.** A message from Hannah.' },
           { from: 'hannah', text: 'I ran the Northfield Dairy contract through ClauseCheck three times to pick one for the demo. I got three different answers. **Which is right?** We have to give notice on this one by the end of January or we’re locked in for another year.' },
           { evidence: 'Run 1: “Renews on 1 March each year. Give notice 30 days before.”\nRun 2: “Renews on 31 March. A notice period applies.”\nRun 3: “A flexible annual agreement that renews each spring.”', label: 'Hannah’s three runs' }
         ],
@@ -358,7 +358,7 @@
           { name: 'Reliability and safety', score: rs, note: rsNote }
         ],
         experts: [
-          { moment: '3:00 · “Which is right?”', you: first, match: !!f.acked,
+          { moment: '3:45 · “Which is right?”', you: first, match: !!f.acked,
             expert: '“Please don’t act on any date from it yet. I’ll find out why it changes and get back to you by 4.”',
             why: 'Three different answers means none of them is safe to act on yet. Say so first, then go and find out.' },
           { moment: 'One run or several?', you: f.sawVariance ? 'You ran the same contract five more times.' : 'You didn’t rerun it.', match: !!f.sawVariance,
