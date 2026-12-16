@@ -72,6 +72,7 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `docs/writing-scenarios.md`: how to write a new scenario
 - `docs/roadmap.md`: the six scenarios and what each one plants
 - `docs/roadmap-azure-ai-fundamentals.md`: the AI-901 series and what each one plants
+- `docs/roadmap-ot.md`: the planned OT engineer track, ten scenarios paired with [ScriptedOT](https://clarkngo.github.io/scripted-ot/) modules
 
 ## Privacy
 
