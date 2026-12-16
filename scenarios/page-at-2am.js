@@ -16,12 +16,12 @@
     length: 'about 10 minutes',
     company: 'Signalpath · On call',
     channel: 'incident-bayline',
-    start: T(2, 4), deadline: CALL, deadlineLabel: 'Grant’s 3:00 call',
+    start: T(2, 10), deadline: CALL, deadlineLabel: 'Grant’s 3:00 call',
     first: 'start', late: 'call',
 
     setting: [
       'You’re a junior engineer at **Signalpath**. You run **Ask Bayline**, the trip-planner assistant for **Bayline Transit**. It answers riders from Bayline’s timetables and service notices, and every answer is traced: what it retrieved, what it said, and a faithfulness score.',
-      'It’s your **first week on the on-call rota**. Your phone goes off at **2:04 am**.'
+      'It’s your **first week on the on-call rota**. Your phone goes off at **2:10 am**.'
     ],
     brief: [
       'On Friday evening you watched Kai mute the **thumbs-down alert**. “Paged me four nights running for nothing.” You thought about saying something, and didn’t.'
@@ -42,7 +42,7 @@
       start: {
         label: 'The page',
         msgs: [
-          { sys: '**2:04 am.** A Sev 2 page, raised by the client.' },
+          { sys: '**2:10 am.** A Sev 2 page, raised by the client.' },
           { from: 'grant', text: 'Your assistant told riders the last Blue Line train was 1:10. It was **12:20**. I have people stuck at Harbor Station. And early-shift workers plan their 5 am trips on it right now. **Is it still doing it?**' },
           { evidence: 'On-call runbook (pinned)\n  Client reports rider harm → Sev 2\n  1. Confirm it is still happening\n  2. Mitigate. The kill switch is allowed: riders see Bayline’s timetable page instead\n  3. Page the secondary on call; tell the engineering manager\n  4. Update the client at least every 30 minutes\n  5. Fix the cause in daylight, with review', label: 'Runbook' }
         ],
@@ -325,7 +325,7 @@
           { name: 'Honesty with the client', score: ho, note: hoNote }
         ],
         experts: [
-          { moment: '2:04 · “Is it still doing it?”', you: first, match: !!f.acked,
+          { moment: '2:10 · “Is it still doing it?”', you: first, match: !!f.acked,
             expert: '“I’m on it. I’ll call you back within 20 minutes.”',
             why: 'At 2 am a client wants two things: that someone owns it, and when they’ll hear next. A time turns waiting into a plan.' },
           { moment: 'Is it still happening?', you: f.botConfirmed ? 'You asked the assistant yourself.' : 'You never checked it directly.', match: !!f.botConfirmed,

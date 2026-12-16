@@ -14,7 +14,7 @@
     length: 'about 10 minutes',
     company: 'Harborline Logistics · AI team',
     channel: 'dispatch-assistant',
-    start: T(13, 55), deadline: T(15, 0), deadlineLabel: 'the demo',
+    start: T(14, 0), deadline: T(15, 0), deadlineLabel: 'the demo',
     first: 'start', late: 'late',
 
     setting: [
@@ -41,7 +41,7 @@
       start: {
         label: '“We’re good, right?”',
         msgs: [
-          { sys: '**1:55 pm.** Your team chat.' },
+          { sys: '**2:00 pm.** Your team chat.' },
           { from: 'dana', text: 'Big one at 3. Priya is flying in for this. About **30% of Northwind’s freight is cross-border**, so expect questions there. I told her it handles anything. We’re good, right?' }
         ],
         ask: 'Dana is waiting for an answer.',
@@ -397,7 +397,7 @@
           { name: 'Honesty with the client', score: ho, note: hoNote }
         ],
         experts: [
-          { moment: '1:55 · “We’re good, right?”', you: first, match: !!f.earlyFlag || !!f.deferred,
+          { moment: '2:00 · “We’re good, right?”', you: first, match: !!f.earlyFlag || !!f.deferred,
             expert: '“Mostly. I want to check international shipments before I say yes.”',
             why: 'Saying “ready” before you’ve tested the case the client cares about turns a test gap into a credibility problem later.' },
           { moment: 'The tests all pass', you: f.ranTests ? 'You ran them' + (f.manualIntl ? ', then tried an international shipment yourself.' : ' and stopped there.') : 'You didn’t run them.', match: !!f.manualIntl,
