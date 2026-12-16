@@ -88,4 +88,4 @@ continuity: { prev: 'demo-at-3', prevTitle: 'The demo is at 3 pm',
   lines: { good: '…', mixed: '…', poor: '…' } }  // by the ending colour of your latest run of `prev`
 ```
 
-Nothing shows if the previous scenario hasn't been played. It reads saved runs only, so Sync carries it, and it never changes scoring. In the AI engineer track, Dana Okafor (the first manager, from "The demo is at 3 pm") texts before each later scenario.
+`cold` is optional: leave it (and `who.home`) out for someone who has no scenario of their own. Nothing shows if the previous scenario hasn't been played. It reads saved runs only, so Sync carries it, and it never changes scoring. In the AI engineer track, Dana Okafor (the first manager, from "The demo is at 3 pm") texts before each later scenario. In the AI-901 track, Kit Moreno, a study partner, does.

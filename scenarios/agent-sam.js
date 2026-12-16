@@ -22,6 +22,14 @@
     start: T(10, 15), deadline: REVIEW, deadlineLabel: 'the 11:30 client review',
     first: 'start', late: 'review',
     rewind: true,    // the debrief offers "Replay from a turning point"
+    // Continuity: Kit, your AI-901 study partner, texts you before this scenario, depending on
+    // how your latest run of the previous one ended.
+    continuity: { prev: 'three-summaries', prevTitle: 'Same contract, three summaries', who: { key: 'kit', name: 'Kit Moreno', initials: 'KM', color: '#7a4fb3', role: 'Your AI-901 study partner' },
+      lines: {
+        good: "Same contract, same right answer every run. You nailed reliability. Next on our list: agents. A model, instructions and tools.",
+        mixed: "The contract demo sounded close. Reliability isn’t “sounds right”, it’s “the same right answer every time”. Next on our list: agents.",
+        poor: "Ouch, the contract dates. My note from that chapter: when the answer has to be right, sounding natural isn’t the goal. Next on our list: agents."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["priya", "owen", "review"], pieces: [

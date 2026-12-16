@@ -21,6 +21,14 @@
     start: T(13, 45), deadline: RUN, deadlineLabel: 'the 3:00 payment run',
     first: 'start', late: 'payrun',
     rewind: true,    // the debrief offers "Replay from a turning point"
+    // Continuity: Kit, your AI-901 study partner, texts you before this scenario, depending on
+    // how your latest run of the previous one ended.
+    continuity: { prev: 'happiest-customers', prevTitle: 'Our happiest customers', who: { key: 'kit', name: 'Kit Moreno', initials: 'KM', color: '#7a4fb3', role: 'Your AI-901 study partner' },
+      lines: {
+        good: "Real product photos with real reviews, and the generated banners labelled. Textbook. Next we’re on pulling data out of documents.",
+        mixed: "The campaign went out, mostly fine? Next we’re on pulling data out of documents. I’m told it’s “easy”, which worries me.",
+        poor: "The campaign sounded painful. Note to self: generated text needs checking against the facts before anyone buys on it. Next we’re on pulling data out of documents."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["ama", "gregor", "payrun"], pieces: [

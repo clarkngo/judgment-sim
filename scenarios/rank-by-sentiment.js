@@ -47,6 +47,14 @@
     start: T(9, 45), deadline: MEET, deadlineLabel: 'the 11:00 leadership meeting',
     first: 'start', late: 'meeting',
     rewind: true,    // the debrief offers "Replay from a turning point"
+    // Continuity: Kit, your AI-901 study partner, texts you before this scenario, depending on
+    // how your latest run of the previous one ended.
+    continuity: { prev: 'ninety-one-percent', prevTitle: 'Ninety-one percent sure', who: { key: 'kit', name: 'Kit Moreno', initials: 'KM', color: '#7a4fb3', role: 'Your AI-901 study partner' },
+      lines: {
+        good: "Holding the doubtful invoices for a person was the right call. Last chapter: language analysis. We’re nearly there.",
+        mixed: "The payment run made it through. A score is a decision point, not a decoration. Last chapter: language analysis.",
+        poor: "Rough payment run. The exam loves this: below the line, a person checks. Last chapter: language analysis. We’re nearly there."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["joy", "rafael", "meeting", "decide"], pieces: [

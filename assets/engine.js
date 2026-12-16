@@ -166,7 +166,8 @@
     var C = S.continuity; if (!C) return '';
     var prev = latestRun(C.prev); if (!prev) return '';
     var kind = { '#1f7a4d': 'good', '#a86a00': 'mixed', '#b3362f': 'poor' }[String(prev.color).toLowerCase()];
-    var own = latestRun(C.who.home), cold = own && own.trust && own.trust[C.who.key] != null && own.trust[C.who.key] < C.cold.below;
+    // `cold` is optional: a recurring person with no scenario of their own (like a study partner) always replies.
+    var own = C.cold && C.who.home && latestRun(C.who.home), cold = !!(own && own.trust && own.trust[C.who.key] != null && own.trust[C.who.key] < C.cold.below);
     var text = cold ? C.cold.text : C.lines[kind]; if (!text) return '';
     var title = C.prevTitle || C.prev;
     return '<div class="prevnote' + (cold ? ' cold' : '') + '"><span class="av" style="--c:' + C.who.color + '" aria-hidden="true">' + esc(C.who.initials) + '</span><div>' +
