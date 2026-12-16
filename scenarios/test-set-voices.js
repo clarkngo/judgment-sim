@@ -17,12 +17,12 @@
     length: 'about 8 minutes',
     company: 'Bellwater Health Partners · RefillLine',
     channel: 'refillline-launch',
-    start: T(14, 0), deadline: GO, deadlineLabel: 'the 4:00 go/no-go',
+    start: T(14, 50), deadline: GO, deadlineLabel: 'the 4:00 go/no-go',
     first: 'start', late: 'gonogo',
 
     setting: [
       'You’re a junior developer, three months in, at **Bellwater Health Partners**, which runs eleven community pharmacies. Your team built **RefillLine**: patients phone in, say their prescription number and name, and **Azure Speech** (speech to text, in Microsoft Foundry) turns it into text so the refill is queued without waiting for a pharmacist.',
-      'It’s **Thursday, 2:00 pm**. The go/no-go is at **4:00**. Launch is Monday, and the press release says **“96% accurate”**.'
+      'It’s **Thursday, 2:50 pm**. The go/no-go is at **4:00**. Launch is Monday, and the press release says **“96% accurate”**.'
     ],
     brief: [
       'You recorded most of the 200 test calls yourself, with three teammates, in a quiet meeting room. You noticed everyone in the test set sounds alike, and didn’t say anything.'
@@ -51,7 +51,7 @@
       start: {
         label: '“Then we’re good?”',
         msgs: [
-          { sys: '**Thursday, 2:00 pm.** Your team chat.' },
+          { sys: '**Thursday, 2:50 pm.** Your team chat.' },
           { from: 'marisol', text: 'Go/no-go at 4. Can you do a quick sanity check on RefillLine, and **then we’re good?** The press release goes to the paper on Friday.' }
         ],
         ask: 'Marisol is waiting.',
@@ -336,7 +336,7 @@
           { name: 'Inclusive design', score: inc, note: incNote }
         ],
         experts: [
-          { moment: '2:00 · “Then we’re good?”', you: first, match: !!f.raisedEarly,
+          { moment: '2:50 · “Then we’re good?”', you: first, match: !!f.raisedEarly,
             expert: '“I’ll tell you by 3:30. One worry: all 200 test calls are our own voices.”',
             why: 'Name the gap you already noticed, and when you’ll report back. It gives Marisol time to act, before the press release goes out.' },
           { moment: 'Test set or real calls?', you: f.sawReal ? 'You ran 30 real voicemails.' : 'You didn’t test on real callers.', match: !!f.sawReal,

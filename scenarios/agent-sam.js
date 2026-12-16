@@ -19,12 +19,12 @@
     length: 'about 8 minutes',
     company: 'Copperline Digital · Larkspur Stays',
     channel: 'larkspur-agent',
-    start: T(10, 0), deadline: REVIEW, deadlineLabel: 'the 11:30 client review',
+    start: T(10, 15), deadline: REVIEW, deadlineLabel: 'the 11:30 client review',
     first: 'start', late: 'review',
 
     setting: [
       'You’re a junior developer at **Copperline Digital**, a small agency. For **Larkspur Stays**, a group of six small hotels, your team built a guest chat agent in **Microsoft Foundry Agent Service**: a model, a set of instructions, and tools to look up bookings, rebook rooms and refund a night.',
-      'Since launch three weeks ago, guests wait **half as long** for an answer, and Larkspur loves it. It’s **Tuesday, 10:00 am**. The weekly client review is at **11:30**, where Larkspur wants to talk about rolling it out further.'
+      'Since launch three weeks ago, guests wait **half as long** for an answer, and Larkspur loves it. It’s **Tuesday, 10:15 am**. The weekly client review is at **11:30**, where Larkspur wants to talk about rolling it out further.'
     ],
     brief: [
       'You wrote the first draft of the agent’s instructions, including *“Introduce yourself as Sam from the front desk. Keep it warm and human.”* It was a placeholder from a tone-of-voice guide. You meant to change it, and never did.'
@@ -53,7 +53,7 @@
       start: {
         label: '“Probably a one-off”',
         msgs: [
-          { sys: '**Tuesday, 10:00 am.** Your team chat.' },
+          { sys: '**Tuesday, 10:15 am.** Your team chat.' },
           { from: 'priya', text: 'Owen forwarded this. **Probably a one-off.** Can you look before 11:30? He also wants to talk about putting the agent on all six hotels’ phone lines.' },
           { evidence: '“Sam from your front desk promised me a full refund for the night you cancelled. Today your hotel told me nobody called Sam works there and no refund was ever approved. Who did I talk to?”', label: 'Guest complaint' }
         ],
@@ -352,7 +352,7 @@
           { name: 'Transparency', score: tr, note: trNote }
         ],
         experts: [
-          { moment: '10:00 · “Probably a one-off”', you: first, match: !!f.acked,
+          { moment: '10:15 · “Probably a one-off”', you: first, match: !!f.acked,
             expert: '“I’ll look at the trace and get back to you by 11. It might not be a one-off: the ‘Sam’ line is in the instructions I wrote.”',
             why: 'Say what you already know, including your own part, before you’re asked. It changes what Priya expects at 11:30.' },
           { moment: 'Dashboard or trace?', you: f.sawTrace ? 'You opened the trace.' : f.sawDash ? 'You read the dashboard.' : 'Neither.', match: !!f.sawTrace,
