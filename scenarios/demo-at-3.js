@@ -16,6 +16,7 @@
     channel: 'dispatch-assistant',
     start: T(14, 0), deadline: T(15, 0), deadlineLabel: 'the demo',
     first: 'start', late: 'late',
+    rewind: true,  // the debrief offers "Replay from a turning point"
 
     setting: [
       'You’re a junior AI engineer at **Harborline Logistics**. Your team built **Dispatch Assistant**, an AI agent that answers customer-service reps’ questions about shipments. It calls a tool, `get_shipment_status`, to look each shipment up.',

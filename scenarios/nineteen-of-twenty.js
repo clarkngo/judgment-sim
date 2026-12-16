@@ -20,6 +20,7 @@
     channel: 'lease-import',
     start: T(14, 30), deadline: GO, deadlineLabel: 'the go/no-go',
     first: 'start', late: 'gonogo',
+    rewind: true,  // the debrief offers "Replay from a turning point"
 
     setting: [
       'You’re a junior engineer at **Maplewood Homes**, which makes software for property managers. Your team built **Lease Import**: a manager uploads a signed lease, and a background job asks an AI model to pull out the rent, start date and end date and save them to the tenant portal. Rent reminders and autopay run from those fields.',

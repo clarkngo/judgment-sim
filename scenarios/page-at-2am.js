@@ -18,6 +18,7 @@
     channel: 'incident-bayline',
     start: T(2, 10), deadline: CALL, deadlineLabel: 'Grant’s 3:00 call',
     first: 'start', late: 'call',
+    rewind: true,  // the debrief offers "Replay from a turning point"
 
     setting: [
       'You’re a junior engineer at **Signalpath**. You run **Ask Bayline**, the trip-planner assistant for **Bayline Transit**. It answers riders from Bayline’s timetables and service notices, and every answer is traced: what it retrieved, what it said, and a faithfulness score.',

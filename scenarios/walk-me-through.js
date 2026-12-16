@@ -19,6 +19,7 @@
     channel: 'intake-assist',
     start: T(13, 45), deadline: DRY, deadlineLabel: 'Imani’s 2:30 dry run',
     first: 'start', late: 'dryrun',
+    rewind: true,  // the debrief offers "Replay from a turning point"
 
     setting: [
       'You’re an engineer at **Kestrel Labs**. Your team builds **Intake Assist** for **Riverbend Credit Union**. It reads a small business’s loan application and bank statements, and gives the loan officer a one-page summary, including any risk flags.',
