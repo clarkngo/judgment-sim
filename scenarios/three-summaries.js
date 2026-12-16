@@ -21,6 +21,14 @@
     start: T(15, 45), deadline: DRY, deadlineLabel: 'the 5:00 dry run',
     first: 'start', late: 'dryrun',
     rewind: true,    // the debrief offers "Replay from a turning point"
+    // Continuity: Kit, your AI-901 study partner, texts you before this scenario, depending on
+    // how your latest run of the previous one ended.
+    continuity: { prev: 'test-set-voices', prevTitle: 'Not everyone sounds like the test set', who: { key: 'kit', name: 'Kit Moreno', initials: 'KM', color: '#7a4fb3', role: 'Your AI-901 study partner' },
+      lines: {
+        good: "How did the pharmacy launch go? Testing on real callers, not the team’s own voices, is the inclusiveness objective exactly. I made a flashcard of it. Tonight’s chapter: choosing and configuring a model.",
+        mixed: "How did the pharmacy launch go? Sounds like you caught some of it. The bit I keep forgetting: a confidence score only helps if something acts on it. Tonight’s chapter: choosing and configuring a model.",
+        poor: "Rough week with the voice line? Same here. The practice question I got wrong: “who wasn’t in the test set?” Worth asking first next time. Tonight’s chapter: choosing and configuring a model."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["hannah", "desmond", "dryrun"], pieces: [

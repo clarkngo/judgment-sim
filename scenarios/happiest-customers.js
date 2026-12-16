@@ -23,6 +23,14 @@
     start: T(15, 50), deadline: LIVE, deadlineLabel: 'the 5:00 go-live',
     first: 'start', late: 'golive',
     rewind: true,    // the debrief offers "Replay from a turning point"
+    // Continuity: Kit, your AI-901 study partner, texts you before this scenario, depending on
+    // how your latest run of the previous one ended.
+    continuity: { prev: 'agent-sam', prevTitle: 'The agent said it was Sam', who: { key: 'kit', name: 'Kit Moreno', initials: 'KM', color: '#7a4fb3', role: 'Your AI-901 study partner' },
+      lines: {
+        good: "Your hotel agent is my favourite transparency example now: say what it is, every time. Next chapter: generating images and text for people to see.",
+        mixed: "The hotel agent sounded messy. Transparency is what the agent actually says, not a label in the footer. Next chapter: generating images and text.",
+        poor: "That hotel agent… The rule on my sticky note: people should know when they’re talking to an AI. Next chapter: generating images and text."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["nadia", "bea", "golive"], pieces: [
