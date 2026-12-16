@@ -157,6 +157,25 @@
     $('#flow-h').setAttribute('tabindex', '-1'); $('#flow-h').focus();
   }
 
+  /* ---------- continuity within a track ---------- */
+  // A recurring person (in the AI engineer track, Dana, your first manager) sends one text before the
+  // scenario. What it says depends on how your latest run of the previous scenario ended; if your latest
+  // run of their own scenario left their trust low, they don't reply. Read from saved runs only.
+  function latestRun(id) { try { var r = JSON.parse(localStorage.getItem('judgment-sim:' + id + ':runs') || '[]'); return Array.isArray(r) && r.length ? r[r.length - 1] : null; } catch (e) { return null; } }
+  function continuityNote() {
+    var C = S.continuity; if (!C) return '';
+    var prev = latestRun(C.prev); if (!prev) return '';
+    var kind = { '#1f7a4d': 'good', '#a86a00': 'mixed', '#b3362f': 'poor' }[String(prev.color).toLowerCase()];
+    var own = latestRun(C.who.home), cold = own && own.trust && own.trust[C.who.key] != null && own.trust[C.who.key] < C.cold.below;
+    var text = cold ? C.cold.text : C.lines[kind]; if (!text) return '';
+    var title = C.prevTitle || C.prev;
+    return '<div class="prevnote' + (cold ? ' cold' : '') + '"><span class="av" style="--c:' + C.who.color + '" aria-hidden="true">' + esc(C.who.initials) + '</span><div>' +
+      '<div class="who">' + (cold ? '' : 'A text from ') + esc(C.who.name) + '<small>' + esc(C.who.role) + '</small></div>' +
+      '<p>' + md(text) + '</p><p class="small muted">' + (cold
+        ? 'Because of how ' + esc(C.who.name.split(' ')[0]) + ' saw you at the end of your latest run of “' + esc((window.JS_SCENARIOS[C.who.home] || {}).title || C.who.home) + '”.'
+        : 'Because of how your latest run of “' + esc(title) + '” ended.') + '</p></div></div>';
+  }
+
   /* ---------- brief ---------- */
   function brief() {
     st = fresh();
@@ -165,6 +184,7 @@
       '<div class="panel brief"><div class="eyebrow">Scenario · ' + esc(S.length) + '</div><h1>' + esc(S.title) + '</h1>' +
       S.setting.map(function (p) { return '<p>' + md(p) + '</p>'; }).join('') +
       '<div class="private"><b>Your private brief</b>' + S.brief.map(function (p) { return '<p>' + md(p) + '</p>'; }).join('') + '</div>' +
+      continuityNote() +
       '<h2 style="font-size:1.1rem">Who’s involved</h2><div class="cast" style="padding:0"><ul>' +
       Object.keys(c).filter(function (k) { return !c[k].hidden; }).map(function (k) {
         return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small>' + (c[k].history ? '<span class="hist">' + md(c[k].history) + '</span>' : '') + '</span></li>';

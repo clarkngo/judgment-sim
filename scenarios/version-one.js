@@ -21,6 +21,14 @@
     start: T(9, 50), deadline: LAUNCH, deadlineLabel: 'the 11:00 launch',
     first: 'start', late: 'launch',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    // Continuity: Dana, your first manager, texts you before this scenario, depending on how
+    // your latest run of the previous one ended (or doesn't reply, if you lost her trust).
+    continuity: { prev: 'walk-me-through', prevTitle: 'Walk me through this', who: { key: 'dana', home: 'demo-at-3', name: 'Dana Okafor', initials: 'DO', color: '#b4572e', role: 'Your first manager, at Harborline' }, cold: { below: 40, text: "You told Dana it’s launch week. She read it, and hasn’t replied." },
+      lines: {
+        good: "Launch week? You owned that review at Kestrel instead of hiding behind the tests. A launch needs the same thing.",
+        mixed: "Launch week? You got through the Kestrel review. Next time, understand it before someone asks you to explain it.",
+        poor: "Launch week? The Kestrel review sounded hard. Before 30,000 people get it, look at it the way one of them will."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["theo", "dee", "launch"], pieces: [

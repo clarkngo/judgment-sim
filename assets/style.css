@@ -379,3 +379,10 @@ body.theme-operator .case .chip{border-radius:3px;font-family:var(--mono);font-s
 .brief .timed{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0;padding:.7rem .9rem;border:1px solid var(--line);border-radius:10px;font-size:.92rem;cursor:pointer}
 .brief .timed input{margin-top:.25rem;width:1.1rem;height:1.1rem;accent-color:#1f7a4d}
 @media (prefers-reduced-motion: reduce){.callbar .av::after{animation:none;opacity:.6}.callbar .call-bar i{transition:none}}
+
+/* ---------- continuity: a text before the scenario ---------- */
+.prevnote{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.8rem .9rem;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.prevnote .who{font-weight:700;font-size:.92rem}
+.prevnote .who small{display:block;font-weight:500;color:var(--muted);font-size:.8rem}
+.prevnote p{margin:.35rem 0 0}
+.prevnote.cold p:first-of-type{font-style:italic;color:var(--muted)}
