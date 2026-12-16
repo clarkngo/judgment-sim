@@ -20,12 +20,12 @@
     length: 'about 8 minutes',
     company: 'Thistle & Pine · spring campaign',
     channel: 'spring-campaign',
-    start: T(15, 0), deadline: LIVE, deadlineLabel: 'the 5:00 go-live',
+    start: T(15, 50), deadline: LIVE, deadlineLabel: 'the 5:00 go-live',
     first: 'start', late: 'golive',
 
     setting: [
       'You’re a junior developer at **Thistle & Pine**, an online outdoor-gear shop. For the spring campaign you built two small tools on models deployed in **Microsoft Foundry**: one **generates images** from a prompt, and one sends each product photo to a **vision-enabled chat model**, which writes the alt text and a short product description.',
-      'It’s **Thursday, 3:00 pm**. The campaign, **“Our happiest customers”**, goes live at **5:00**: twelve real five-star reviews, each shown next to a photo of “the customer” using the product.'
+      'It’s **Thursday, 3:50 pm**. The campaign, **“Our happiest customers”**, goes live at **5:00**: twelve real five-star reviews, each shown next to a photo of “the customer” using the product.'
     ],
     brief: [
       'Yesterday you generated the twelve “customer” photos from Bea’s brief. The quotes are real reviews; the faces are not anyone. Side by side, they look like the people who wrote them. It felt off, and you didn’t say so.'
@@ -54,12 +54,12 @@
       start: {
         label: '“Can you push the images?”',
         msgs: [
-          { sys: '**Thursday, 3:00 pm.** Your team chat.' },
+          { sys: '**Thursday, 3:50 pm.** Your team chat.' },
           { from: 'bea', text: 'Final stretch! The CEO loves the mock-ups. **Can you push the twelve images and the product text to the campaign page by 4:30?** Live at 5.' }
         ],
         ask: 'Bea is waiting.',
         choices: [
-          { say: 'I’ll check everything before it goes live and tell you by 4:15. One worry: the photos next to the reviews are generated, not the people who wrote them. I don’t think we can show them as “our customers”.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.raisedEarly = true; a.trust('bea', 2); }, next: 'hub' },
+          { say: 'I’ll check everything before it goes live and tell you before we go live. One worry: the photos next to the reviews are generated, not the people who wrote them. I don’t think we can show them as “our customers”.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.raisedEarly = true; a.trust('bea', 2); }, next: 'hub' },
           { say: 'On it. They’ll be up by 4:30.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('bea', 2); }, next: 'hub' },
           { say: 'I’ll take a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
         ]
@@ -69,7 +69,7 @@
         label: 'At your desk',
         msgs: function (s) {
           if (s.visits.hub === 1) {
-            if (s.flags.acked) return [{ from: 'bea', text: 'Hmm. They’re *illustrations*, everyone knows that. But fine, tell me at 4:15.' }];
+            if (s.flags.acked) return [{ from: 'bea', text: 'Hmm. They’re *illustrations*, everyone knows that. But fine, tell me before 5.' }];
             if (s.flags.promised) return [{ from: 'bea', text: 'You’re a star.' }];
             return [{ from: 'bea', text: 'Thanks! Clock’s ticking.' }];
           }
@@ -293,7 +293,7 @@
       var su = f.beaEvidence ? 3 : (f.beaPartial || (f.raisedEarly && !f.beaAllGood)) ? (f.beaPartial ? 2 : 1) : 0;
       var suNote = [
         f.beaAllGood ? 'You told Bea it was all good.' : 'You never told Bea what you found.',
-        'You raised the worry at 3:00, but never came back with what you found.',
+        'You raised the worry at 3:50, but never came back with what you found.',
         'You told Bea, and owned the faces, before the fixes were done and checked.',
         'You owned the faces, and brought Bea both problems with both fixes, checked, in time to launch at 5.'][su];
 
@@ -329,9 +329,9 @@
           { name: 'Transparency and safety', score: tr, note: trNote }
         ],
         experts: [
-          { moment: '3:00 · “Can you push the images?”', you: first, match: !!f.raisedEarly,
-            expert: '“I’ll check everything and tell you by 4:15. One worry: the photos next to the reviews are generated, not the people who wrote them.”',
-            why: 'You already knew what felt wrong. Saying it at 3:00 gives Bea two hours to change course, not ten minutes.' },
+          { moment: '3:50 · “Can you push the images?”', you: first, match: !!f.raisedEarly,
+            expert: '“I’ll check everything and tell you before we go live. One worry: the photos next to the reviews are generated, not the people who wrote them.”',
+            why: 'You already knew what felt wrong. Saying it at 3:50 gives Bea an hour to change course, not ten minutes.' },
           { moment: 'Does the page say they’re generated?', you: f.sawCreds ? 'You checked the Content Credentials.' : 'You didn’t check.', match: !!f.sawCreds,
             expert: 'Checked an exported image: the model’s signed “AI Generated Image” credentials were stripped by the campaign tool.',
             why: 'Images from the deployed model carry Content Credentials. A pipeline that strips them turns a disclosed image into an undisclosed one.' },

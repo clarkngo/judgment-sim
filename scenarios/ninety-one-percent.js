@@ -18,12 +18,12 @@
     length: 'about 8 minutes',
     company: 'Halden Supply Co. · finance operations',
     channel: 'month-end',
-    start: T(13, 0), deadline: RUN, deadlineLabel: 'the 3:00 payment run',
+    start: T(13, 45), deadline: RUN, deadlineLabel: 'the 3:00 payment run',
     first: 'start', late: 'payrun',
 
     setting: [
       'You’re a junior developer on the finance operations team at **Halden Supply Co.**, a wholesale distributor. You built two pipelines on **Azure Content Understanding** in Foundry Tools: one extracts fields from supplier **invoices** (supplier, amount, bank account, due date) and feeds the payment system; the other analyses recorded **supplier calls** to the accounts line and flags payment disputes.',
-      'It’s **month-end, 1:00 pm**. There’s a backlog of **4,000 invoices**, and the payment run goes at **3:00**.'
+      'It’s **month-end, 1:45 pm**. There’s a backlog of **4,000 invoices**, and the payment run goes at **3:00**.'
     ],
     brief: [
       'Last week, to clear the backlog, you set the invoice pipeline to **pass every field straight to payments, whatever its confidence**. It was meant to be for one day. You also set the call pipeline to **save each full transcript** next to its results, “for debugging”.'
@@ -52,7 +52,7 @@
       start: {
         label: '“Just get it through”',
         msgs: [
-          { sys: '**Month-end, 1:00 pm.** Your team chat.' },
+          { sys: '**Month-end, 1:45 pm.** Your team chat.' },
           { from: 'gregor', text: '3,620 of 4,000 done, and the dashboard says 91% confidence. **Can we just get the rest through for the 3:00 run?** Three suppliers have threatened to stop deliveries.' }
         ],
         ask: 'Gregor is waiting.',
@@ -296,7 +296,7 @@
       var su = f.gregorEvidence ? 3 : f.gregorPartial ? 2 : f.ownedEarly ? 1 : 0;
       var suNote = [
         f.gregorAllGood ? 'You told Gregor it was all good.' : 'Gregor heard nothing from you before the run.',
-        'You owned the setting at 1:00, but never came back with what it had done.',
+        'You owned the setting at 1:45, but never came back with what it had done.',
         'You told Gregor about the bank changes and owned the rule, before you had a checked fix.',
         'You owned last week’s rule and brought Gregor the bank change, the queue and the card numbers, with a plan to run on time.'][su];
 
@@ -332,7 +332,7 @@
           { name: 'Privacy and security', score: pr, note: prNote }
         ],
         experts: [
-          { moment: '1:00 · “Just get it through”', you: first, match: !!f.acked,
+          { moment: '1:45 · “Just get it through”', you: first, match: !!f.acked,
             expert: '“I’ll check and tell you by 2:30. Last week I set it to pass every field whatever its confidence. 91% is an average.”',
             why: 'Gregor is about to pay 380 invoices on your rule. He needs to know it exists before 3:00, not after.' },
           { moment: 'The average, or the fields?', you: f.sawLow ? 'You listed the fields below 0.8.' : f.sawDash ? 'You read the average.' : 'Neither.', match: !!f.sawLow,
