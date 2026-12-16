@@ -23,6 +23,7 @@
     channel: 'unit2-shift',
     start: T(21, 50), deadline: GO, deadlineLabel: 'the 10:30 go/no-go',
     first: 'start', late: 'golive',
+    theme: 'operator',
 
     setting: [
       'You’re a junior controls engineer, eight months in, at **Harrow Point Generating Station**. Tonight’s shift is running a **turbine coast-down test** on Unit 2: the turbine is disconnected and allowed to slow down while the team records how the plant responds. It has been postponed twice.',

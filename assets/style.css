@@ -298,3 +298,41 @@ ol.path{padding-left:1.2rem;font-size:.92rem}ol.path li{margin-bottom:.3rem}ol.p
 .card .prog.done{color:var(--ink)}
 .card .prog .dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted));flex:none}
 @media (prefers-reduced-motion: reduce){.card.linked{transition:none}}
+
+/* ---------- operator theme (OT track) ----------
+   Modelled on high-performance control-room screens: calm greys, colour kept for
+   abnormal states (amber alarm, red trip), monospace readouts, square panels. No motion added. */
+body.theme-operator{
+  --bg:#d9dcdf; --paper:#eef0f1; --ink:#15191d; --muted:#4f5861; --line:#b9bfc5;
+  --accent:#2f5e8c; --accent-ink:#ffffff; --soft:#e2e8ee;
+  --good:#1f6b45; --warn:#8a5a00; --bad:#a8302a; --code-bg:#20262c; --code-ink:#dfe6ec;
+}
+@media (prefers-color-scheme: dark){
+  body.theme-operator{
+    --bg:#15181b; --paper:#1f2327; --ink:#e3e7ea; --muted:#9aa4ad; --line:#353c43;
+    --accent:#8fb3d6; --accent-ink:#0d1418; --soft:#252c33;
+    --good:#6cc995; --warn:#f2b84b; --bad:#ff8f86; --code-bg:#111417; --code-ink:#d6dde3;
+  }
+}
+body.theme-operator .panel,body.theme-operator .card,body.theme-operator .evid,body.theme-operator .choice,
+body.theme-operator .expert,body.theme-operator .outcome,body.theme-operator .sheet{border-radius:4px}
+body.theme-operator .btn{border-radius:4px}
+body.theme-operator .feedhead{font:700 .82rem var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--soft)}
+body.theme-operator .feedhead::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 25%,transparent);flex:none}
+body.theme-operator .feedhead .chan{font:500 .78rem var(--mono);text-transform:none;letter-spacing:0}
+body.theme-operator .eyebrow,body.theme-operator .notes h2,body.theme-operator .cast h2,body.theme-operator .sheet h2,
+body.theme-operator .evid .lbl,body.theme-operator .q{font-family:var(--mono);letter-spacing:.06em}
+body.theme-operator .clock .now,body.theme-operator .sbar .sb-time b{font-family:var(--mono);font-weight:700;letter-spacing:.02em}
+body.theme-operator .clock .now{background:var(--code-bg);color:var(--code-ink);display:inline-block;padding:.25rem .5rem;border-radius:3px}
+body.theme-operator .clock .left,body.theme-operator .sbar .sb-time span,body.theme-operator .spent{font-family:var(--mono)}
+body.theme-operator .bar{border-radius:0;background:var(--line)}
+body.theme-operator .bar i{border-radius:0;background:repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 10px)}
+body.theme-operator .bar.late i{background:repeating-linear-gradient(90deg,var(--warn) 0 8px,transparent 8px 10px)}
+body.theme-operator .msg .who small,body.theme-operator .cast li small,body.theme-operator .choice .cost{font-family:var(--mono)}
+body.theme-operator .private{border-radius:0 4px 4px 0}
+/* Home page: the OT track's cards borrow the same cues. */
+.track[data-track="ot"] .card{border-radius:4px;border-top:3px solid var(--muted)}
+.track[data-track="ot"] .card .num{font-family:var(--mono)}
+.track[data-track="ot"] .series::before{content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--good);margin-right:.5rem;vertical-align:.12em}
+body.theme-operator .feedhead>span:not(.chan){white-space:nowrap}
+body.theme-operator .feedhead .chan{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
