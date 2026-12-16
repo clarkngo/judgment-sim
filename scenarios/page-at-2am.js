@@ -19,6 +19,12 @@
     start: T(2, 10), deadline: CALL, deadlineLabel: 'Grant’s 3:00 call',
     first: 'start', late: 'call',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["wake", "grant", "call"], pieces: [
+      { flag: 'sawDash', label: "The rider metric climbing since Wednesday" },
+      { flag: 'botConfirmed', label: "It’s still happening now" },
+      { flag: 'sawTrace', label: "The autumn timetable is still indexed" }
+    ] },
 
     setting: [
       'You’re a junior engineer at **Signalpath**. You run **Ask Bayline**, the trip-planner assistant for **Bayline Transit**. It answers riders from Bayline’s timetables and service notices, and every answer is traced: what it retrieved, what it said, and a faithfulness score.',

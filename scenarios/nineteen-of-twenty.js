@@ -21,6 +21,12 @@
     start: T(14, 30), deadline: GO, deadlineLabel: 'the go/no-go',
     first: 'start', late: 'gonogo',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["marcus", "nadia", "nadiaSlip"], pieces: [
+      { flag: 'ranTests', label: "The tests replay one recorded answer" },
+      { flag: 'sawRepeat', label: "1 run in 20 saves the rent as zero" },
+      { flag: 'readCode', label: "The code saves zero instead of failing" }
+    ] },
 
     setting: [
       'You’re a junior engineer at **Maplewood Homes**, which makes software for property managers. Your team built **Lease Import**: a manager uploads a signed lease, and a background job asks an AI model to pull out the rent, start date and end date and save them to the tenant portal. Rent reminders and autopay run from those fields.',

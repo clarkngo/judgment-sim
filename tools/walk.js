@@ -77,6 +77,10 @@ function arrive(st, nid) {
   memo.set(k, n); return n;
 }
 
+if (S.case) {
+  S.case.at.forEach(n => { if (!S.nodes[n]) errors.push('case.at: no scene ' + n); });
+  S.case.pieces.forEach(p => { if (!p.label || (!p.flag && typeof p.has !== 'function')) errors.push('case piece needs a label and a flag or has()'); });
+}
 const trust = {}; Object.keys(S.trust).forEach(k => trust[k] = S.trust[k]);
 const paths = arrive({ t: S.start, trust, flags: {}, path: [], notes: [], visits: {} }, S.first);
 const unreached = Object.keys(S.nodes).filter(n => !nodes.has(n));

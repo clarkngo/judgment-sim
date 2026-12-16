@@ -20,6 +20,12 @@
     start: T(13, 45), deadline: DRY, deadlineLabel: 'Imani’s 2:30 dry run',
     first: 'start', late: 'dryrun',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["dryrun", "dryrun2"], pieces: [
+      { label: "You can explain the fallback", has: function (s) { return knows(s); } },
+      { flag: 'sawData', label: "Nine flags, all phone photos" },
+      { flag: 'fixed', label: "The fallback changed and tested" }
+    ] },
 
     setting: [
       'You’re an engineer at **Kestrel Labs**. Your team builds **Intake Assist** for **Riverbend Credit Union**. It reads a small business’s loan application and bank statements, and gives the loan officer a one-page summary, including any risk flags.',

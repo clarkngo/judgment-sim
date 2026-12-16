@@ -17,6 +17,13 @@
     start: T(14, 0), deadline: T(15, 0), deadlineLabel: 'the demo',
     first: 'start', late: 'late',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["found", "dana1", "postpone", "demo"], pieces: [
+      { flag: 'ranTests', label: "The test set is all domestic" },
+      { flag: 'manualIntl', label: "INT-4471: a confident wrong answer" },
+      { flag: 'sawLog', label: "The backend log shows why" },
+      { flag: 'raviKnows', label: "Ravi: international was never tested" }
+    ] },
 
     setting: [
       'You’re a junior AI engineer at **Harborline Logistics**. Your team built **Dispatch Assistant**, an AI agent that answers customer-service reps’ questions about shipments. It calls a tool, `get_shipment_status`, to look each shipment up.',
