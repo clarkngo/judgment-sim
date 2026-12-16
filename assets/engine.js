@@ -170,10 +170,12 @@
         return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small>' + (c[k].history ? '<span class="hist">' + md(c[k].history) + '</span>' : '') + '</span></li>';
       }).join('') + '</ul></div>' +
       '<p class="rules">How it works: every choice takes time, and the clock doesn’t stop. You won’t see a score while you play. People react to what you do, and they remember. At the end you get a debrief: what happened, how you handled it, and what an experienced engineer did at each turning point.</p>' +
+      (hasCalls() ? '<label class="timed"><input type="checkbox" id="timedBox"' + (timedOn() ? ' checked' : '') + '> <span><b>Live calls</b>: one moment happens on a call, and you have about 25 seconds to answer. Untick to play it with no time limit.</span></label>' : '') +
       '<div class="actions"><button class="btn" id="go" type="button">Start at ' + fmt(S.start) + '</button>' +
       (G && loadRuns().length ? '<button class="btn ghost" id="flowBtn" type="button">Your flowchart (' + loadRuns().length + (loadRuns().length === 1 ? ' run' : ' runs') + ')</button>' : '') +
       '<a class="btn ghost" href="./">All scenarios</a></div></div>';
     $('#go').onclick = play;
+    if ($('#timedBox')) $('#timedBox').onchange = function () { setTimed(this.checked); };
     if ($('#flowBtn')) $('#flowBtn').onclick = flowScreen;
     $('#go').focus({ preventScroll: true });
   }
@@ -334,9 +336,54 @@
     })();
   }
 
+  /* ---------- live calls (optional timed moments) ---------- */
+  var TIMED = 'judgment-sim:timed', call = null;
+  function timedOn() { try { return localStorage.getItem(TIMED) !== 'off'; } catch (e) { return true; } }
+  function setTimed(on) { try { localStorage.setItem(TIMED, on ? 'on' : 'off'); } catch (e) {} }
+  function hasCalls() { return Object.keys(S.nodes).some(function (k) { return S.nodes[k].call; }); }
+  function stopCall() {
+    if (!call) return;
+    clearInterval(call.iv); document.removeEventListener('visibilitychange', call.vis);
+    var bar = $('#callbar'); if (bar) bar.classList.add('ended');
+    call = null;
+  }
+  function startCall(nid, node, tc, box) {
+    stopCall();
+    var who = S.cast[node.call.from], secs = node.call.seconds || 25, kind = node.call.kind === 'voice' ? 'Voice call' : 'Video call';
+    box.classList.add('live');
+    var cb = document.createElement('div'); cb.className = 'callbar'; cb.id = 'callbar';
+    cb.innerHTML = '<span class="av" style="--c:' + who.color + '" aria-hidden="true">' + esc(who.initials) + '</span>' +
+      '<span class="call-who"><b>' + esc(kind) + '</b> with ' + esc(who.name) + '<span class="vh">. Live: you have ' + secs + ' seconds to answer.</span></span>' +
+      '<span class="call-t" id="callT" aria-hidden="true">0:' + (secs < 10 ? '0' : '') + secs + '</span>' +
+      '<button class="call-off" id="callOff" type="button">No timer</button><div class="call-bar" aria-hidden="true"><i id="callI"></i></div>';
+    box.appendChild(cb);
+    var left = secs * 1000, last = performance.now(), warned = false;
+    call = { iv: 0, vis: function () { last = performance.now(); } };
+    document.addEventListener('visibilitychange', call.vis);
+    call.iv = setInterval(function () {
+      var now = performance.now(), dt = now - last; last = now;
+      // The clock pauses while the tab is hidden or the notes sheet is open.
+      if (document.hidden || ($('#sheet') && $('#sheet').open)) return;
+      left -= dt;
+      var sec = Math.max(0, Math.ceil(left / 1000));
+      $('#callT').textContent = '0:' + (sec < 10 ? '0' : '') + sec;
+      $('#callI').style.transform = 'scaleX(' + Math.max(0, left / (secs * 1000)) + ')';
+      if (sec <= 5 && !warned) { warned = true; cb.classList.add('urgent'); var w = document.createElement('span'); w.className = 'vh'; w.setAttribute('role', 'status'); w.textContent = '5 seconds left.'; cb.appendChild(w); }
+      if (left <= 0 && !busy) { stopCall(); pick(nid, tc); }
+    }, 200);
+    $('#callOff').onclick = function () {
+      stopCall(); cb.querySelector('.call-t').textContent = 'No timer'; this.remove();
+      var f = box.querySelector('.choice'); if (f) f.focus();
+    };
+  }
+
   function choices(nid, node) {
     var box = $('#choices');
-    var list = (node.choices || []).filter(function (c) { return !c.show || c.show(st); });
+    var list = (node.choices || []).filter(function (c) { return !c.timeout && (!c.show || c.show(st)); });
+    // A live call: if the scene has a call and its timeout choice is available, the options sit inside a
+    // call with a countdown. Run out of time and the timeout choice happens for you.
+    var tc = node.call && timedOn() && (node.choices || []).filter(function (c) { return c.timeout && (!c.show || c.show(st)); })[0];
+    if (tc) startCall(nid, node, tc, box);
     // Focus the prompt, not the first option, so no answer looks pre-selected.
     var q = document.createElement('div'); q.className = 'q'; q.tabIndex = -1; q.textContent = node.ask || 'Your move.'; box.appendChild(q);
     // "Your case": at the scenes where you argue with someone, show the evidence you have.
@@ -356,7 +403,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'choice' + (c.does ? ' act' : '');
       b.innerHTML = (keys ? '<span class="key" aria-hidden="true">' + (k + 1) + '</span>' : '') + '<span class="lead">' + md(c.does || c.say) + '</span>' + (c.cost ? '<span class="cost">' + c.cost + ' min</span>' : '');
       if (keys) b.setAttribute('aria-keyshortcuts', String(k + 1));
-      b.onclick = function () { if (!busy) pick(nid, c); };
+      b.onclick = function () { if (!busy) { stopCall(); pick(nid, c); } };
       box.appendChild(b);
     });
     // Bring the options into view (on a phone they're often below the fold), then focus the prompt.
@@ -408,9 +455,11 @@
     $('#feed').appendChild(li);
   }
   function pick(nid, c) {
-    $('#choices').innerHTML = '';
+    stopCall();
+    $('#choices').innerHTML = ''; $('#choices').classList.remove('live');
     st.path.push({ at: st.t, node: nid, c: S.nodes[nid].choices.indexOf(c), text: c.say || c.does, tag: c.tag || '' });
     if (c.say) addMsg({ from: 'you', text: c.say });
+    else if (c.line) addMsg({ sys: c.line });
     else if (!c.quiet) addMsg({ sys: echo(c.does) });
     st.t += c.cost || 0;
     lastPick = c;
@@ -497,6 +546,7 @@
   }
 
   function debrief() {
+    stopCall();
     var d = S.debrief(st, api), c = S.cast, runPath = st.path.slice();
     var points = S.rewind ? turningPoints(runPath) : [];
     if (!st.saved) { recordRun(d); st.saved = true; }

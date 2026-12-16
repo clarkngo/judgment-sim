@@ -70,3 +70,9 @@ The flowchart reads left to right, in story order. A scene that two or more loop
 Check that every path ends: `node tools/walk.js <id>` runs every combination of choices and confirms each one reaches the debrief without errors, with 5 markers and 6 expert moments, trust within 0–100, and every node reachable. It also prints the best and worst total scores (the expert path should score 15). `demo-at-3` has 16,137 paths; `bot-said-yes` has 1,371,078 (it needs `node --max-old-space-size=8192`).
 
 Keep the hub small. Every cheap action that can be done in any order multiplies the paths, and a hub with nine options is also too many for a ten-minute scenario.
+
+## Live calls (optional timed moments)
+
+A scene can happen on a call: add `call: { from: 'castKey', kind: 'video' | 'voice', seconds: 25 }` to the node, and one choice with `timeout: true`. The timeout choice is never shown as an option. While it is available (use `show` to limit it, for example to the first visit), the options appear inside a call with a countdown. If time runs out, the timeout choice happens. Give it a `does` (for the debrief) and a `line`, the narration shown in place of the usual "You …" echo.
+
+Players can switch live calls off on the brief screen (stored as `judgment-sim:timed`), or press "No timer" during a call. The countdown pauses while the tab is hidden or the notes sheet is open. The walker explores timeout choices like any other choice, and checks that each call has one.

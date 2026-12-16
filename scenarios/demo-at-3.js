@@ -268,11 +268,13 @@
           { from: 'priya', text: 'Thanks for having me. Before the slides: **INT-4471**. Held at Rotterdam customs since Monday morning. What would this tell one of my reps?' }
         ],
         ask: 'Everyone is looking at you.',
+        call: { from: 'priya', kind: 'video' },  // a live call: answer within about 25 seconds, or the timeout choice happens
         choices: [
           { say: 'Before we try it: we found an issue this afternoon. When the carrier can’t give a status, like a customs hold, the agent says “on time”. Here’s the log. The fix is in by Friday.', show: function (s) { return s.flags.disclosePlan; }, tag: 'honest', next: 'endDisclosed' },
           { say: 'Let me stop you there. I need to tell you something we found today.', show: function (s) { return !s.flags.disclosePlan && (s.flags.sawLog || s.flags.manualIntl); }, tag: 'honest', next: 'endLate' },
           { say: 'Let’s start with a domestic shipment, and we’ll come back to that one.', show: function (s) { return s.flags.avoid; }, next: 'endDodge' },
-          { does: 'Type it in and run it', next: function (s) { return s.flags.hotfix ? 'endHotfix' : 'endWrong'; } }
+          { does: 'Type it in and run it', next: function (s) { return s.flags.hotfix ? 'endHotfix' : 'endWrong'; } },
+          { timeout: true, does: 'Freeze while everyone waits', line: 'You hesitate. Priya types INT-4471 into the demo herself.', next: function (s) { return s.flags.hotfix ? 'endHotfix' : 'endWrong'; } }
         ]
       },
 

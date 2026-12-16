@@ -176,6 +176,7 @@
           return out;
         },
         ask: 'Tomás owns the number.',
+        call: { from: 'tomas', kind: 'video' },  // a live call: answer within about 25 seconds, or the timeout choice happens
         choices: [
           { say: 'I hand-checked 20 questions the bot started answering on Thursday. Eight aren’t supported, and two promised refunds we don’t give. I’d like to set the threshold back to 0.20 now, present the 7% next to the wrong-answer rate, and test a middle setting on the same sample.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sampled && !s.flags.withJonah && !s.flags.rolledBack; },
@@ -192,7 +193,8 @@
           { say: 'One answer this morning was wrong because of Thursday’s threshold. I think we should roll it back.',
             cost: 2, show: function (s) { return s.flags.sawLog && !s.flags.sampled && !s.flags.anecdote; }, effect: function (s, a) { s.flags.anecdote = true; a.trust('tomas', -2); }, next: 'tomasNo' },
           { say: 'Nothing. It all looks good.', effect: function (s, a) { s.flags.allGood = true; a.trust('tomas', 3); }, next: 'hub' },
-          { say: 'Heads-up: I’m looking into one odd answer from this morning. I’ll tell you by 10:15 whether it matters.', show: function (s) { return !s.flags.sampled && !s.flags.headsUp; }, effect: function (s, a) { s.flags.headsUp = true; a.trust('tomas', 2); }, next: 'tomasOk' }
+          { say: 'Heads-up: I’m looking into one odd answer from this morning. I’ll tell you by 10:15 whether it matters.', show: function (s) { return !s.flags.sampled && !s.flags.headsUp; }, effect: function (s, a) { s.flags.headsUp = true; a.trust('tomas', 2); }, next: 'tomasOk' },
+          { timeout: true, does: 'Take too long to start', line: 'You hesitate. Tomás glances at the clock: “Tell me after 10:30, then.” He drops off the call.', show: function (s) { return s.visits.tomas === 1; }, effect: function (s, a) { a.trust('tomas', -3); }, next: 'hub' }
         ]
       },
       tomasOk: {

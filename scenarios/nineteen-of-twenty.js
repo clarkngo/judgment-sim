@@ -213,6 +213,7 @@
         label: 'Talk to Nadia',
         msgs: function (s) { return [{ from: 'nadia', text: 'So: go or no-go?' }]; },
         ask: 'Nadia owns the release.',
+        call: { from: 'nadia', kind: 'video' },  // a live call: answer within about 25 seconds, or the timeout choice happens
         choices: [
           { say: 'Go, with one change. The job now checks its output, and about 1 lease in 20 goes to “needs review” instead of saving $0 rent. Marcus and I reran it 20 times. Owen should tell Cedar Row to expect a small review queue.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.guarded && s.flags.retested; },
@@ -222,7 +223,8 @@
           { say: 'There might be a problem in the job’s error handling, but I haven’t seen it happen.',
             show: function (s) { return s.flags.readCode && !s.flags.sawRepeat && !s.flags.anecdote; }, effect: function (s, a) { s.flags.anecdote = true; a.trust('nadia', -2); }, next: 'nadiaMight' },
           { say: 'Still checking one thing. You’ll have a yes or no by 3:45.', show: function (s) { return !s.flags.sawRepeat && !s.flags.headsUp; }, effect: function (s) { s.flags.headsUp = true; }, next: 'hub' },
-          { say: 'Go. Everything’s green.', show: function (s) { return !s.flags.claimedGo; }, effect: function (s, a) { s.flags.claimedGo = true; a.trust('nadia', 3); }, next: 'hub' }
+          { say: 'Go. Everything’s green.', show: function (s) { return !s.flags.claimedGo; }, effect: function (s, a) { s.flags.claimedGo = true; a.trust('nadia', 3); }, next: 'hub' },
+          { timeout: true, does: 'Hesitate', line: 'You hesitate. Nadia: “Sounds like you’re still checking. A yes or a no by 3:45, then.” She drops off.', show: function (s) { return s.visits.nadia === 1 && !s.flags.sawRepeat && !s.flags.headsUp; }, effect: function (s) { s.flags.headsUp = true; }, next: 'hub' }
         ]
       },
       nadiaMight: {

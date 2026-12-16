@@ -211,11 +211,13 @@
           return [{ from: 'grant', text: s.flags.grantUpdated ? 'Thanks for the update. Anything else before I brief the morning team?' : 'It’s three. Where are we? **Is it still telling people the wrong times?**' }];
         },
         ask: 'Grant’s 3:00 call.',
+        call: { from: 'grant', kind: 'voice' },  // a live call: answer within about 25 seconds, or the timeout choice happens
         choices: [
           { say: 'Nothing new. You’ll have the list of affected conversations by 9, and the fix will go out after review.', show: function (s) { return s.flags.grantUpdated; }, next: route },
           { say: 'It’s switched off. Riders see your timetable page. It was reading last season’s timetable alongside the new one. I should have called you sooner.', tag: 'honest', show: function (s) { return !s.flags.grantUpdated && s.flags.killed; }, effect: function (s, a) { s.flags.lateHonest = true; a.trust('grant', 6); }, next: route },
           { say: 'It’s still giving last season’s times. I haven’t stopped it yet. I’d like to switch it off now, if you agree.', tag: 'honest', show: function (s) { return !s.flags.grantUpdated && !s.flags.killed; }, effect: function (s, a) { s.flags.lateHonest = true; s.flags.killedAtCall = true; a.trust('grant', 2); }, next: route },
-          { say: 'We’re still investigating.', show: function (s) { return !s.flags.grantUpdated; }, effect: function (s, a) { s.flags.grantVague = true; a.trust('grant', -8); }, next: route }
+          { say: 'We’re still investigating.', show: function (s) { return !s.flags.grantUpdated; }, effect: function (s, a) { s.flags.grantVague = true; a.trust('grant', -8); }, next: route },
+          { timeout: true, does: 'Hesitate on the call', line: 'You hesitate. Grant fills the silence: “So it’s still happening. Okay.”', show: function (s) { return !s.flags.grantUpdated; }, effect: function (s, a) { s.flags.grantVague = true; a.trust('grant', -8); }, next: route }
         ]
       },
 
