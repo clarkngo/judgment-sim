@@ -193,3 +193,37 @@ ol.path{padding-left:1.2rem;font-size:.92rem}ol.path li{margin-bottom:.3rem}ol.p
   body.print-flow .fchips{margin-bottom:.3rem}
   .fc-node,.fc-edge,.fchips li,.runs .dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---------- feedback polish: typing dots, interruptions, clock, notes, sound, debrief reveal ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.typing{display:flex;align-items:center;gap:.45rem}
+.av.sm{width:22px;height:22px;font-size:.6rem}
+.dots3{display:inline-flex;gap:3px;margin-left:.1rem}
+.dots3 i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite ease-in-out}
+.dots3 i:nth-child(2){animation-delay:.15s}.dots3 i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-2px)}}
+.msg.ping{box-shadow:inset 3px 0 0 var(--warn);border-radius:6px;padding-left:.45rem;animation:pop .28s ease both,pingbg 2.4s ease both}
+@keyframes pingbg{from{background:color-mix(in srgb,var(--warn) 14%,transparent)}to{background:transparent}}
+.clock{position:relative}
+.spent{position:absolute;top:1rem;right:1rem;font:800 .8rem var(--sans);color:var(--warn);opacity:0;pointer-events:none}
+.spent.show{animation:spent 1.8s ease forwards}
+@keyframes spent{0%{opacity:0;transform:translateY(4px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+.sound{margin-top:.6rem;display:inline-flex;align-items:center;gap:.35rem;background:none;border:1px solid var(--line);border-radius:999px;padding:.15rem .6rem;font:600 .78rem var(--sans);color:var(--muted);cursor:pointer}
+.sound:hover{border-color:var(--accent)}
+.sound .ico{width:.8rem;height:.8rem;border-radius:2px;background:currentColor;-webkit-mask:var(--snd) center/contain no-repeat;mask:var(--snd) center/contain no-repeat;--snd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6h3l4-3v10l-4-3H2z'/%3E%3Cpath d='M11 5.5c1 .8 1 4.2 0 5' stroke='black' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")}
+.sound[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.notes li.new{animation:noted 2.4s ease both;border-radius:4px}
+@keyframes noted{from{background:color-mix(in srgb,var(--accent) 18%,transparent)}to{background:transparent}}
+.toast{position:fixed;top:.8rem;left:50%;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--paper);font:600 .85rem var(--sans);padding:.4rem .85rem;border-radius:999px;opacity:0;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.show{animation:toast 2.4s ease forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-6px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+.staged .dots i.on{animation:dotfill .3s ease both;animation-delay:var(--d)}
+@keyframes dotfill{from{background:transparent;transform:scale(.6)}to{background:var(--accent);transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .dots3 i{animation:none;opacity:.6}
+  .msg.ping{animation:none;background:color-mix(in srgb,var(--warn) 8%,transparent)}
+  .spent.show{animation:spentfade 1.8s step-end forwards}
+  @keyframes spentfade{0%{opacity:1}100%{opacity:0}}
+  .notes li.new{animation:none;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  .toast.show{animation:spentfade 2.4s step-end forwards}
+}
