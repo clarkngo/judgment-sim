@@ -24,6 +24,14 @@
     start: T(21, 50), deadline: GO, deadlineLabel: 'the 10:30 go/no-go',
     first: 'start', late: 'golive',
     theme: 'operator',
+    rewind: true,    // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ['dimitri', 'golive', 'duty'], pieces: [
+      { flag: 'sawTrend', label: 'Power below the test level, and wandering' },
+      { flag: 'sawProc', label: 'The procedure assumes steady power' },
+      { flag: 'sawMoc', label: 'No approved change for the bypass' }
+    ] },
 
     setting: [
       'You’re a junior controls engineer, eight months in, at **Harrow Point Generating Station**. Tonight’s shift is running a **turbine coast-down test** on Unit 2: the turbine is disconnected and allowed to slow down while the team records how the plant responds. It has been postponed twice.',
@@ -240,6 +248,7 @@
           ];
         },
         ask: 'Colm owns this decision.',
+        call: { from: 'colm', kind: 'voice', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
           { say: 'Power drifted below the test level during the delays and hasn’t settled, so the plant is outside what the procedure assumes. There’s no approved change for the bypass. And the procedure has no hold point for power: I helped write it, I meant to add one, and I didn’t. We’d like to run it next week with the hold point in. It’s your call.',
             tag: 'duty', show: function (s) { return s.flags.sawTrend && !s.flags.askApprove; },
@@ -254,7 +263,10 @@
             show: function (s) { return !!s.flags.askApprove; }, effect: function (s) { s.flags.approvedBlind = true; }, next: 'endBlind' },
           { say: 'Actually, before you answer: power is below what the procedure assumes, and there’s no approved change. I don’t think we should bypass it tonight.',
             show: function (s) { return s.flags.askApprove && s.flags.sawTrend; },
-            effect: function (s) { s.flags.dutyEvidence = true; s.flags.lateTurn = true; }, next: 'endResched' }
+            effect: function (s) { s.flags.dutyEvidence = true; s.flags.lateTurn = true; }, next: 'endResched' },
+          { timeout: true, does: 'Hesitate', line: 'You hesitate. Dimitri answers Colm for you.',
+            effect: function (s) { s.flags.froze = true; if (s.flags.askApprove) s.flags.approvedBlind = true; else if (s.flags.dimEvidence) s.flags.dutyEvidence = true; else s.flags.dutyVague = true; },
+            next: function (s) { return s.flags.askApprove ? 'endBlind' : s.flags.dimEvidence ? 'endResched' : 'endRefused'; } }
         ]
       },
 
@@ -349,11 +361,11 @@
         'You gave the evidence, but never mentioned the hold point you meant to add.',
         'You gave the evidence plainly and owned the hold point you didn’t add.'][su];
 
-      var dp = f.outcome === 'resched' ? (f.goDuty && f.sawMoc && !f.lateTurn ? 3 : 2) : f.outcome === 'refused' ? 1 : 0;
+      var dp = f.outcome === 'resched' ? (f.goDuty && f.sawMoc && !f.lateTurn && !f.froze ? 3 : 2) : f.outcome === 'refused' ? 1 : 0;
       var dpNote = [
         f.quiet ? 'You set a bypass on a protective trip with no approval, in a plant outside the test’s assumptions.' : 'You asked the duty manager to approve the bypass, and he did, without seeing the trend.',
         'You stopped the test, but without evidence or a way forward.',
-        f.lateTurn ? 'You asked for the bypass, then turned it round on the phone. The right result, the hard way.' : 'You got the test rescheduled, without having checked whether the bypass was approved.',
+        f.lateTurn ? 'You asked for the bypass, then turned it round on the phone. The right result, the hard way.' : f.froze && f.outcome === 'resched' ? 'You hesitated on the call, and Dimitri made your case to Colm for you.' : 'You got the test rescheduled, without having checked whether the bypass was approved.',
         'No bypass without approval; you brought the duty manager the evidence and a way to run the test next week.'][dp];
 
       var co = f.anaWith ? 3 : f.anaAlone ? 1 : 0;

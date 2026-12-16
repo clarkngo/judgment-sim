@@ -42,11 +42,12 @@ The plan behind them is in `docs/roadmap-azure-ai-fundamentals.md`.
 
 ## The OT engineer track
 
-A third series, about operational technology: the control systems that run power stations, pipelines, buildings and hospitals, where a wrong call can hurt people or equipment. Each scenario pairs with a module of [ScriptedOT](https://clarkngo.github.io/scripted-ot/), and its debrief links there for the technical side. One of ten is built; plant details are simplified and still to be reviewed by a practitioner.
+A third series, about operational technology: the control systems that run power stations, pipelines, buildings and hospitals, where a wrong call can hurt people or equipment. Each scenario pairs with a module of [ScriptedOT](https://clarkngo.github.io/scripted-ot/), and its debrief links there for the technical side. Two of ten are built; plant details are simplified and still to be reviewed by a practitioner.
 
 | # | Scenario | Fifth marker | What goes wrong | ScriptedOT |
 |---|---|---|---|---|
 | 1 | [Finish the test tonight](https://clarkngo.github.io/judgment-sim/play.html?s=finish-the-test) | Respecting the safety envelope | A delayed power-station test, a reactor trip the supervisor wants bypassed with no approved change, and a plant that has drifted out of the state the test assumes | [01 · Nuclear](https://clarkngo.github.io/scripted-ot/modules/01-chernobyl.html) |
+| 2 | [The panel says closed](https://clarkngo.github.io/judgment-sim/play.html?s=panel-says-closed) | Trusting the plant over the screen | A relief valve’s light says “closed” while the drain tank fills; the light shows the command, not the valve, and your own alarm review called the warning sensor junk | [02 · Nuclear](https://clarkngo.github.io/scripted-ot/modules/02-china-syndrome.html) |
 
 The plan behind them is in `docs/roadmap-ot.md`.
 
