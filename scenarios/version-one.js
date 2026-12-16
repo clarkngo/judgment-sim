@@ -21,6 +21,7 @@
     start: T(9, 50), deadline: LAUNCH, deadlineLabel: 'the 11:00 launch',
     first: 'start', late: 'launch',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["theo", "dee", "launch"], pieces: [
       { flag: 'sawDash', label: "Every test and the demo pass" },

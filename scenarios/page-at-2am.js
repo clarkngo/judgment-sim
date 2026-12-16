@@ -19,6 +19,7 @@
     start: T(2, 10), deadline: CALL, deadlineLabel: 'Grant’s 3:00 call',
     first: 'start', late: 'call',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["wake", "grant", "call"], pieces: [
       { flag: 'sawDash', label: "The rider metric climbing since Wednesday" },
