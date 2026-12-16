@@ -57,6 +57,13 @@
 
       hub: {
         label: 'Launch morning',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          dash: {"from": "sofia", "text": "Have you seen the board’s comments on the demo? Best launch we’ve had.", "ping": false},
+          phone: {"sys": "Your phone buzzes on the desk: “Good news! Your claim has been approved.”"},
+          traces: {"sys": "Five members who think their claim is paid."},
+          retest: {"sys": "Three outcomes, three right messages, on a real phone."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.acked) return [{ from: 'dee', text: 'Okay. I’ll call her now. By 10, please.' }];

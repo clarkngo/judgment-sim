@@ -57,6 +57,12 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          tests: {"from": "marcus", "text": "Suite green? Told you.", "ping": false},
+          repeat: {"sys": "The one bad run is still on your screen: rent saved as zero, no error, no warning."},
+          code: {"sys": "You scroll back to the line that saves zero. It would never show up in a test that replays a recorded answer."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.claimedGo) return [{ from: 'nadia', text: 'Great. See you at 4.' }];

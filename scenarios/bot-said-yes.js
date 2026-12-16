@@ -57,6 +57,12 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          checks: {"from": "tomas", "text": "Love all that green. Slide’s nearly done.", "ping": false},
+          log: {"sys": "Thursday’s config change has Jonah’s name on it, and your approval."},
+          sample: {"from": "ama", "text": "Saw you pulling bot answers. Anything I should warn my team about?", "ping": false}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.routed) return [{ from: 'ama', text: 'Okay. I’ll loop Helen in. Please actually look this time.' }];

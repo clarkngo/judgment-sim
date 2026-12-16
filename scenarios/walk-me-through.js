@@ -56,6 +56,11 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          code: {"sys": "You imagine Ruth asking about that fallback on Monday, line by line."},
+          samples: {"from": "leo", "text": "Saw the sample run go by. All fine?", "ping": false}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.withLeo) return [{ from: 'leo', text: 'Thanks. Honestly, there are parts I can’t explain. I’d rather find them now than in front of Ruth.' }];

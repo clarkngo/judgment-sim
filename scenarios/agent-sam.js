@@ -67,6 +67,15 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          dash: {"from": "priya", "text": "Saw you on the dashboard. Halved wait times! That’s our headline for Owen.", "ping": false},
+          instr: {"sys": "You close the instructions. The line you wrote as a placeholder has been live for three weeks."},
+          trace: {"from": "priya", "text": "You’ve gone quiet over there. Everything okay with Sam?", "ping": false},
+          search: {"sys": "Nine names on your list. You save it somewhere you won’t lose it."},
+          label: {"from": "priya", "text": "Oh, an “AI-powered” label. Very on trend.", "ping": false},
+          fixTest: {"sys": "The replay finishes. You’d be happy for Owen to read any of these conversations now."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.acked) return [{ from: 'priya', text: 'Oh. Okay, 11 it is.' }];

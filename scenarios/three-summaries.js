@@ -67,6 +67,12 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          demo: {"from": "desmond", "text": "That demo summary reads beautifully, doesn’t it? The CFO will love it.", "ping": false},
+          variance: {"sys": "Five runs, three renewal dates. You set the temperature last week."},
+          compare: {"from": "desmond", "text": "Comparing models? Good. Make sure the big one wins.", "ping": false}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.acked) return [{ from: 'hannah', text: 'Thank you. I won’t touch it.' }];

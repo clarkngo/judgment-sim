@@ -93,6 +93,14 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          table: {"sys": "Forty names, ranked to two decimal places. Five of them are about to get a coaching plan."},
+          calls: {"sys": "Dev’s customer said thank you. The call still scored negative."},
+          queues: {"from": "joy", "text": "Saw you in the queue reports. Anything I should know about?", "ping": false},
+          export: {"sys": "You check the recipient list again. Twelve managers, and HR."},
+          fixCheck: {"sys": "The rerun finishes. You’d be happy for Joy’s team to see any of it."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.acked) return [{ from: 'rafael', text: 'Fair. A happy customer is a happy customer, though. See you at 11.' }];

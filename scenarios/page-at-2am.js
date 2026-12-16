@@ -56,6 +56,12 @@
 
       hub: {
         label: 'The incident',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          askBot: {"sys": "In a few hours the early shift starts planning their journeys."},
+          dash: {"sys": "In the corner of the dashboard, a small grey icon: one alert, muted since Friday."},
+          trace: {"sys": "timetable-autumn.pdf. Still in the index, still being quoted."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.dismissed) return [{ from: 'grant', text: 'The morning? People are standing on a platform.' }];
