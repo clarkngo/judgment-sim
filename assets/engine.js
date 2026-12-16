@@ -339,6 +339,17 @@
     var list = (node.choices || []).filter(function (c) { return !c.show || c.show(st); });
     // Focus the prompt, not the first option, so no answer looks pre-selected.
     var q = document.createElement('div'); q.className = 'q'; q.tabIndex = -1; q.textContent = node.ask || 'Your move.'; box.appendChild(q);
+    // "Your case": at the scenes where you argue with someone, show the evidence you have.
+    // Missing pieces are unnamed slots, so the strip shows how strong your case is without giving away what to find.
+    if (S.case && S.case.at.indexOf(nid) >= 0) {
+      var got = S.case.pieces.filter(function (p) { return typeof p.has === 'function' ? p.has(st) : !!st.flags[p.flag]; });
+      var miss = S.case.pieces.length - got.length;
+      var cs = document.createElement('div'); cs.className = 'case';
+      cs.innerHTML = '<span class="vh">Your case: ' + got.length + ' of ' + S.case.pieces.length + ' pieces of evidence' + (got.length ? ': ' + got.map(function (p) { return esc(p.label); }).join('; ') : '') + '.' + (miss ? ' ' + miss + ' not found.' : '') + '</span>' +
+        '<span aria-hidden="true"><span class="case-lbl">Your case</span>' + got.map(function (p) { return '<span class="chip">' + esc(p.label) + '</span>'; }).join('') +
+        new Array(miss + 1).join('<span class="chip gap">?</span>') + '</span>';
+      box.appendChild(cs);
+    }
     var keys = list.length <= 9;
     if (keys) { var h = document.createElement('p'); h.className = 'keyhint'; h.textContent = 'Press 1' + (list.length > 1 ? '–' + list.length : '') + ' to answer, or use ↑ ↓ and Enter.'; box.appendChild(h); }
     list.forEach(function (c, k) {

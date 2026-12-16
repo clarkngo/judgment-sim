@@ -349,3 +349,10 @@ body.theme-operator .feedhead .chan{min-width:0;overflow:hidden;text-overflow:el
 .feed li.rewound summary{cursor:pointer;color:var(--accent);font-weight:600}
 .feed li.rewound ol{margin:.4rem 0 0;padding-left:1.2rem;font-size:.88rem;color:var(--muted)}
 .feed li.rewound .t{font-variant-numeric:tabular-nums;font-weight:600;margin-right:.3rem}
+
+/* ---------- "Your case" strip ---------- */
+.case{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.1rem 0 .7rem}
+.case .case-lbl{font:800 .7rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:.3rem}
+.case .chip{display:inline-block;font:600 .8rem var(--sans);padding:.2rem .6rem;border-radius:999px;background:var(--soft);color:var(--ink);border:1px solid var(--line);margin:.1rem .15rem .1rem 0}
+.case .chip.gap{background:transparent;color:var(--muted);border-style:dashed;min-width:2rem;text-align:center}
+body.theme-operator .case .chip{border-radius:3px;font-family:var(--mono);font-size:.74rem}
