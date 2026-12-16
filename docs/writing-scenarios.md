@@ -76,3 +76,16 @@ Keep the hub small. Every cheap action that can be done in any order multiplies 
 A scene can happen on a call: add `call: { from: 'castKey', kind: 'video' | 'voice', seconds: 25 }` to the node, and one choice with `timeout: true`. The timeout choice is never shown as an option. While it is available (use `show` to limit it, for example to the first visit), the options appear inside a call with a countdown. If time runs out, the timeout choice happens. Give it a `does` (for the debrief) and a `line`, the narration shown in place of the usual "You …" echo.
 
 Players can switch live calls off on the brief screen (stored as `judgment-sim:timed`), or press "No timer" during a call. The countdown pauses while the tab is hidden or the notes sheet is open. The walker explores timeout choices like any other choice, and checks that each call has one.
+
+## Continuity within a track
+
+A recurring person can send one text on the brief screen, based on how the player's latest run of the previous scenario in the track ended:
+
+```js
+continuity: { prev: 'demo-at-3', prevTitle: 'The demo is at 3 pm',
+  who: { key: 'dana', home: 'demo-at-3', name, initials, color, role },
+  cold: { below: 40, text: '…' },          // shown instead if their trust ended below 40 in your latest run of `home`
+  lines: { good: '…', mixed: '…', poor: '…' } }  // by the ending colour of your latest run of `prev`
+```
+
+Nothing shows if the previous scenario hasn't been played. It reads saved runs only, so Sync carries it, and it never changes scoring. In the AI engineer track, Dana Okafor (the first manager, from "The demo is at 3 pm") texts before each later scenario.

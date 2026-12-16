@@ -17,6 +17,14 @@
     start: T(9, 30), deadline: REVIEW, deadlineLabel: 'Tomás’s review',
     first: 'start', late: 'review',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    // Continuity: Dana, your first manager, texts you before this scenario, depending on how
+    // your latest run of the previous one ended (or doesn't reply, if you lost her trust).
+    continuity: { prev: 'demo-at-3', prevTitle: 'The demo is at 3 pm', who: { key: 'dana', home: 'demo-at-3', name: 'Dana Okafor', initials: 'DO', color: '#b4572e', role: 'Your first manager, at Harborline' }, cold: { below: 40, text: "You told Dana you’d started at Copperleaf. She read it, and hasn’t replied." },
+      lines: {
+        good: "Saw you started at Copperleaf. Priya still asks for you by name, you know. Whatever they hand you, do what you did that afternoon: check it, then say it early.",
+        mixed: "Heard you started at Copperleaf. The Northwind demo still comes up here, mostly as “what if we’d known at noon”. Say things early. It’s cheaper.",
+        poor: "Heard you started at Copperleaf. I won’t pretend the Northwind demo went well for either of us. If something feels off there, say it before it’s in front of a customer."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["jonah", "tomas", "helen"], pieces: [

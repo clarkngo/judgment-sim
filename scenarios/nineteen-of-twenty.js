@@ -21,6 +21,14 @@
     start: T(14, 30), deadline: GO, deadlineLabel: 'the go/no-go',
     first: 'start', late: 'gonogo',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    // Continuity: Dana, your first manager, texts you before this scenario, depending on how
+    // your latest run of the previous one ended (or doesn't reply, if you lost her trust).
+    continuity: { prev: 'bot-said-yes', prevTitle: 'The bot said yes', who: { key: 'dana', home: 'demo-at-3', name: 'Dana Okafor', initials: 'DO', color: '#b4572e', role: 'Your first manager, at Harborline' }, cold: { below: 40, text: "You sent Dana a long message about Maplewood. She read it, and hasn’t replied." },
+      lines: {
+        good: "How’s Maplewood? The threshold story from Copperleaf was a good one. That’s the job: finding out what “the tests pass” actually means.",
+        mixed: "How’s Maplewood? The Copperleaf story sounded close. Next time, bring the numbers before someone asks for them.",
+        poor: "How’s Maplewood? Copperleaf sounded rough. Something I learned late: a green check is a claim, not a fact. Find out what it actually checked."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["marcus", "nadia", "nadiaSlip"], pieces: [

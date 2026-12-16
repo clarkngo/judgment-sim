@@ -20,6 +20,14 @@
     start: T(13, 45), deadline: DRY, deadlineLabel: 'Imani’s 2:30 dry run',
     first: 'start', late: 'dryrun',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    // Continuity: Dana, your first manager, texts you before this scenario, depending on how
+    // your latest run of the previous one ended (or doesn't reply, if you lost her trust).
+    continuity: { prev: 'page-at-2am', prevTitle: 'The page at 2 am', who: { key: 'dana', home: 'demo-at-3', name: 'Dana Okafor', initials: 'DO', color: '#b4572e', role: 'Your first manager, at Harborline' }, cold: { below: 40, text: "You told Dana about your new job at Kestrel. She read it, and hasn’t replied." },
+      lines: {
+        good: "Kestrel now? Your 2 am story is one I tell new hires: switch it off, tell the client, then fix it.",
+        mixed: "Kestrel now? That 2 am page sounded like a long night. Remember, you’re allowed to wake people.",
+        poor: "Kestrel now? That night at Signalpath sounded bad. Grant won’t be the last person who needs a straight answer from you at a bad hour."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["dryrun", "dryrun2"], pieces: [

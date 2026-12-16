@@ -19,6 +19,14 @@
     start: T(2, 10), deadline: CALL, deadlineLabel: 'Grant’s 3:00 call',
     first: 'start', late: 'call',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    // Continuity: Dana, your first manager, texts you before this scenario, depending on how
+    // your latest run of the previous one ended (or doesn't reply, if you lost her trust).
+    continuity: { prev: 'nineteen-of-twenty', prevTitle: 'Nineteen out of twenty', who: { key: 'dana', home: 'demo-at-3', name: 'Dana Okafor', initials: 'DO', color: '#b4572e', role: 'Your first manager, at Harborline' }, cold: { below: 40, text: "You told Dana you’re on call this week. She read it, and hasn’t replied." },
+      lines: {
+        good: "On call this week? You’ll be fine. You held a release on a Friday because of one run in twenty. Most people wouldn’t.",
+        mixed: "On call this week? Lease Import sounded like it nearly got through. When the pager goes, the first question is: is it still happening?",
+        poor: "On call this week? I heard about the $0 leases. It happens. At 2 am, write down what you see before you decide anything."
+      } },
     remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["wake", "grant", "call"], pieces: [
