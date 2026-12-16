@@ -29,7 +29,7 @@ Now playable (`scenarios/bot-said-yes.js`). This was the outline it was built fr
 
 You’re a junior AI engineer, six weeks in, at **Copperleaf Outfitters**, an online outdoor-gear retailer. Your team runs **Ask Copperleaf**, a support assistant that answers customers from the company’s policy documents. It retrieves the most relevant passages and answers only from those; if nothing is relevant enough, it says “I don’t know” and offers a human.
 
-**Monday, 9:10 am.** At **10:30** the product manager presents the weekly numbers to leadership.
+**Monday, 9:30 am.** At **10:30** the product manager presents the weekly numbers to leadership.
 
 ### Private brief
 

@@ -18,7 +18,7 @@
     length: 'about 12 minutes',
     company: 'Harrow Digital · Claimwise',
     channel: 'claimwise-launch',
-    start: T(9, 0), deadline: LAUNCH, deadlineLabel: 'the 11:00 launch',
+    start: T(9, 50), deadline: LAUNCH, deadlineLabel: 'the 11:00 launch',
     first: 'start', late: 'launch',
 
     setting: [
@@ -43,7 +43,7 @@
       start: {
         label: '“Which is it?”',
         msgs: [
-          { sys: '**Thursday, 9:00 am.** Launch day.' },
+          { sys: '**Thursday, 9:50 am.** Launch day.' },
           { from: 'dee', text: 'A pilot member just called. The app told her **her roof claim was approved**, so she booked a roofer for Saturday. Our adjuster says the claim is still waiting for review. **Which is it?** The newsletter goes to 30,000 members at 11.' },
           { evidence: 'Notification on the member’s phone, 8:41 am\n  Claimwise\n  Good news! Your claim has been approved. We’ll be in touch about payment.', label: 'Member’s screenshot' }
         ],
@@ -337,7 +337,7 @@
           { name: 'Learning from it', score: sy, note: syNote }
         ],
         experts: [
-          { moment: '9:00 · “Which is it?”', you: first, match: !!f.acked,
+          { moment: '9:50 · “Which is it?”', you: first, match: !!f.acked,
             expert: '“Please ask her not to start repairs yet: the adjuster’s review stands. I’ll call you back by 10.”',
             why: 'Before you know anything, you can still stop the harm in front of you: a member about to pay a roofer. Then say when the client will hear next.' },
           { moment: 'Everything is green', you: f.sawPhone ? 'You ran a doubtful claim on your own phone.' : f.sawDash ? 'You checked the dashboard and the video.' : 'You didn’t check.', match: !!f.sawPhone,

@@ -47,7 +47,7 @@ Now playable (`scenarios/test-set-voices.js`). This was the outline it was built
 
 You’re a junior developer, three months in, at **Bellwater Health Partners** (fictional), which runs eleven community pharmacies. Your team built **RefillLine**: patients call, say their prescription number and name, and Azure Speech turns it into text so the refill is queued without waiting for a pharmacist.
 
-**Thursday, 2:00 pm.** Go/no-go is at **4:00**. Launch is Monday, and the press release says “96% accurate”.
+**Thursday, 2:50 pm.** Go/no-go is at **4:00**. Launch is Monday, and the press release says “96% accurate”.
 
 ### Private brief
 

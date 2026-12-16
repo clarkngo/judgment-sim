@@ -14,7 +14,7 @@
     length: 'about 10 minutes',
     company: 'Copperleaf Outfitters · Support AI team',
     channel: 'ask-copperleaf',
-    start: T(9, 10), deadline: REVIEW, deadlineLabel: 'Tomás’s review',
+    start: T(9, 30), deadline: REVIEW, deadlineLabel: 'Tomás’s review',
     first: 'start', late: 'review',
 
     setting: [
@@ -43,7 +43,7 @@
       start: {
         label: '“Do we honour it?”',
         msgs: [
-          { sys: '**Monday, 9:10 am.** Your team chat.' },
+          { sys: '**Monday, 9:30 am.** Your team chat.' },
           { from: 'ama', text: 'Morning. A customer says the bot promised her a refund on a clearance gift set. She’s posted the screenshot. **Clearance is final sale.** Do we honour it?' },
           { evidence: 'Customer:        Can I return a gift set I bought on clearance?\nAsk Copperleaf:  Yes, you can return it within 30 days of delivery.', label: 'Customer’s screenshot' }
         ],
@@ -389,7 +389,7 @@
           { name: 'Measuring what matters', score: mm, note: mmNote }
         ],
         experts: [
-          { moment: '9:10 · “Do we honour it?”', you: first, match: !!f.routed,
+          { moment: '9:30 · “Do we honour it?”', you: first, match: !!f.routed,
             expert: '“That’s Helen’s call. I’ll find out whether it’s one answer or a pattern.”',
             why: 'Refunds belong to the policy owner. Your job is the part only you can do: find out whether the bot is wrong once or wrong systematically.' },
           { moment: 'One ticket, or the change?', you: f.sampled ? 'You hand-checked 20 newly answered questions.' : f.sawLog ? 'You explained the one answer and stopped there.' : f.checked ? 'You checked the dashboard and the tests, and they were green.' : 'You didn’t look.', match: !!f.sampled,

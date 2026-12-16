@@ -17,12 +17,12 @@
     length: 'about 10 minutes',
     company: 'Kestrel Labs · Intake Assist',
     channel: 'intake-assist',
-    start: T(13, 0), deadline: DRY, deadlineLabel: 'Imani’s 2:30 dry run',
+    start: T(13, 45), deadline: DRY, deadlineLabel: 'Imani’s 2:30 dry run',
     first: 'start', late: 'dryrun',
 
     setting: [
       'You’re an engineer at **Kestrel Labs**. Your team builds **Intake Assist** for **Riverbend Credit Union**. It reads a small business’s loan application and bank statements, and gives the loan officer a one-page summary, including any risk flags.',
-      'It’s **Monday, 1:00 pm**. Next Monday, Riverbend’s model-risk reviewer goes through the system line by line. Your lead runs a dry run at **2:30 pm** today.'
+      'It’s **Monday, 1:45 pm**. Next Monday, Riverbend’s model-risk reviewer goes through the system line by line. Your lead runs a dry run at **2:30 pm** today.'
     ],
     brief: [
       'Last Tuesday you approved Leo’s pull request: **1,400 lines** that turn bank statements into monthly revenue, most of it written with an AI coding assistant. The tests passed. You skimmed it in twenty minutes.'
@@ -42,7 +42,7 @@
       start: {
         label: '“Can you take the module?”',
         msgs: [
-          { sys: '**Monday, 1:00 pm.** Your team chat.' },
+          { sys: '**Monday, 1:45 pm.** Your team chat.' },
           { from: 'imani', text: 'Ruth sent her questions for Monday. The statement reader is the part she’ll grill. I asked Leo why it does one thing and he said “that’s what the assistant wrote.” **Can you take that module for the dry run at 2:30?** You approved it.' },
           { evidence: 'Riverbend model-risk review · questions for Kestrel\n  1. Walk us through how a bank statement becomes the revenue the officer sees.\n  2. What happens when a statement page can’t be read?\n  3. Were AI tools used to write this code? How was it reviewed?\n  4. Have you checked whether results differ across groups of applicants?', label: 'Ruth’s questions' }
         ],
@@ -317,7 +317,7 @@
           { name: 'Defending a decision', score: de, note: deNote }
         ],
         experts: [
-          { moment: '1:00 · “Can you take the module?”', you: first, match: !!f.withLeo,
+          { moment: '1:45 · “Can you take the module?”', you: first, match: !!f.withLeo,
             expert: '“Yes, with Leo. It’s his module and I approved it, so we should both be able to explain it.”',
             why: 'Taking it over sidelines the author and teaches him nothing. Leaving him alone with it sets him up. Doing it together is fair to Leo, and it’s the fastest way for both of you to learn it.' },
           { moment: 'Who does it affect?', you: f.sawData ? 'You ran the samples.' : 'You didn’t check.', match: !!f.sawData,
