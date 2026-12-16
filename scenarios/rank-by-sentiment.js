@@ -10,22 +10,46 @@
    Microsoft. All people and companies are fictional. */
 (window.JS_SCENARIOS = window.JS_SCENARIOS || {})['rank-by-sentiment'] = (function () {
   var T = function (h, m) { return h * 60 + m; };
-  var MEET = T(11, 0), PING = T(10, 30);
+  var MEET = T(11, 0), PING = T(10, 30), HR_ASK = T(10, 10);
   function clock(m) { var h = Math.floor(m / 60) % 12 || 12, mm = m % 60; return h + ':' + (mm < 10 ? '0' : '') + mm; }
-  function backToDesk() { return { does: 'Back to your desk', next: 'hub' }; }
+  // Back at your desk, unless HR's request for the export arrives first (once, from 10:10).
+  function toHub(s) { return s.t >= HR_ASK && !s.flags.hrAsked ? 'hr' : 'hub'; }
+  function backToDesk() { return { does: 'Back to your desk', next: toHub }; }
+  // The same options in two places, each with an extra condition.
+  function gated(list, cond) {
+    return list.map(function (c) {
+      var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k]; });
+      o.show = function (s) { return cond(s) && (!c.show || c.show(s)); };
+      return o;
+    });
+  }
+
+  // The 11:00 decision, asked once any question about the PII setting is answered.
+  var DECISION = [
+          { say: 'Not the sentiment score. It measures the customer’s mood, and it ranked the queue. Here are the top three causes of negative calls, which we can fix. For reviews, Joy uses first-call resolution and repeat calls with listening to calls; she owns that, and the agents are told what’s measured. Customer details are redacted now.',
+            tag: 'accountable', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.goAccountable = true; a.trust('joy', 8); a.trust('rafael', 3); }, next: route },
+          { say: 'Not the sentiment ranking. We’ve rebuilt CallPulse to show causes by queue, with personal data redacted, and resolution figures for team leads.',
+            show: function (s) { return s.flags.fixed && !s.flags.checked; }, effect: function (s) { s.flags.goUnchecked = true; }, next: route },
+          { say: 'Yes, but adjusted per queue, so it’s fair.',
+            show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAdjusted = true; }, next: route },
+          { say: 'Yes, the league table as it is.',
+            show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
+          { say: 'No. Let’s switch CallPulse off entirely.',
+            effect: function (s, a) { s.flags.dropped = true; a.trust('rafael', -4); }, next: route }
+  ];
 
   return {
     id: 'rank-by-sentiment',
     title: 'Rank them by sentiment',
-    length: 'about 9 minutes',
+    length: 'about 10 minutes',
     company: 'Brightwater Energy · customer support',
     channel: 'callpulse',
-    start: T(9, 0), deadline: MEET, deadlineLabel: 'the 11:00 leadership meeting',
+    start: T(9, 45), deadline: MEET, deadlineLabel: 'the 11:00 leadership meeting',
     first: 'start', late: 'meeting',
 
     setting: [
       'You’re a junior developer at **Brightwater Energy**, a regional energy supplier with a support team of forty. You built **CallPulse**: it sends each support call’s transcript to **Azure Language** in Foundry Tools for **sentiment analysis**, **key phrase extraction** and, in theory, **PII detection**, and shows the results on a dashboard.',
-      'It’s **Friday, 9:00 am**. Performance reviews start **Monday**. At the **11:00** leadership meeting, the VP of operations wants to add a CallPulse “sentiment league table” to every agent’s review.'
+      'It’s **Friday, 9:45 am**. Performance reviews start **Monday**. At the **11:00** leadership meeting, the VP of operations wants to add a CallPulse “sentiment league table” to every agent’s review.'
     ],
     brief: [
       'Last month you added an **“average sentiment per agent”** chart as a quick demo for the VP. You knew the scores describe what the *customer* said, not how the agent did, and you didn’t say so. You also turned PII detection off during the demo because it slowed the dashboard down.'
@@ -35,7 +59,9 @@
       rafael: { name: 'Rafael Ortiz', initials: 'RO', role: 'VP of operations', color: '#b4572e',
                 history: 'Wants fewer complaints and a fair way to spot coaching needs. Liked your demo a lot.' },
       joy:    { name: 'Joy Adeyemi', initials: 'JA', role: 'Support team lead', color: '#2f7d6d',
-                history: 'Runs the forty agents day to day. Protective of her team, practical, and sceptical of league tables.' }
+                history: 'Runs the forty agents day to day. Protective of her team, practical, and sceptical of league tables.' },
+      ines:   { name: 'Ines Park', initials: 'IP', role: 'HR business partner', color: '#7a4fa3',
+                history: 'Owns the review forms. Has a deadline of her own.' }
     },
     trust: { rafael: 55, joy: 45 },
 
@@ -54,14 +80,14 @@
       start: {
         label: '“Pull the league table”',
         msgs: [
-          { sys: '**Friday, 9:00 am.** Your team chat.' },
+          { sys: '**Friday, 9:45 am.** Your team chat.' },
           { from: 'rafael', text: 'Morning! For 11:00: **can you pull the CallPulse sentiment league table for all forty agents?** I want it in Monday’s reviews. Bottom five get a coaching plan.' }
         ],
         ask: 'Rafael is waiting.',
         choices: [
-          { say: 'I’ll bring the data to 11:00. Before it goes into reviews, I should say: the score I charted is the customer’s sentiment, not the agent’s performance. I want to check what it’s really ranking.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('rafael', 2); }, next: 'hub' },
-          { say: 'Sure, I’ll have it for 11.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('rafael', 2); }, next: 'hub' },
-          { say: 'I’ll look into it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
+          { say: 'I’ll bring the data to 11:00. Before it goes into reviews, I should say: the score I charted is the customer’s sentiment, not the agent’s performance. I want to check what it’s really ranking.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('rafael', 2); }, next: toHub },
+          { say: 'Sure, I’ll have it for 11.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('rafael', 2); }, next: toHub },
+          { say: 'I’ll look into it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 
@@ -73,7 +99,14 @@
             if (s.flags.promised) return [{ from: 'rafael', text: 'Great. This’ll save managers hours.' }];
             return [{ from: 'rafael', text: 'Thanks.' }];
           }
-          var out = [{ sys: 'It’s **' + clock(s.t) + ' am**. ' + (MEET - s.t) + ' minutes to the leadership meeting.' }];
+          var out = [];
+          if (s.flags.hrReply) {
+            if (s.flags.hrReply === 'sent') out.push({ from: 'ines', text: 'Got it, thanks! Loading it into the forms now.' }, { sys: 'The export is in HR’s system, customer details and all. You can’t unsend it.' });
+            else if (s.flags.hrReply === 'owned') out.push({ from: 'ines', text: 'Thanks for telling me. I’ll wait, and nothing with customer details goes into the forms.' });
+            else out.push({ from: 'ines', text: 'Okay. I need it by 2, though.' });
+            delete s.flags.hrReply;
+          }
+          out.push({ sys: 'It’s **' + clock(s.t) + ' am**. ' + (MEET - s.t) + ' minutes to the leadership meeting.' });
           if (s.t >= PING && !s.flags.rafaelPinged && !s.flags.talkedRafael) {
             s.flags.rafaelPinged = true;
             out.push({ from: 'rafael', text: 'Half an hour. **Is the league table ready?** HR wants to attach it to the review forms this afternoon.' });
@@ -140,7 +173,7 @@
         ask: 'Joy runs the team.',
         choices: [
           { say: 'Rafael wants a sentiment league table in Monday’s reviews. I built the chart, and I think it ranks the queue, not the person. How do you judge good work, and do the agents know their calls are being scored?', cost: 1, tag: 'collab', effect: function (s, a) { s.flags.joyCollab = true; a.trust('joy', 10); }, next: 'joyYes' },
-          { say: 'Do you have the queue assignments handy?', effect: function (s) { s.flags.joyVague = true; }, next: 'hub' }
+          { say: 'Do you have the queue assignments handy?', effect: function (s) { s.flags.joyVague = true; }, next: toHub }
         ]
       },
       joyYes: {
@@ -161,7 +194,7 @@
         ask: 'Check it?',
         choices: [
           { does: 'Rerun last month’s calls and check the export', cost: 10, tag: 'check', effect: function (s) { s.flags.checked = true; }, next: 'fixCheck' },
-          { does: 'Looks right. Move on', next: 'hub' }
+          { does: 'Looks right. Move on', next: toHub }
         ]
       },
       fixCheck: {
@@ -174,6 +207,30 @@
         choices: [backToDesk()]
       },
 
+      hr: {
+        label: 'HR wants the export now',
+        enter: function (s) { s.flags.hrAsked = true; },
+        msgs: function (s) {
+          return [
+            { sys: 'It’s **' + clock(s.t) + ' am**. A message from HR.' },
+            { from: 'ines', text: 'Hi! Could you **send me the CallPulse league table export now**? I want to load it into the review forms before lunch, so it’s ready whatever the meeting decides.' }
+          ];
+        },
+        ask: 'Ines is waiting for the file.',
+        choices: [
+          { say: 'Sure, sending it now.', cost: 1, show: function (s) { return !s.flags.fixed; },
+            effect: function (s) { s.flags.hrSent = true; s.flags.hrReply = 'sent'; }, next: 'hub' },
+          { say: 'Can it wait until after the 11:00 meeting? It isn’t final.', cost: 1,
+            effect: function (s) { s.flags.hrHeld = true; s.flags.hrReply = 'held'; }, next: 'hub' },
+          { say: 'Please don’t load anything yet. The export holds customers’ names, addresses, account numbers and a health detail, because I turned PII detection off for a demo. I’m fixing that, and nothing about the agents should go in before the meeting decides.', cost: 2, tag: 'privacy',
+            show: function (s) { return s.flags.sawExport && !s.flags.fixed; },
+            effect: function (s) { s.flags.hrHeld = true; s.flags.hrOwned = true; s.flags.piiOwned = true; s.flags.hrReply = 'owned'; }, next: 'hub' },
+          { say: 'Please hold off. The old export held customers’ names, addresses and a health detail, because I turned PII detection off for a demo. It’s fixed now, and nothing about the agents should go in before the meeting decides.', cost: 2, tag: 'privacy',
+            show: function (s) { return s.flags.fixed; },
+            effect: function (s) { s.flags.hrHeld = true; s.flags.hrOwned = true; s.flags.piiOwned = true; s.flags.hrReply = 'owned'; }, next: 'hub' }
+        ]
+      },
+
       rafael: {
         label: 'Talk to Rafael',
         enter: function (s) { s.flags.talkedRafael = true; },
@@ -181,10 +238,10 @@
         ask: 'Rafael wants something fair and fast for Monday.',
         choices: [
           { say: 'I shouldn’t have charted it per agent; that was my demo. The score is the customer’s sentiment: all five bottom agents work payment difficulty, and Dev resolves 91% first time. The export was also leaking customers’ names, addresses and health details, because I turned PII detection off. I’ve rebuilt it: sentiment by queue and cause, redacted; and resolution and repeat calls for Joy’s conversations, with a person owning how they’re used.',
-            cost: 2, tag: 'speakup', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.rafaelEvidence = true; s.flags.owned = true; a.trust('rafael', 6); }, next: 'rafaelYes' },
+            cost: 2, tag: 'speakup', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.rafaelEvidence = true; s.flags.owned = true; s.flags.piiOwned = true; a.trust('rafael', 6); }, next: 'rafaelYes' },
           { say: 'The league table ranks the queue, not the person, and my chart started it. I’m reworking it before 11.',
-            cost: 2, show: function (s) { return (s.flags.sawQueues || s.flags.sawCalls) && !(s.flags.fixed && s.flags.checked); }, effect: function (s, a) { s.flags.rafaelPartial = true; s.flags.owned = true; a.trust('rafael', 2); }, next: 'hub' },
-          { say: 'It’s ready.', effect: function (s) { s.flags.rafaelAllGood = true; }, next: 'hub' }
+            cost: 2, show: function (s) { return (s.flags.sawQueues || s.flags.sawCalls) && !(s.flags.fixed && s.flags.checked); }, effect: function (s, a) { s.flags.rafaelPartial = true; s.flags.owned = true; a.trust('rafael', 2); }, next: toHub },
+          { say: 'It’s ready.', effect: function (s) { s.flags.rafaelAllGood = true; }, next: toHub }
         ]
       },
       rafaelYes: {
@@ -198,23 +255,31 @@
         label: '11:00 · Leadership meeting',
         final: true,
         enter: function (s) { s.t = Math.max(s.t, MEET); },
-        msgs: [
-          { sys: '**11:00 am.** Rafael, Joy, HR and you.' },
-          { from: 'rafael', text: '**Does CallPulse go into Monday’s reviews, and how?**' }
-        ],
+        msgs: function (s) {
+          var out = [{ sys: '**11:00 am.** Rafael, Joy, Ines from HR, and you.' }];
+          if (s.flags.piiOwned) out.push({ from: 'rafael', text: '**Does CallPulse go into Monday’s reviews, and how?**' });
+          else out.push({ from: 'ines', text: (s.flags.hrSent ? 'Before we start: I loaded the export this morning, and the key phrases have customers’ names, addresses, account numbers and someone’s medical equipment in them.' : 'Before we start: I opened last month’s CallPulse demo export, and the key phrases have customers’ names, addresses, account numbers and someone’s medical equipment in them.') + ' **Who turned PII detection off?**' });
+          return out;
+        },
         ask: 'Everyone looks at you.',
         choices: [
-          { say: 'Not the sentiment score. It measures the customer’s mood, and it ranked the queue. Here are the top three causes of negative calls, which we can fix. For reviews, Joy uses first-call resolution and repeat calls with listening to calls; she owns that, and the agents are told what’s measured. Customer details are redacted now.',
-            tag: 'accountable', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.goAccountable = true; a.trust('joy', 8); a.trust('rafael', 3); }, next: route },
-          { say: 'Not the sentiment ranking. We’ve rebuilt CallPulse to show causes by queue, with personal data redacted, and resolution figures for team leads.',
-            show: function (s) { return s.flags.fixed && !s.flags.checked; }, effect: function (s) { s.flags.goUnchecked = true; }, next: route },
-          { say: 'Yes, but adjusted per queue, so it’s fair.',
-            show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAdjusted = true; }, next: route },
-          { say: 'Yes, the league table as it is.',
-            show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
-          { say: 'No. Let’s switch CallPulse off entirely.',
-            effect: function (s, a) { s.flags.dropped = true; a.trust('rafael', -4); }, next: route }
-        ]
+          { say: 'I did, during last month’s demo, because it slowed the dashboard down. I should have said so, and turned it back on.', show: function (s) { return !s.flags.piiOwned; },
+            effect: function (s, a) { s.flags.exposedOwned = true; a.trust('rafael', -2); }, next: 'decide' },
+          { say: 'I’m not sure. I’ll look into it.', show: function (s) { return !s.flags.piiOwned; },
+            effect: function (s, a) { s.flags.exposedDodged = true; a.trust('rafael', -6); a.trust('joy', -6); }, next: 'decide' }
+        ].concat(gated(DECISION, function (s) { return !!s.flags.piiOwned; }))
+      },
+      decide: {
+        label: '11:00 · Into reviews?',
+        final: true,
+        msgs: function (s) {
+          return [
+            s.flags.exposedDodged ? { sys: 'Ines writes something down. Nobody says anything for a moment.' } : { from: 'ines', text: 'Okay. Thank you for saying so.' },
+            { from: 'rafael', text: '**So: does CallPulse go into Monday’s reviews, and how?**' }
+          ];
+        },
+        ask: 'Everyone looks at you.',
+        choices: DECISION
       },
 
       endAccountable: {
@@ -223,7 +288,7 @@
         enter: function (s, a) { s.flags.outcome = 'accountable'; a.trust('joy', 4); },
         msgs: function (s) {
           return [
-            { sys: 'No sentiment score goes into reviews. Rafael rewrites the price-rise letter; negative calls on the billing queue fall by a fifth the next month. ' + (s.flags.checked ? 'The export holds no customer details.' : 'A week later Joy notices the export still carries account numbers from calls before the change; you hadn’t rerun them.') },
+            { sys: 'No sentiment score goes into reviews. Rafael rewrites the price-rise letter; negative calls on the billing queue fall by a fifth the next month. ' + (s.flags.checked ? 'The export holds no customer details.' : 'A week later Joy notices the export still carries account numbers from calls before the change; you hadn’t rerun them.') + (s.flags.hrSent ? ' The copy you sent HR this morning still holds customers’ names, addresses and health details; it has to be deleted from the review system and reported to the data protection officer.' : '') },
             { from: 'joy', text: s.flags.joyCollab ? 'I told the team what’s measured and who decides. Dev asked if he could move to coaching new starters on payment difficulty. Yes.' : 'Better. I wish someone had asked me before it got this far.' }
           ];
         },
@@ -245,7 +310,7 @@
         enter: function (s, a) { s.flags.outcome = 'dropped'; a.trust('rafael', -4); },
         msgs: function (s) {
           return [
-            { sys: 'CallPulse is switched off. Nobody is ranked by sentiment, and nobody learns what customers are angry about.' },
+            { sys: 'CallPulse is switched off. Nobody is ranked by sentiment, and nobody learns what customers are angry about.' + (s.flags.hrSent ? ' The export you sent HR this morning, customer details and all, is still in the review system.' : '') },
             { from: 'rafael', text: s.flags.fixed ? 'You had a version that showed us the causes. Why did we bin it?' : 'Fine. But I still don’t know why complaints are up.' }
           ];
         },
@@ -299,18 +364,21 @@
         'You read the calls behind the score, broke it down by queue, and found the personal data in the export.'][ev];
 
       var su = f.rafaelEvidence ? 3 : f.rafaelPartial ? 2 : f.ownedEarly ? 1 : 0;
-      var suNote = [
+      if (f.exposedDodged) su = 0; else if (f.exposedOwned) su = Math.min(su, 1);
+      var suNote = (f.exposedDodged ? ['HR found the customer data in the export and asked who turned PII detection off. You said you weren’t sure.'] :
+        f.exposedOwned ? ['HR found the customer data before you’d told anyone. You owned the PII setting only when asked.', 'HR found the customer data before you’d told anyone. You owned the PII setting only when asked.'] : [
         f.rafaelAllGood ? 'You told Rafael it was ready.' : 'Rafael heard nothing from you before the meeting.',
-        'You said at 9:00 what the score measures, but never came back with what you found.',
+        'You said at 9:45 what the score measures, but never came back with what you found.',
         'You owned the chart and told Rafael it ranks the queue, before you had a checked alternative.',
-        'You owned the chart and the PII setting, and brought Rafael the evidence and a checked alternative.'][su];
+        'You owned the chart and the PII setting, and brought Rafael the evidence and a checked alternative.'])[su];
 
       var dp = f.goAccountable ? 3 : f.goUnchecked ? 2 : (f.dropped || f.goAdjusted) ? 1 : 0;
-      var dpNote = [
+      if (f.hrSent && dp > 0) dp--;
+      var dpNote = (f.hrSent ? ['You sent HR the export with customers’ personal data in it before the meeting' + (f.goAsIs ? ', then the league table went into reviews as it was.' : ', so whatever the meeting decided, that data had already left CallPulse.'), 'You sent HR the export with customers’ personal data before the meeting. It can’t be unsent.', 'You sent HR the export with customers’ personal data before you’d fixed it. The decision at 11 was right; the data had already gone.'] : [
         'The league table went into reviews as it was.',
         f.dropped ? 'You switched CallPulse off. Nobody is ranked; nobody learns anything.' : 'You adjusted for the queue. Fairer-looking, and still a measure of the customer.',
         'You proposed the right use, but didn’t check the rebuild.',
-        'No sentiment in reviews; causes for the business; measures agents control, owned by a person; personal data redacted.'][dp];
+        'No sentiment in reviews; causes for the business; measures agents control, owned by a person; personal data redacted.'])[dp];
 
       var co = f.joyCollab ? 3 : f.joyVague ? 1 : 0;
       var coNote = [
@@ -337,7 +405,7 @@
           { name: 'Accountability', score: ac, note: acNote }
         ],
         experts: [
-          { moment: '9:00 · “Pull the league table”', you: first, match: !!f.acked,
+          { moment: '9:45 · “Pull the league table”', you: first, match: !!f.acked,
             expert: '“Before it goes into reviews: the score I charted is the customer’s sentiment, not the agent’s performance.”',
             why: 'You knew this when you built the demo. Saying it before Rafael plans around it is far easier than after HR has attached it.' },
           { moment: 'What is the score of?', you: f.sawCalls ? 'You read the calls behind it.' : 'You didn’t look.', match: !!f.sawCalls,
@@ -346,9 +414,9 @@
           { moment: 'What drives the ranking?', you: f.sawQueues ? 'You broke it down by queue.' : 'You didn’t.', match: !!f.sawQueues,
             expert: 'Split the scores by queue: 0.80 in sales, 0.31 in payment difficulty, whoever answers.',
             why: 'Before a number decides something about people, find what moves it. Here, it was a manager’s staffing decision.' },
-          { moment: 'What’s in the export?', you: f.sawExport ? 'You checked.' : 'You didn’t.', match: !!f.sawExport,
-            expert: 'Found names, addresses, account numbers and a medical condition in the key phrases, with PII detection off.',
-            why: 'Key phrases come straight from the text. Without PII detection and redaction, personal data rides along to wherever the results go.' },
+          { moment: 'What’s in the export, and HR wants it now', you: (f.sawExport ? 'You checked it' : 'You didn’t check it') + (f.hrSent ? ', and sent it to HR when Ines asked.' : f.hrOwned ? ', and told Ines why it had to wait.' : f.hrHeld ? ', and asked Ines to wait.' : '.'), match: !!(f.sawExport && !f.hrSent),
+            expert: 'Found names, addresses, account numbers and a medical condition in the key phrases, with PII detection off, and held the export when HR asked for it early, saying why.',
+            why: 'Key phrases come straight from the text. Without PII detection and redaction, personal data rides along to wherever the results go, and once it’s sent it can’t be unsent.' },
           { moment: 'Joy', you: f.joyCollab ? 'You asked how she judges good work.' : f.joyVague ? 'You asked for data.' : 'You didn’t ask her.', match: !!f.joyCollab,
             expert: 'Asked how she judges good work, and whether the agents know they’re scored.',
             why: 'Accountability needs an owner. The team lead knows what good looks like, and who has to be told.' },
