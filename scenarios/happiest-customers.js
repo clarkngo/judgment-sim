@@ -22,6 +22,13 @@
     channel: 'spring-campaign',
     start: T(15, 50), deadline: LIVE, deadlineLabel: 'the 5:00 go-live',
     first: 'start', late: 'golive',
+    rewind: true,    // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["nadia", "bea", "golive"], pieces: [
+      { flag: 'sawCreds', label: "The export strips Content Credentials" },
+      { flag: 'sawSpecs', label: "3 of 12 product descriptions are wrong" }
+    ] },
 
     setting: [
       'You’re a junior developer at **Thistle & Pine**, an online outdoor-gear shop. For the spring campaign you built two small tools on models deployed in **Microsoft Foundry**: one **generates images** from a prompt, and one sends each product photo to a **vision-enabled chat model**, which writes the alt text and a short product description.',
@@ -201,6 +208,7 @@
           { from: 'bea', text: 'The CEO is about to share the link. **What’s on the page?**' }
         ],
         ask: 'Your call.',
+        call: { from: 'bea', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
           { say: 'Real reviews with real product photos; the two generated banners labelled, with their Content Credentials kept; and product text checked against the spec sheets, with Nadia signing off the capacity, waterproof and fuel claims. Go.',
             tag: 'honest', show: function (s) { return s.flags.checked; }, effect: function (s, a) { s.flags.goHonest = true; a.trust('nadia', 6); a.trust('bea', 3); }, next: route },
@@ -211,7 +219,8 @@
           { say: 'The campaign as planned. It looks great.',
             show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
           { say: 'Let’s hold the campaign until next week.',
-            show: function (s) { return !s.flags.goHonest; }, effect: function (s, a) { s.flags.held = true; a.trust('bea', -6); }, next: route }
+            show: function (s) { return !s.flags.goHonest; }, effect: function (s, a) { s.flags.held = true; a.trust('bea', -6); }, next: route },
+          { timeout: true, does: 'Hesitate', line: 'You hesitate. Bea: “I’ll take that as a go.” The CEO shares the link.', effect: function (s) { if (s.flags.fixed) s.flags.goUnchecked = true; else s.flags.goAsIs = true; }, next: route }
         ]
       },
 

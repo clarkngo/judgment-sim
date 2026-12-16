@@ -190,7 +190,7 @@
         return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small>' + (c[k].history ? '<span class="hist">' + md(c[k].history) + '</span>' : '') + '</span></li>';
       }).join('') + '</ul></div>' +
       '<p class="rules">How it works: every choice takes time, and the clock doesn’t stop. You won’t see a score while you play. People react to what you do, and they remember. At the end you get a debrief: what happened, how you handled it, and what an experienced engineer did at each turning point.</p>' +
-      (hasCalls() ? '<label class="timed"><input type="checkbox" id="timedBox"' + (timedOn() ? ' checked' : '') + '> <span><b>Live calls</b>: one moment happens on a call, and you have about 25 seconds to answer. Untick to play it with no time limit.</span></label>' : '') +
+      (hasCalls() ? '<label class="timed"><input type="checkbox" id="timedBox"' + (timedOn() ? ' checked' : '') + '> <span><b>Live calls</b>: one moment happens on a call, and you have about ' + callSecs() + ' seconds to answer. Untick to play it with no time limit.</span></label>' : '') +
       '<div class="actions"><button class="btn" id="go" type="button">Start at ' + fmt(S.start) + '</button>' +
       (G && loadRuns().length ? '<button class="btn ghost" id="flowBtn" type="button">Your flowchart (' + loadRuns().length + (loadRuns().length === 1 ? ' run' : ' runs') + ')</button>' : '') +
       '<a class="btn ghost" href="./">All scenarios</a></div></div>';
@@ -360,6 +360,7 @@
   var TIMED = 'judgment-sim:timed', call = null;
   function timedOn() { try { return localStorage.getItem(TIMED) !== 'off'; } catch (e) { return true; } }
   function setTimed(on) { try { localStorage.setItem(TIMED, on ? 'on' : 'off'); } catch (e) {} }
+  function callSecs() { return Math.max.apply(null, Object.keys(S.nodes).map(function (k) { return S.nodes[k].call ? (S.nodes[k].call.seconds || 25) : 0; })); }
   function hasCalls() { return Object.keys(S.nodes).some(function (k) { return S.nodes[k].call; }); }
   function stopCall() {
     if (!call) return;

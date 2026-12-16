@@ -20,6 +20,13 @@
     channel: 'month-end',
     start: T(13, 45), deadline: RUN, deadlineLabel: 'the 3:00 payment run',
     first: 'start', late: 'payrun',
+    rewind: true,    // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["ama", "gregor", "payrun"], pieces: [
+      { flag: 'sawLow', label: "212 low-confidence invoices went straight to payment" },
+      { flag: 'sawCalls', label: "Card numbers in transcripts the team can read" }
+    ] },
 
     setting: [
       'You’re a junior developer on the finance operations team at **Halden Supply Co.**, a wholesale distributor. You built two pipelines on **Azure Content Understanding** in Foundry Tools: one extracts fields from supplier **invoices** (supplier, amount, bank account, due date) and feeds the payment system; the other analyses recorded **supplier calls** to the accounts line and flags payment disputes.',
@@ -206,6 +213,7 @@
           { from: 'gregor', text: '**Run, yes or no, and what’s in it?**' }
         ],
         ask: 'Your call.',
+        call: { from: 'gregor', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
           { say: 'Yes. Everything above 0.8 with matching bank details goes now. The 39 low-confidence invoices go to the review queue with the source highlighted, the six bank changes are held for a call, and the call pipeline keeps three fields and no transcripts.',
             tag: 'safe', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.goSafe = true; a.trust('ama', 6); a.trust('gregor', 3); }, next: route },
@@ -216,7 +224,8 @@
           { say: 'Yes, everything. 91% confidence.',
             show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
           { say: 'No. Pause all payments until we’ve checked every invoice by hand.',
-            effect: function (s, a) { s.flags.paused = true; a.trust('gregor', -8); }, next: route }
+            effect: function (s, a) { s.flags.paused = true; a.trust('gregor', -8); }, next: route },
+          { timeout: true, does: 'Hesitate', line: 'You hesitate. Gregor: “Then it runs.” He presses the button.', effect: function (s) { if (s.flags.fixed) s.flags.goUnchecked = true; else if (s.flags.locked) s.flags.goLocked = true; else s.flags.goAsIs = true; }, next: route }
         ]
       },
 

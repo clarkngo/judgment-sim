@@ -46,6 +46,14 @@
     channel: 'callpulse',
     start: T(9, 45), deadline: MEET, deadlineLabel: 'the 11:00 leadership meeting',
     first: 'start', late: 'meeting',
+    rewind: true,    // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["joy", "rafael", "meeting", "decide"], pieces: [
+      { flag: 'sawCalls', label: "Dev resolves 91% on the first call" },
+      { flag: 'sawQueues', label: "The ranking follows the queue, not the agent" },
+      { flag: 'sawExport', label: "The export leaks customers’ personal data" }
+    ] },
 
     setting: [
       'You’re a junior developer at **Brightwater Energy**, a regional energy supplier with a support team of forty. You built **CallPulse**: it sends each support call’s transcript to **Azure Language** in Foundry Tools for **sentiment analysis**, **key phrase extraction** and, in theory, **PII detection**, and shows the results on a dashboard.',
@@ -270,11 +278,13 @@
           return out;
         },
         ask: 'Everyone looks at you.',
+        call: { from: 'ines', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
           { say: 'I did, during last month’s demo, because it slowed the dashboard down. I should have said so, and turned it back on.', show: function (s) { return !s.flags.piiOwned; },
             effect: function (s, a) { s.flags.exposedOwned = true; a.trust('rafael', -2); }, next: 'decide' },
           { say: 'I’m not sure. I’ll look into it.', show: function (s) { return !s.flags.piiOwned; },
-            effect: function (s, a) { s.flags.exposedDodged = true; a.trust('rafael', -6); a.trust('joy', -6); }, next: 'decide' }
+            effect: function (s, a) { s.flags.exposedDodged = true; a.trust('rafael', -6); a.trust('joy', -6); }, next: 'decide' },
+          { timeout: true, does: 'Hesitate', line: 'You hesitate. Ines writes something down. Nobody says anything for a moment.', show: function (s) { return !s.flags.piiOwned; }, effect: function (s, a) { s.flags.exposedDodged = true; a.trust('rafael', -6); a.trust('joy', -6); }, next: 'decide' }
         ].concat(gated(DECISION, function (s) { return !!s.flags.piiOwned; }))
       },
       decide: {
