@@ -77,6 +77,12 @@ function arrive(st, nid) {
   memo.set(k, n); return n;
 }
 
+Object.keys(S.nodes).forEach(k => {
+  const n = S.nodes[k];
+  if (!n.call) return;
+  if (!S.cast[n.call.from]) errors.push(k + '.call: unknown caller ' + n.call.from);
+  if (!(n.choices || []).some(c => c.timeout)) errors.push(k + '.call: needs a choice with timeout: true');
+});
 if (S.case) {
   S.case.at.forEach(n => { if (!S.nodes[n]) errors.push('case.at: no scene ' + n); });
   S.case.pieces.forEach(p => { if (!p.label || (!p.flag && typeof p.has !== 'function')) errors.push('case piece needs a label and a flag or has()'); });

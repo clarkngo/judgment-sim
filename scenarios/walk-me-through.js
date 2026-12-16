@@ -264,11 +264,13 @@
         final: true,
         msgs: [{ from: 'ruth', text: 'Last question. If you were starting this module again, **would you use AI tools to write it?**' }],
         ask: 'Ruth is writing down your answer.',
+        call: { from: 'ruth', kind: 'video' },  // a live call: answer within about 25 seconds, or the timeout choice happens
         choices: [
           { say: 'Yes, with a rule we didn’t have: whoever merges code can explain every decision in it, and anything that affects applicants is tested across upload types before it ships.',
             tag: 'rule', effect: function (s, a) { s.flags.rule = true; a.trust('ruth', 6); a.trust('imani', 4); }, next: 'END' },
           { say: 'No. We’ve stopped using them on this project.', effect: function (s) { s.flags.banned = true; }, next: 'END' },
-          { say: 'Yes, the same way. It’s much faster, and the tests passed.', effect: function (s, a) { s.flags.same = true; a.trust('ruth', -6); }, next: 'END' }
+          { say: 'Yes, the same way. It’s much faster, and the tests passed.', effect: function (s, a) { s.flags.same = true; a.trust('ruth', -6); }, next: 'END' },
+          { timeout: true, does: 'Freeze', line: 'You take too long. Ruth writes something down: “I’ll put that down as not sure.”', effect: function (s, a) { s.flags.froze = true; a.trust('ruth', -4); }, next: 'END' }
         ]
       }
     },
@@ -345,7 +347,7 @@
           { moment: '“Just say standard code review”', you: f.honest ? 'You said it plainly.' : f.blamedLeo ? 'You said Leo used AI and you just approved it.' : 'You agreed to “standard review”.', match: !!f.honest,
             expert: '“Leo wrote most of it with an AI assistant, and I approved it after a skim, which wasn’t enough. Since then we’ve walked through every decision.”',
             why: 'The tools aren’t the problem; not understanding what they wrote is. Saying plainly how the code was made, and how you checked it, is what lets a reviewer trust the rest.' },
-          { moment: '“Would you use AI tools again?”', you: f.rule ? 'Yes, with a rule.' : f.banned ? 'No, you’ve stopped.' : 'Yes, the same way.', match: !!f.rule,
+          { moment: '“Would you use AI tools again?”', you: f.rule ? 'Yes, with a rule.' : f.banned ? 'No, you’ve stopped.' : f.froze ? 'You froze, and Ruth moved on.' : 'Yes, the same way.', match: !!f.rule,
             expert: 'Yes, with a rule: whoever merges it can explain every decision, and anything that affects applicants is tested across groups.',
             why: 'Banning the tools after one bad week, or carrying on as before, both skip the lesson. The fix is a standard for what you merge, whoever or whatever wrote it.' }
         ]

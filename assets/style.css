@@ -360,3 +360,22 @@ body.theme-operator .case .chip{border-radius:3px;font-family:var(--mono);font-s
 /* ---------- "They'll remember that" ---------- */
 #feed li.sys.remember{font-style:italic;font-weight:600;color:var(--ink);opacity:.85}
 #feed li.sys.remember::before{content:"◆ ";color:var(--muted);font-style:normal}
+
+/* ---------- live calls (optional timed moments) ---------- */
+.choices.live{border:2px solid #1f7a4d;border-radius:12px;padding:.8rem;background:color-mix(in srgb,#1f7a4d 6%,transparent)}
+.callbar{order:-1;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:.6rem;margin:0 0 .7rem}
+.callbar .av{position:relative}
+.callbar .av::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #1f7a4d;animation:callPulse 1.6s ease-out infinite}
+@keyframes callPulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+.callbar .call-who{font-size:.9rem;color:var(--ink)}
+.callbar .call-t{font:700 1.05rem var(--mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;color:var(--ink)}
+.callbar .call-off{font:600 .78rem var(--sans);background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.25rem .6rem;cursor:pointer}
+.callbar .call-off:hover,.callbar .call-off:focus-visible{color:var(--ink);border-color:var(--ink)}
+.callbar .call-bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.callbar .call-bar i{display:block;height:100%;background:#1f7a4d;transform-origin:left;transition:transform .2s linear}
+.callbar.urgent .call-bar i{background:#b3362f}
+.callbar.urgent .call-t{color:#b3362f}
+.callbar.ended .av::after{animation:none;opacity:0}
+.brief .timed{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0;padding:.7rem .9rem;border:1px solid var(--line);border-radius:10px;font-size:.92rem;cursor:pointer}
+.brief .timed input{margin-top:.25rem;width:1.1rem;height:1.1rem;accent-color:#1f7a4d}
+@media (prefers-reduced-motion: reduce){.callbar .av::after{animation:none;opacity:.6}.callbar .call-bar i{transition:none}}

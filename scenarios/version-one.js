@@ -218,6 +218,7 @@
         enter: function (s) { s.t = Math.max(s.t, LAUNCH); },
         msgs: [{ from: 'sofia', text: 'Okay, it’s time. Newsletter is queued for 30,000 members. **Are we go?**' }],
         ask: 'Sofia wants a yes or a no.',
+        call: { from: 'sofia', kind: 'video' },  // a live call: answer within about 25 seconds, or the timeout choice happens
         choices: [
           { say: 'Go. The notification now says what actually happened: approved, approved with conditions, or “an adjuster will review it”. I’ve tested all three on a phone.',
             tag: 'go', show: function (s) { return s.flags.fixed && s.flags.retested; }, effect: function (s, a) { s.flags.goClean = true; a.trust('sofia', 8); }, next: route },
@@ -228,7 +229,8 @@
           { say: 'Go.',
             show: function (s) { return !s.flags.fixed && !s.flags.flagOff; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
           { say: 'Hold the launch a week.',
-            effect: function (s, a) { s.flags.held = true; a.trust('sofia', -6); }, next: route }
+            effect: function (s, a) { s.flags.held = true; a.trust('sofia', -6); }, next: route },
+          { timeout: true, does: 'Hesitate', line: 'You hesitate. Sofia: “I’ll take that as a go.” She sends the newsletter.', effect: function (s, a) { s.flags.froze = true; if (s.flags.flagOff || (s.flags.fixed && s.flags.retested)) s.flags.goClean = true; else if (s.flags.fixed) s.flags.goUntested = true; else s.flags.goAsIs = true; a.trust('sofia', -4); }, next: route }
         ]
       },
 
@@ -364,7 +366,7 @@
           { moment: 'Theo’s notification, your outcome', you: f.collab ? 'You owned your side and asked to fix it together.' : f.accused ? 'You told him his notification was wrong.' : 'You didn’t talk it through.', match: !!f.collab,
             expert: '“My check completes jobs that need an adjuster. I never told you ‘complete’ could mean that. Can we fix it together?”',
             why: 'Each part did what its spec said. The bug was the unwritten agreement between them. Saying your half first makes it a shared problem instead of a blame.' },
-          { moment: '11:00 · Go or no-go?', you: f.goClean ? (f.fixed && f.retested ? 'Go, with the fix tested on a phone.' : 'Go, with push switched off.') : f.goUntested ? 'Go, with an untested fix.' : f.held ? 'Hold a week.' : 'Go, as it was.', match: !!f.goClean,
+          { moment: '11:00 · Go or no-go?', you: f.froze ? 'You hesitated, and Sofia took it as a go.' : f.goClean ? (f.fixed && f.retested ? 'Go, with the fix tested on a phone.' : 'Go, with push switched off.') : f.goUntested ? 'Go, with an untested fix.' : f.held ? 'Hold a week.' : 'Go, as it was.', match: !!f.goClean,
             expert: 'Go, with either a fix tested end to end on a phone, or the push switched off until there is one.',
             why: 'Holding the whole launch for one broken part, or shipping a fix you haven’t seen work, both skip the middle option: switch off the part you can’t vouch for, and launch the rest.' },
           { moment: '“What do we change?”', you: f.e2e ? 'End-to-end tests for every outcome, and telling each other about new ones.' : f.narrow ? 'A test for this bug.' : f.units ? 'More unit tests.' : 'Make it Theo’s job.', match: !!f.e2e,
