@@ -179,22 +179,43 @@
   /* ---------- play ---------- */
   function play() {
     var c = S.cast;
+    var sndBtn = function (id) { return '<button class="sound" id="' + id + '" type="button" aria-pressed="' + soundOn + '"><span aria-hidden="true" class="ico"></span>Sound<span class="state" aria-hidden="true">' + (soundOn ? ' on' : ' off') + '</span></button>'; };
+    var people = '<ul class="people">' + Object.keys(c).filter(function (k) { return !c[k].hidden; }).map(function (k) {
+      return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small></span></li>';
+    }).join('') + '</ul>';
     $('#app').innerHTML =
-      '<div class="stage"><section class="panel feedwrap" aria-label="Conversation"><div class="feedhead"><span>#' + esc(S.channel) + '</span><span class="chan">' + esc(S.company) + '</span></div>' +
+      '<div class="stage"><section class="panel feedwrap" aria-label="Conversation">' +
+      // On narrow screens: a slim bar that stays at the top while the chat scrolls, and a pull-up panel for notes.
+      '<div class="sbar" id="sbar" role="group" aria-label="Clock"><div class="sb-time"><b id="sbNow"></b><span id="sbLeft"></span></div><span class="spent" id="sbSpent" aria-hidden="true"></span>' +
+      '<button class="sb-notes" id="sbNotes" type="button" aria-haspopup="dialog">Notes <span class="count" id="sbCount">0</span></button><div class="bar" id="sbBar"><i></i></div></div>' +
+      '<div class="feedhead"><span>#' + esc(S.channel) + '</span><span class="chan">' + esc(S.company) + '</span></div>' +
       '<ol class="feed" id="feed" aria-live="polite" aria-relevant="additions"></ol><div class="typing" id="typing" aria-hidden="true"></div>' +
       '<div class="choices" id="choices" role="group" aria-label="Your options"></div></section>' +
-      '<aside class="side" aria-label="Status"><div class="panel clock"><div class="now" id="now"></div><span class="spent" id="spent" aria-hidden="true"></span><div class="left" id="left"></div><div class="bar" id="bar"><i></i></div>' +
-      '<button class="sound" id="snd" type="button" aria-pressed="' + soundOn + '"><span aria-hidden="true" class="ico"></span>Sound<span class="state" aria-hidden="true">' + (soundOn ? ' on' : ' off') + '</span></button></div>' +
+      '<aside class="side" aria-label="Status"><div class="panel clock"><div class="now" id="now"></div><span class="spent" id="spent" aria-hidden="true"></span><div class="left" id="left"></div><div class="bar" id="bar"><i></i></div>' + sndBtn('snd') + '</div>' +
       '<div class="panel notes"><h2>Your notes</h2><ul id="notes" hidden></ul><p class="empty" id="noteEmpty">Evidence you find goes here.</p></div>' +
-      '<div class="panel cast"><h2>People</h2><ul>' + Object.keys(c).filter(function (k) { return !c[k].hidden; }).map(function (k) {
-        return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small></span></li>';
-      }).join('') + '</ul></div></aside></div>';
-    $('#snd').onclick = function () {
-      soundOn = !soundOn;
-      try { localStorage.setItem('judgment-sim:sound', soundOn ? 'on' : 'off'); } catch (e) {}
-      this.setAttribute('aria-pressed', soundOn); this.querySelector('.state').textContent = soundOn ? ' on' : ' off';
-      sound('tick');
+      '<div class="panel cast"><h2>People</h2>' + people + '</div></aside></div>' +
+      '<dialog class="sheet" id="sheet" aria-labelledby="sheetH"><div class="sheet-head"><h2 id="sheetH">Your notes</h2><button class="sheet-x" id="sheetX" type="button" aria-label="Close">×</button></div>' +
+      '<ul class="sheet-notes" id="sheetNotes"></ul><p class="empty" id="sheetEmpty">Evidence you find goes here.</p>' +
+      '<h2>People</h2>' + people + '<div class="sheet-foot">' + sndBtn('snd2') + '</div></dialog>';
+    document.querySelectorAll('.sound').forEach(function (b) {
+      b.onclick = function () {
+        soundOn = !soundOn;
+        try { localStorage.setItem('judgment-sim:sound', soundOn ? 'on' : 'off'); } catch (e) {}
+        document.querySelectorAll('.sound').forEach(function (x) { x.setAttribute('aria-pressed', soundOn); x.querySelector('.state').textContent = soundOn ? ' on' : ' off'; });
+        sound('tick');
+      };
+    });
+    var sheet = $('#sheet');
+    $('#sbNotes').onclick = function () {
+      $('#sheetNotes').innerHTML = st.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
+      $('#sheetEmpty').hidden = st.notes.length > 0;
+      if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', '');
+      $('#sheetX').focus();
     };
+    function closeSheet() { if (sheet.close) sheet.close(); else sheet.removeAttribute('open'); $('#sbNotes').focus({ preventScroll: true }); }
+    $('#sheetX').onclick = closeSheet;
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); }); // a tap on the backdrop
+    sheet.addEventListener('close', function () { $('#sbNotes').focus({ preventScroll: true }); }); // Escape closes it too
     shownT = null; lastPick = null;
     tick();
     go(S.first);
@@ -202,21 +223,23 @@
 
   function paintClock(t) {
     var left = S.deadline - t;
-    $('#now').textContent = fmt(Math.min(t, S.deadline + 120));
+    $('#now').textContent = $('#sbNow').textContent = fmt(Math.min(t, S.deadline + 120));
     $('#left').textContent = left > 0 ? left + ' minutes to ' + S.deadlineLabel : S.deadlineLabel + ' has started';
+    $('#sbLeft').textContent = left > 0 ? left + ' min left' : 'Time’s up';
   }
   // The clock runs down to the new time, and a small "−10 min" shows what the last move cost.
   function tick() {
     var total = S.deadline - S.start, used = Math.min(total, st.t - S.start), left = S.deadline - st.t;
-    $('#bar i').style.width = (100 * used / total) + '%';
-    $('#bar').classList.toggle('late', left <= 15);
+    ['#bar', '#sbBar'].forEach(function (b) { $(b + ' i').style.width = (100 * used / total) + '%'; $(b).classList.toggle('late', left <= 15); });
     var from = shownT, to = st.t;
     cancelAnimationFrame(clockRaf);
     shownT = to;
     if (from === null || to <= from) return paintClock(to);
-    var spent = $('#spent');
-    spent.textContent = '−' + (to - from) + ' min';
-    spent.classList.remove('show'); void spent.offsetWidth; spent.classList.add('show');
+    ['#spent', '#sbSpent'].forEach(function (id) {
+      var spent = $(id);
+      spent.textContent = '−' + (to - from) + ' min';
+      spent.classList.remove('show'); void spent.offsetWidth; spent.classList.add('show');
+    });
     if (fast) return paintClock(to);
     var t0 = performance.now();
     (function step(now) {
@@ -253,7 +276,12 @@
     var ul = $('#notes'), li = document.createElement('li'); li.textContent = n; li.className = 'new'; ul.appendChild(li);
     ul.hidden = false; $('#noteEmpty').hidden = true;
     setTimeout(function () { li.className = ''; }, 2400);
-    // If the notes panel is off screen (on a phone it sits above the chat), say so briefly.
+    $('#sbCount').textContent = st.notes.length;
+    // Narrow screens: the Notes button in the top bar lights up. Wider: if the notes panel is off screen, say so briefly.
+    if (getComputedStyle($('#sbar')).display !== 'none') {
+      var nb = $('#sbNotes'); nb.classList.remove('new'); void nb.offsetWidth; nb.classList.add('new'); setTimeout(function () { nb.classList.remove('new'); }, 1700);
+      return;
+    }
     var r = $('.notes').getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) {
       var tt = $('#toast');
@@ -309,7 +337,7 @@
   // Keyboard: 1–9 picks an option; arrow keys, Home and End move between options.
   document.addEventListener('keydown', function (e) {
     var box = $('#choices');
-    if (!box || busy || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!box || busy || e.altKey || e.ctrlKey || e.metaKey || ($('#sheet') && $('#sheet').open)) return;
     var bs = Array.prototype.slice.call(box.querySelectorAll('.choice'));
     if (!bs.length || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
     if (/^[1-9]$/.test(e.key) && bs.length <= 9) {
@@ -339,6 +367,8 @@
   }
 
   /* ---------- debrief ---------- */
+  // Scenarios colour their endings green (best), amber (partial) and red (worst); name the colour in words too.
+  var OUTCOME_KIND = { '#1f7a4d': 'Good ending', '#a86a00': 'Mixed ending', '#b3362f': 'Poor ending' };
   // Trust bars grow, changes count up, marker dots fill in turn: about two seconds.
   // Any key, click or tap skips to the end. Off with reduced motion. Screen readers get the final values.
   function reveal() {
@@ -371,7 +401,8 @@
     var store = 'judgment-sim:' + S.id + ':reflect';
     var saved = {}; try { saved = JSON.parse(localStorage.getItem(store) || '{}'); } catch (e) {}
     var html = '<div class="panel debrief"><div class="eyebrow" style="font:800 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)">Debrief · ' + esc(S.title) + '</div>' +
-      '<div class="outcome" style="--c:' + d.outcome.color + '"><h2>' + esc(d.outcome.title) + '</h2><p>' + md(d.outcome.text) + '</p></div>' +
+      '<div class="outcome" style="--c:' + d.outcome.color + '">' + (OUTCOME_KIND[String(d.outcome.color).toLowerCase()] ? '<div class="kind">' + OUTCOME_KIND[String(d.outcome.color).toLowerCase()] + '</div>' : '') + '<h2>' + esc(d.outcome.title) + '</h2><p>' + md(d.outcome.text) + '</p></div>' +
+      '<p class="legend small muted"><span class="key" style="--c:#1f7a4d"></span>Green: a good ending <span class="key" style="--c:#a86a00"></span>Amber: a mixed one <span class="key" style="--c:#b3362f"></span>Red: a poor one</p>' +
       '<h3>How people see you now</h3><p class="small muted">Hidden while you played, as it would be at work.</p><div class="trust">' +
       Object.keys(S.trust).map(function (k) {
         var v = st.trust[k], dlt = v - S.trust[k];
@@ -384,9 +415,9 @@
       }).join('') + '</div>' +
       '<h3>Your path</h3><ol class="path">' + st.path.map(function (p) { return '<li><time>' + fmt(p.at) + '</time>' + md(p.text) + '</li>'; }).join('') + '</ol>' +
       (G ? '<section class="flow" id="flow" aria-labelledby="flow-h"></section>' : '') +
-      '<h3>What an experienced engineer did</h3><p class="small muted">At each turning point: your move, theirs, and why. Green where you matched.</p>' +
+      '<h3>What an experienced engineer did</h3><p class="small muted">At each turning point: your move, theirs, and why.</p><p class="legend small muted"><span class="key" style="--c:var(--good)"></span>Green: you did what the expert did <span class="key" style="--c:var(--warn)"></span>Amber: you did something different</p>' +
       d.experts.map(function (x) {
-        return '<div class="expert ' + (x.match ? 'match' : 'miss') + '"><h4>' + esc(x.moment) + '</h4><dl><dt>You</dt><dd>' + md(x.you) + '</dd><dt>Expert</dt><dd>' + md(x.expert) + '</dd><dt>Why</dt><dd>' + md(x.why) + '</dd></dl></div>';
+        return '<div class="expert ' + (x.match ? 'match' : 'miss') + '"><h4>' + esc(x.moment) + ' <span class="verdict">' + (x.match ? 'Matched' : 'Different') + '</span></h4><dl><dt>You</dt><dd>' + md(x.you) + '</dd><dt>Expert</dt><dd>' + md(x.expert) + '</dd><dt>Why</dt><dd>' + md(x.why) + '</dd></dl></div>';
       }).join('') +
       (S.objectives ? '<h3>' + esc(S.objectives.title || 'Exam objectives this touched') + '</h3>' + (S.objectives.note ? '<p class="small muted">' + md(S.objectives.note) + '</p>' : '') + '<ul class="objectives">' + S.objectives.items.map(function (o) { return '<li>' + md(o) + '</li>'; }).join('') + '</ul>' : '') +
       '<h3>Reflect (no AI, a few minutes)</h3><div class="reflect">' +
