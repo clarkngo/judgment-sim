@@ -1,11 +1,13 @@
 // Usage:
 //   node tools/walk.js <scenario-id>           check every path reaches the debrief
 //   node tools/walk.js <scenario-id> --graph   ...and write scenarios/<id>.graph.js for the flowchart
-// Large scenarios need more memory: node --max-old-space-size=8192 tools/walk.js <id>
 //
 // Exhaustive walk with memoisation: two runs that reach the same node with the same
 // state (time, flags, visits, trust, first choice) have identical futures, so their
 // paths are counted once. Every distinct reachable state is still visited and debriefed.
+// Keys sort flags, visits and trust, so the order things happened in doesn't split a state:
+// checking the dashboard then the trace is the same state as the trace then the dashboard.
+// (Safe because scenarios read only s.path[0], never the order of flags or later steps.)
 // The walk mirrors go()/pick() in assets/engine.js, including the out-of-time redirect.
 const fs = require('fs'), path = require('path');
 const id = process.argv[2] || 'demo-at-3';
@@ -20,7 +22,8 @@ const memo = new Map(), nodes = new Set(), edges = new Map(), endingNode = {}, o
 let errors = [], ends = 0, trustBad = 0, best = -1, worst = 99;
 const clone = st => JSON.parse(JSON.stringify(st));
 const mkApi = st => ({ trust: (k, d) => { st.trust[k] = Math.max(0, Math.min(100, st.trust[k] + d)); }, fmt: m => m });
-const key = (nid, st) => nid + '|' + st.at + '|' + st.t + '|' + JSON.stringify(st.flags) + '|' + JSON.stringify(st.visits) + '|' + JSON.stringify(st.trust) + '|' + (st.path[0] ? st.path[0].text : '');
+const sorted = o => Object.keys(o).sort().map(k => k + ':' + JSON.stringify(o[k])).join(',');
+const key = (nid, st) => nid + '|' + st.at + '|' + st.t + '|' + sorted(st.flags) + '|' + sorted(st.visits) + '|' + sorted(st.trust) + '|' + (st.path[0] ? st.path[0].text : '');
 const redirect = (nid, st) => (nid !== 'END' && st.t >= S.deadline && S.nodes[nid] && !S.nodes[nid].final) ? S.late : nid;
 
 function arrive(st, nid) {
