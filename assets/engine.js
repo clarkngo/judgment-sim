@@ -33,6 +33,8 @@
 
   if (!S) { $('#app').innerHTML = '<div class="panel brief"><h1>Scenario not found</h1><p><a href="./">Back to all scenarios</a></p></div>'; return; }
   document.title = baseTitle = S.title + ' · judgment-sim';
+  // Optional look for a series (the OT track uses 'operator'): adds body.theme-<name>.
+  if (S.theme && /^[a-z-]{1,20}$/.test(S.theme)) document.body.classList.add('theme-' + S.theme);
 
   var st, busy = false, lastPick = null, shownT = null, clockRaf = 0;
   function fresh() {
