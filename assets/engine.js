@@ -295,10 +295,16 @@
     if (nid === 'END') return debrief();
     if (st.t >= S.deadline && S.nodes[nid] && !S.nodes[nid].final) nid = S.late;
     var node = S.nodes[nid];
+    // s.from is the scene the player just left, so a scene can react to how they got there.
+    st.from = st.at || null; st.at = nid;
     st.visits[nid] = (st.visits[nid] || 0) + 1;
     if (node.enter) node.enter(st, api);
     tick();
     var msgs = typeof node.msgs === 'function' ? node.msgs(st, api) : (node.msgs || []);
+    // A one-line reaction to the scene the player just came from (node.after[fromId]).
+    var re = node.after && st.from && node.after[st.from];
+    if (typeof re === 'function') re = re(st, api);
+    if (re) msgs = [].concat(re, msgs);
     msgs = msgs.filter(Boolean);
     $('#choices').innerHTML = '';
     busy = true;
@@ -354,11 +360,20 @@
     if (to >= 0) { e.preventDefault(); bs[to].focus(); }
   });
 
+  // "Pull the trend" → "You pull the trend."; "Back to your desk" → "You go back to your desk.";
+  // "Looks fine. Move on" → "You move on."; "Ship it. The unit tests pass" → "You ship it."
+  function echo(d) {
+    d = d.replace(/\s*\(.*\)$/, '');
+    var parts = d.split(/\.\s+/);
+    if (parts.length > 1) d = /^(Move|Go)\b/.test(parts[parts.length - 1]) ? parts[parts.length - 1] : parts[0];
+    if (/^Back to /.test(d)) d = 'Go b' + d.slice(1);
+    return 'You ' + d.charAt(0).toLowerCase() + d.slice(1) + '.';
+  }
   function pick(nid, c) {
     $('#choices').innerHTML = '';
     st.path.push({ at: st.t, node: nid, c: S.nodes[nid].choices.indexOf(c), text: c.say || c.does, tag: c.tag || '' });
     if (c.say) addMsg({ from: 'you', text: c.say });
-    else if (!c.quiet) addMsg({ sys: 'You ' + c.does.charAt(0).toLowerCase() + c.does.slice(1).replace(/\s*\(.*\)$/, '') + '.' });
+    else if (!c.quiet) addMsg({ sys: echo(c.does) });
     st.t += c.cost || 0;
     lastPick = c;
     if (c.effect) c.effect(st, api);

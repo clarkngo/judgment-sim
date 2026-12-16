@@ -54,6 +54,11 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          tests: {"from": "dana", "text": "All green? Perfect. Priya’s team is dialling in early.", "ping": false},
+          manual: {"sys": "“On time, arriving Thursday.” You have no idea whether that’s true."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.claimedReady) return [{ from: 'dana', text: 'Knew it. See you at 3.' }];

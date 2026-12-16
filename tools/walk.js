@@ -20,7 +20,7 @@ const memo = new Map(), nodes = new Set(), edges = new Map(), endingNode = {}, o
 let errors = [], ends = 0, trustBad = 0, best = -1, worst = 99;
 const clone = st => JSON.parse(JSON.stringify(st));
 const mkApi = st => ({ trust: (k, d) => { st.trust[k] = Math.max(0, Math.min(100, st.trust[k] + d)); }, fmt: m => m });
-const key = (nid, st) => nid + '|' + st.t + '|' + JSON.stringify(st.flags) + '|' + JSON.stringify(st.visits) + '|' + JSON.stringify(st.trust) + '|' + (st.path[0] ? st.path[0].text : '');
+const key = (nid, st) => nid + '|' + st.at + '|' + st.t + '|' + JSON.stringify(st.flags) + '|' + JSON.stringify(st.visits) + '|' + JSON.stringify(st.trust) + '|' + (st.path[0] ? st.path[0].text : '');
 const redirect = (nid, st) => (nid !== 'END' && st.t >= S.deadline && S.nodes[nid] && !S.nodes[nid].final) ? S.late : nid;
 
 function arrive(st, nid) {
@@ -48,11 +48,17 @@ function arrive(st, nid) {
   nodes.add(nid);
   let n = 0;
   try {
+    st.from = st.at || null; st.at = nid;
     st.visits[nid] = (st.visits[nid] || 0) + 1;
     const before = st.flags.outcome;
     if (node.enter) node.enter(st, mkApi(st));
     if (st.flags.outcome && st.flags.outcome !== before) endingNode[st.flags.outcome] = nid;
-    const msgs = (typeof node.msgs === 'function' ? node.msgs(st, mkApi(st)) : (node.msgs || [])).filter(Boolean);
+    let msgs = (typeof node.msgs === 'function' ? node.msgs(st, mkApi(st)) : (node.msgs || []));
+    let re = node.after && st.from && node.after[st.from];
+    if (typeof re === 'function') re = re(st, mkApi(st));
+    if (re) msgs = [].concat(re, msgs);
+    msgs = msgs.filter(Boolean);
+    if (node.after) Object.keys(node.after).forEach(k => { if (!S.nodes[k]) throw new Error('after: no scene ' + k + ' in ' + nid); });
     msgs.forEach(m => { if (m.from && m.from !== 'you' && !S.cast[m.from]) throw new Error('unknown speaker ' + m.from); });
     const list = (node.choices || []).filter(c => !c.show || c.show(st));
     if (!list.length) throw new Error('dead end at ' + nid);

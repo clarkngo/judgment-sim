@@ -67,6 +67,13 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          preview: {"from": "bea", "text": "Isn’t it gorgeous? Five o’clock can’t come soon enough.", "ping": false},
+          creds: {"sys": "You look at the campaign’s faces again. None of them belongs to anyone."},
+          specs: {"from": "nadia", "text": "Are you on the product pages? Tell me nobody’s promising “waterproof” again.", "ping": false},
+          fixCheck: {"sys": "Every reviewer’s words now sit under their own name, and nobody else’s face."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.acked) return [{ from: 'bea', text: 'Hmm. They’re *illustrations*, everyone knows that. But fine, tell me before 5.' }];

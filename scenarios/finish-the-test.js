@@ -76,6 +76,13 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          checklist: {"from": "dimitri", "text": "See? All ticked. Told you it’s ready.", "ping": false},
+          trend: {"sys": "Across the room, Ana glances at your screen, then back at hers."},
+          proc: {"sys": "Your own initials are on the procedure’s review page."},
+          moc: {"sys": "The duty manager’s on-call number is at the top of the change system. You write it down."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.acked) return [{ from: 'dimitri', text: 'It’s a test we’ve run on paper a dozen times. But fine, look. Quickly.' }];

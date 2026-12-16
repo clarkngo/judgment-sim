@@ -65,6 +65,13 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          dash: {"from": "gregor", "text": "91%! Better than my team on a Monday. See you at 3.", "ping": false},
+          low: {"sys": "Ostrava Steel’s letter is still open on your second screen."},
+          calls: {"sys": "You try to remember who else can open that shared storage. You can’t."},
+          fixCheck: {"sys": "Thirty-nine invoices wait in the review queue, each with its page highlighted."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.acked) return [{ from: 'gregor', text: 'Oh. Fine, 2:30. Don’t let it slip.' }];

@@ -64,6 +64,12 @@
 
       hub: {
         label: 'At your desk',
+        // One line reacting to the check you just made (see `after` in writing-scenarios.md).
+        after: {
+          report: {"from": "marisol", "text": "96%! It’s going in the press release.", "ping": false},
+          real: {"sys": "One voicemail stays with you: an engine running, a prescription number read out twice."},
+          fallbackTest: {"sys": "Six calls in thirty will reach a pharmacist. You do the sum for a busy Monday."}
+        },
         msgs: function (s) {
           if (s.visits.hub === 1) {
             if (s.flags.acked) return [{ from: 'marisol', text: 'Fair. 3:30 then.' }];
