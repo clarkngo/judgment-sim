@@ -21,7 +21,17 @@
 
   <section class="block" id="scenarios" aria-labelledby="sc-h">
     <h2 id="sc-h">Scenarios</h2>
-    <h3 class="series">The AI engineer track</h3>
+    <div class="picker" id="picker" hidden>
+      <div class="pick-tracks" role="group" aria-label="Show scenarios from">
+        <button type="button" data-track="all" aria-pressed="true">All <span class="n">13</span></button>
+        <button type="button" data-track="ai" aria-pressed="false">AI engineer <span class="n">6</span></button>
+        <button type="button" data-track="az" aria-pressed="false">Azure AI-901 <span class="n">6</span></button>
+        <button type="button" data-track="ot" aria-pressed="false">OT engineer <span class="n">1</span></button>
+      </div>
+      <p class="pick-next" id="pickNext"></p>
+    </div>
+    <div class="track" data-track="ai">
+    <h3 class="series" id="ai">The AI engineer track</h3>
     <p class="small muted">Six scenarios that follow what a new AI engineer builds, from one agent to launching a whole system.</p>
     <div class="cards">
       <article class="card">
@@ -55,7 +65,9 @@
         <div class="tags"><span class="tag">About 12 min</span><span class="tag">AI engineering</span><span class="tag">Launch</span><span class="tag">End-to-end testing</span><span class="tag">Ownership</span></div>
       </article>
     </div>
+    </div>
 
+    <div class="track" data-track="az">
     <h3 class="series" id="ai901">The Azure AI Fundamentals track</h3>
     <p class="small muted">For people preparing for Microsoft’s AI-901 exam: each scenario puts one exam objective and one responsible-AI principle into a workplace decision, and the debrief lists the objectives it touched. judgment-sim is not affiliated with or endorsed by Microsoft.</p>
     <div class="cards">
@@ -94,6 +106,19 @@
         <p>Ideas being written with practitioners: the stakeholder who keeps moving the goalposts; the safety concern on the shop floor that nobody wants to hear the day before an audit.</p>
         <div class="tags"><span class="tag">Suggest one on GitHub</span></div>
       </article>
+    </div>
+    </div>
+
+    <div class="track" data-track="ot">
+    <h3 class="series" id="ot">The OT engineer track</h3>
+    <p class="small muted">Operational technology: the control systems that run power stations, pipelines, buildings and hospitals, where a wrong call can hurt people or equipment. Each scenario pairs with a module of <a href="https://clarkngo.github.io/scripted-ot/">ScriptedOT</a>, which covers the technical side of the same failure. The first of ten; plant details are simplified and still to be reviewed by a practitioner.</p>
+    <div class="cards">
+      <article class="card">
+        <h4><a href="play.html?s=finish-the-test">Finish the test tonight</a></h4>
+        <p>A power station test has slipped twice, and the window closes at 11. Your shift supervisor wants a reactor trip bypassed so it can finally run. Every box on the checklist is ticked.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">OT engineering</span><span class="tag">Safety envelope</span><span class="tag">Management of change</span><span class="tag">Stop-work authority</span></div>
+      </article>
+    </div>
     </div>
   </section>
 
@@ -138,5 +163,6 @@
     <p>A prototype by Clark Ngo. All people and companies in the scenarios are fictional. Scenario text and design: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT. <a href="https://github.com/clarkngo/judgment-sim">Source on GitHub</a>.</p>
   </footer>
 </div>
+<script src="assets/home.js?v=26"></script>
 </body>
 </html>

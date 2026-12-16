@@ -38,6 +38,16 @@ A second series of six, for people preparing for Microsoft’s **AI-901: Azure A
 
 The plan behind them is in `docs/roadmap-azure-ai-fundamentals.md`.
 
+## The OT engineer track
+
+A third series, about operational technology: the control systems that run power stations, pipelines, buildings and hospitals, where a wrong call can hurt people or equipment. Each scenario pairs with a module of [ScriptedOT](https://clarkngo.github.io/scripted-ot/), and its debrief links there for the technical side. One of ten is built; plant details are simplified and still to be reviewed by a practitioner.
+
+| # | Scenario | Fifth marker | What goes wrong | ScriptedOT |
+|---|---|---|---|---|
+| 1 | [Finish the test tonight](https://clarkngo.github.io/judgment-sim/play.html?s=finish-the-test) | Respecting the safety envelope | A delayed power-station test, a reactor trip the supervisor wants bypassed with no approved change, and a plant that has drifted out of the state the test assumes | [01 · Nuclear](https://clarkngo.github.io/scripted-ot/modules/01-chernobyl.html) |
+
+The plan behind them is in `docs/roadmap-ot.md`.
+
 ## How it works
 
 - **A private brief.** You know one thing others don't.
