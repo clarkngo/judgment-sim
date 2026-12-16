@@ -21,6 +21,7 @@
     start: T(14, 30), deadline: GO, deadlineLabel: 'the go/no-go',
     first: 'start', late: 'gonogo',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["marcus", "nadia", "nadiaSlip"], pieces: [
       { flag: 'ranTests', label: "The tests replay one recorded answer" },

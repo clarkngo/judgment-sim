@@ -356,3 +356,7 @@ body.theme-operator .feedhead .chan{min-width:0;overflow:hidden;text-overflow:el
 .case .chip{display:inline-block;font:600 .8rem var(--sans);padding:.2rem .6rem;border-radius:999px;background:var(--soft);color:var(--ink);border:1px solid var(--line);margin:.1rem .15rem .1rem 0}
 .case .chip.gap{background:transparent;color:var(--muted);border-style:dashed;min-width:2rem;text-align:center}
 body.theme-operator .case .chip{border-radius:3px;font-family:var(--mono);font-size:.74rem}
+
+/* ---------- "They'll remember that" ---------- */
+#feed li.sys.remember{font-style:italic;font-weight:600;color:var(--ink);opacity:.85}
+#feed li.sys.remember::before{content:"◆ ";color:var(--muted);font-style:normal}

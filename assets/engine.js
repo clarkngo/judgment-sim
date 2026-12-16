@@ -395,6 +395,18 @@
     if (/^Back to /.test(d)) d = 'Go b' + d.slice(1);
     return 'You ' + d.charAt(0).toLowerCase() + d.slice(1) + '.';
   }
+  // "They'll remember that": after a choice that moves someone's trust a lot (8 points or more),
+  // one quiet line says they noticed. It never says which way, as at work.
+  function remembered(before) {
+    var who = Object.keys(st.trust).filter(function (k) {
+      return S.cast[k] && !S.cast[k].hidden && Math.abs(st.trust[k] - before[k]) >= 8;
+    }).map(function (k) { return S.cast[k].name.split(' ')[0]; });
+    if (!who.length) return;
+    var names = who.length === 1 ? who[0] : who.slice(0, -1).join(', ') + ' and ' + who[who.length - 1];
+    var li = document.createElement('li'); li.className = 'sys remember';
+    li.textContent = names + ' will remember that.';
+    $('#feed').appendChild(li);
+  }
   function pick(nid, c) {
     $('#choices').innerHTML = '';
     st.path.push({ at: st.t, node: nid, c: S.nodes[nid].choices.indexOf(c), text: c.say || c.does, tag: c.tag || '' });
@@ -402,7 +414,9 @@
     else if (!c.quiet) addMsg({ sys: echo(c.does) });
     st.t += c.cost || 0;
     lastPick = c;
+    var before = S.remember ? JSON.parse(JSON.stringify(st.trust)) : null;
     if (c.effect) c.effect(st, api);
+    if (before) remembered(before);
     var nx = typeof c.next === 'function' ? c.next(st) : c.next;
     go(nx);
   }

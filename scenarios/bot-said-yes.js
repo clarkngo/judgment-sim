@@ -17,6 +17,7 @@
     start: T(9, 30), deadline: REVIEW, deadlineLabel: 'Tomás’s review',
     first: 'start', late: 'review',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["jonah", "tomas", "helen"], pieces: [
       { flag: 'checked', label: "The tests only ask easy questions" },

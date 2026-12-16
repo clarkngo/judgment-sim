@@ -17,6 +17,7 @@
     start: T(14, 0), deadline: T(15, 0), deadlineLabel: 'the demo',
     first: 'start', late: 'late',
     rewind: true,  // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
     // "Your case": the evidence shown as chips at the scenes where you argue with someone.
     case: { at: ["found", "dana1", "postpone", "demo"], pieces: [
       { flag: 'ranTests', label: "The test set is all domestic" },
