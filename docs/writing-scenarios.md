@@ -41,6 +41,7 @@ A scenario is one JavaScript file in `scenarios/` that registers itself on `wind
 
 - `say` is something the player says; `does` is an action (shown as "You …").
 - `api.trust(key, delta)` changes a person's trust.
+- A message from someone the player didn't just act on (after a `does` that doesn't name them, outside a final scene) counts as an interruption: it gets a highlight and, if the player turned sound on, a chime. Set `ping: true` or `ping: false` on a message to decide this yourself.
 - `s.flags` holds anything you want to remember; `s.path` is the list of choices so far.
 
 Add the file to `play.html` with a `<script>` tag, and a card to `index.html`.

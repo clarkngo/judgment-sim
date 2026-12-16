@@ -9,10 +9,32 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fast = params.has('fast') || reduce;
 
-  if (!S) { $('#app').innerHTML = '<div class="panel brief"><h1>Scenario not found</h1><p><a href="./">Back to all scenarios</a></p></div>'; return; }
-  document.title = S.title + ' · judgment-sim';
+  /* ---------- feedback: sound (off unless the player turns it on), unread count in the tab title ---------- */
+  var soundOn = false, actx = null, lastTick = 0, unread = 0, baseTitle = '';
+  try { soundOn = localStorage.getItem('judgment-sim:sound') === 'on'; } catch (e) {}
+  function tone(freq, at, dur, vol) {
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + dur + 0.02);
+  }
+  // Made in the browser: no audio files, nothing fetched. 'ping' is a soft two-note chime, anything else a quiet tick.
+  function sound(kind) {
+    if (!soundOn) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var n = actx.currentTime;
+      if (kind === 'ping') { tone(660, n, 0.18, 0.07); tone(494, n + 0.15, 0.28, 0.07); }
+      else { if (performance.now() - lastTick < 150) return; lastTick = performance.now(); tone(1200, n, 0.05, 0.03); }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && unread) { unread = 0; document.title = baseTitle; } });
 
-  var st, busy = false;
+  if (!S) { $('#app').innerHTML = '<div class="panel brief"><h1>Scenario not found</h1><p><a href="./">Back to all scenarios</a></p></div>'; return; }
+  document.title = baseTitle = S.title + ' · judgment-sim';
+
+  var st, busy = false, lastPick = null, shownT = null, clockRaf = 0;
   function fresh() {
     var trust = {}; Object.keys(S.trust).forEach(function (k) { trust[k] = S.trust[k]; });
     return { t: S.start, trust: trust, flags: {}, path: [], notes: [], visits: {} };
@@ -161,24 +183,50 @@
       '<div class="stage"><section class="panel feedwrap" aria-label="Conversation"><div class="feedhead"><span>#' + esc(S.channel) + '</span><span class="chan">' + esc(S.company) + '</span></div>' +
       '<ol class="feed" id="feed" aria-live="polite" aria-relevant="additions"></ol><div class="typing" id="typing" aria-hidden="true"></div>' +
       '<div class="choices" id="choices" role="group" aria-label="Your options"></div></section>' +
-      '<aside class="side" aria-label="Status"><div class="panel clock"><div class="now" id="now"></div><div class="left" id="left"></div><div class="bar" id="bar"><i></i></div></div>' +
+      '<aside class="side" aria-label="Status"><div class="panel clock"><div class="now" id="now"></div><span class="spent" id="spent" aria-hidden="true"></span><div class="left" id="left"></div><div class="bar" id="bar"><i></i></div>' +
+      '<button class="sound" id="snd" type="button" aria-pressed="' + soundOn + '"><span aria-hidden="true" class="ico"></span>Sound<span class="state" aria-hidden="true">' + (soundOn ? ' on' : ' off') + '</span></button></div>' +
       '<div class="panel notes"><h2>Your notes</h2><ul id="notes" hidden></ul><p class="empty" id="noteEmpty">Evidence you find goes here.</p></div>' +
       '<div class="panel cast"><h2>People</h2><ul>' + Object.keys(c).filter(function (k) { return !c[k].hidden; }).map(function (k) {
         return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small></span></li>';
       }).join('') + '</ul></div></aside></div>';
+    $('#snd').onclick = function () {
+      soundOn = !soundOn;
+      try { localStorage.setItem('judgment-sim:sound', soundOn ? 'on' : 'off'); } catch (e) {}
+      this.setAttribute('aria-pressed', soundOn); this.querySelector('.state').textContent = soundOn ? ' on' : ' off';
+      sound('tick');
+    };
+    shownT = null; lastPick = null;
     tick();
     go(S.first);
   }
 
+  function paintClock(t) {
+    var left = S.deadline - t;
+    $('#now').textContent = fmt(Math.min(t, S.deadline + 120));
+    $('#left').textContent = left > 0 ? left + ' minutes to ' + S.deadlineLabel : S.deadlineLabel + ' has started';
+  }
+  // The clock runs down to the new time, and a small "−10 min" shows what the last move cost.
   function tick() {
     var total = S.deadline - S.start, used = Math.min(total, st.t - S.start), left = S.deadline - st.t;
-    $('#now').textContent = fmt(Math.min(st.t, S.deadline + 120));
-    $('#left').textContent = left > 0 ? left + ' minutes to ' + S.deadlineLabel : S.deadlineLabel + ' has started';
     $('#bar i').style.width = (100 * used / total) + '%';
     $('#bar').classList.toggle('late', left <= 15);
+    var from = shownT, to = st.t;
+    cancelAnimationFrame(clockRaf);
+    shownT = to;
+    if (from === null || to <= from) return paintClock(to);
+    var spent = $('#spent');
+    spent.textContent = '−' + (to - from) + ' min';
+    spent.classList.remove('show'); void spent.offsetWidth; spent.classList.add('show');
+    if (fast) return paintClock(to);
+    var t0 = performance.now();
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / 600);
+      paintClock(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) clockRaf = requestAnimationFrame(step);
+    })(t0);
   }
 
-  function addMsg(m) {
+  function addMsg(m, auto) {
     var feed = $('#feed'), li = document.createElement('li');
     if (m.sys) { li.className = 'sys'; li.innerHTML = md(m.sys); }
     else if (m.evidence) {
@@ -186,8 +234,15 @@
       if (m.note) note(m.note);
     } else {
       var who = m.from === 'you' ? { name: 'You', initials: 'YOU', color: '#2a5bd7', role: '' } : S.cast[m.from];
-      li.className = 'msg' + (m.from === 'you' ? ' you' : '');
+      // An interruption: someone writes while you were busy with something that wasn't them.
+      // Scenarios can set ping: true or false on a message to say so explicitly.
+      var ping = m.from !== 'you' && (m.ping != null ? !!m.ping : !!auto && !who.hidden && lastPick.does.indexOf(who.name.split(' ')[0]) < 0);
+      li.className = 'msg' + (m.from === 'you' ? ' you' : '') + (ping ? ' ping' : '');
       li.innerHTML = '<span class="av" style="--c:' + who.color + '" aria-hidden="true">' + esc(who.initials) + '</span><div class="body"><div class="who">' + esc(who.name) + '<small>' + fmt(st.t) + '</small></div><div class="txt">' + md(m.text) + '</div></div>';
+      if (m.from !== 'you') {
+        sound(ping ? 'ping' : 'tick');
+        if (document.hidden) { unread++; document.title = '(' + unread + ') ' + who.name + ' · ' + baseTitle; }
+      }
     }
     feed.appendChild(li);
     li.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
@@ -195,8 +250,17 @@
   function note(n) {
     if (st.notes.indexOf(n) >= 0) return;
     st.notes.push(n);
-    var ul = $('#notes'), li = document.createElement('li'); li.textContent = n; ul.appendChild(li);
+    var ul = $('#notes'), li = document.createElement('li'); li.textContent = n; li.className = 'new'; ul.appendChild(li);
     ul.hidden = false; $('#noteEmpty').hidden = true;
+    setTimeout(function () { li.className = ''; }, 2400);
+    // If the notes panel is off screen (on a phone it sits above the chat), say so briefly.
+    var r = $('.notes').getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) {
+      var tt = $('#toast');
+      if (!tt) { tt = document.createElement('div'); tt.id = 'toast'; tt.className = 'toast'; tt.setAttribute('aria-hidden', 'true'); document.body.appendChild(tt); }
+      tt.textContent = 'Added to your notes';
+      tt.classList.remove('show'); void tt.offsetWidth; tt.classList.add('show');
+    }
   }
 
   function go(nid) {
@@ -210,14 +274,14 @@
     msgs = msgs.filter(Boolean);
     $('#choices').innerHTML = '';
     busy = true;
-    var i = 0;
+    var i = 0, auto = !node.final && !!(lastPick && lastPick.does);
     (function next() {
-      if (i >= msgs.length) { $('#typing').textContent = ''; busy = false; return choices(nid, node); }
+      if (i >= msgs.length) { $('#typing').innerHTML = ''; busy = false; return choices(nid, node); }
       var m = msgs[i++];
-      var who = m.from && m.from !== 'you' ? S.cast[m.from].name : null;
-      $('#typing').textContent = who ? who + ' is typing…' : '';
+      var who = m.from && m.from !== 'you' ? S.cast[m.from] : null;
+      $('#typing').innerHTML = who ? '<span class="av sm" style="--c:' + who.color + '">' + esc(who.initials) + '</span>' + esc(who.name) + ' is typing<span class="dots3"><i></i><i></i><i></i></span>' : '';
       var wait = fast ? 0 : Math.min(1400, 350 + (m.text || m.sys || '').length * 9);
-      setTimeout(function () { addMsg(m); next(); }, wait);
+      setTimeout(function () { addMsg(m, auto); next(); }, wait);
     })();
   }
 
@@ -268,12 +332,39 @@
     if (c.say) addMsg({ from: 'you', text: c.say });
     else if (!c.quiet) addMsg({ sys: 'You ' + c.does.charAt(0).toLowerCase() + c.does.slice(1).replace(/\s*\(.*\)$/, '') + '.' });
     st.t += c.cost || 0;
+    lastPick = c;
     if (c.effect) c.effect(st, api);
     var nx = typeof c.next === 'function' ? c.next(st) : c.next;
     go(nx);
   }
 
   /* ---------- debrief ---------- */
+  // Trust bars grow, changes count up, marker dots fill in turn: about two seconds.
+  // Any key, click or tap skips to the end. Off with reduced motion. Screen readers get the final values.
+  function reveal() {
+    var box = $('.debrief'); if (fast || !box) return;
+    var bars = box.querySelectorAll('.trust .bar i'), cnts = box.querySelectorAll('.trust .cnt'), raf = 0, timer;
+    box.classList.add('staged');
+    Array.prototype.forEach.call(bars, function (b) { b.style.transition = 'none'; b.style.width = '0'; });
+    void box.offsetWidth;
+    Array.prototype.forEach.call(bars, function (b) { b.style.transition = 'width .9s cubic-bezier(.2,.7,.2,1) .15s'; b.style.width = b.dataset.w + '%'; });
+    var t0 = performance.now();
+    (function step(now) {
+      var p = Math.max(0, Math.min(1, (now - t0 - 150) / 900));
+      Array.prototype.forEach.call(cnts, function (c) { var v = Math.round(+c.dataset.d * p); c.textContent = (v > 0 ? '+' : '') + v; });
+      if (p < 1) raf = requestAnimationFrame(step);
+    })(t0);
+    function finish() {
+      cancelAnimationFrame(raf); clearTimeout(timer);
+      box.classList.remove('staged');
+      Array.prototype.forEach.call(bars, function (b) { b.style.transition = 'none'; b.style.width = b.dataset.w + '%'; });
+      Array.prototype.forEach.call(cnts, function (c) { var v = +c.dataset.d; c.textContent = (v > 0 ? '+' : '') + v; });
+      document.removeEventListener('keydown', finish, true); document.removeEventListener('pointerdown', finish, true);
+    }
+    document.addEventListener('keydown', finish, true); document.addEventListener('pointerdown', finish, true);
+    timer = setTimeout(finish, 2400);
+  }
+
   function debrief() {
     var d = S.debrief(st, api), c = S.cast;
     if (!st.saved) { recordRun(d); st.saved = true; }
@@ -284,11 +375,12 @@
       '<h3>How people see you now</h3><p class="small muted">Hidden while you played, as it would be at work.</p><div class="trust">' +
       Object.keys(S.trust).map(function (k) {
         var v = st.trust[k], dlt = v - S.trust[k];
-        return '<div class="row"><span><b>' + esc(c[k].name) + '</b> <span class="muted small">' + esc(c[k].role) + '</span></span><div class="bar" role="img" aria-label="Trust ' + v + ' of 100"><i style="width:' + v + '%;background:' + c[k].color + '"></i></div><span class="delta ' + (dlt > 0 ? 'up' : dlt < 0 ? 'down' : 'flat') + '">' + (dlt > 0 ? '+' : '') + dlt + '</span></div>';
+        var dt = (dlt > 0 ? '+' : '') + dlt;
+        return '<div class="row"><span><b>' + esc(c[k].name) + '</b> <span class="muted small">' + esc(c[k].role) + '</span></span><div class="bar" role="img" aria-label="Trust ' + v + ' of 100"><i data-w="' + v + '" style="width:' + v + '%;background:' + c[k].color + '"></i></div><span class="delta ' + (dlt > 0 ? 'up' : dlt < 0 ? 'down' : 'flat') + '"><span class="cnt" aria-hidden="true" data-d="' + dlt + '">' + dt + '</span><span class="vh">' + dt + '</span></span></div>';
       }).join('') + '</div>' +
       '<h3>How you handled it</h3><p class="small muted">Behaviour markers, adapted from how airline and surgical teams are debriefed. Each is 0–3. They rate what you did, not how it turned out.</p><div class="markers">' +
-      d.markers.map(function (m) {
-        return '<div class="marker"><div class="top"><span>' + esc(m.name) + '</span><span class="dots" role="img" aria-label="' + m.score + ' of 3">' + [1, 2, 3].map(function (n) { return '<i class="' + (n <= m.score ? 'on' : '') + '"></i>'; }).join('') + '</span></div><p>' + md(m.note) + '</p></div>';
+      d.markers.map(function (m, mi) {
+        return '<div class="marker"><div class="top"><span>' + esc(m.name) + '</span><span class="dots" role="img" aria-label="' + m.score + ' of 3">' + [1, 2, 3].map(function (n) { return '<i class="' + (n <= m.score ? 'on' : '') + '" style="--d:' + (0.5 + mi * 0.22 + n * 0.08).toFixed(2) + 's"></i>'; }).join('') + '</span></div><p>' + md(m.note) + '</p></div>';
       }).join('') + '</div>' +
       '<h3>Your path</h3><ol class="path">' + st.path.map(function (p) { return '<li><time>' + fmt(p.at) + '</time>' + md(p.text) + '</li>'; }).join('') + '</ol>' +
       (G ? '<section class="flow" id="flow" aria-labelledby="flow-h"></section>' : '') +
@@ -304,6 +396,7 @@
     $('#app').innerHTML = html;
     flowMount('last');
     window.scrollTo(0, 0);
+    reveal();
     document.querySelectorAll('.reflect textarea').forEach(function (t) {
       t.addEventListener('input', function () { saved[t.dataset.k] = t.value; try { localStorage.setItem(store, JSON.stringify(saved)); } catch (e) {} });
     });
