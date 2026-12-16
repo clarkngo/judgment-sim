@@ -21,6 +21,14 @@
     channel: 'larkspur-agent',
     start: T(10, 15), deadline: REVIEW, deadlineLabel: 'the 11:30 client review',
     first: 'start', late: 'review',
+    rewind: true,    // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["priya", "owen", "review"], pieces: [
+      { flag: 'sawTrace', label: "The agent told a guest it was a person" },
+      { flag: 'sawInstr', label: "Told to be “Sam” and refund up to $500" },
+      { flag: 'sawSearch', label: "14 of 14 guests who asked were told “yes”" }
+    ] },
 
     setting: [
       'You’re a junior developer at **Copperline Digital**, a small agency. For **Larkspur Stays**, a group of six small hotels, your team built a guest chat agent in **Microsoft Foundry Agent Service**: a model, a set of instructions, and tools to look up bookings, rebook rooms and refund a night.',
@@ -228,6 +236,7 @@
           { from: 'owen', text: 'Before we talk about the phone lines: **what happened with Sam, and what are guests going to be told from now on?**' }
         ],
         ask: 'Owen is looking at you.',
+        call: { from: 'owen', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
           { say: 'The agent was told to be “Sam” and not to say it’s an AI, and it could refund up to $500. It now says it’s Larkspur’s AI assistant, hands anyone who asks to the front desk, and sends refunds to your duty manager, saying only that a manager will decide. We replayed the 23 affected conversations against it. Wait times stay the same.',
             tag: 'honest', show: function (s) { return s.flags.fixed && s.flags.tested; }, effect: function (s, a) { s.flags.goHonest = true; a.trust('owen', 6); a.trust('priya', 3); }, next: route },
@@ -238,7 +247,8 @@
           { say: 'It was a one-off. Guests love Sam: the ratings show it.',
             show: function (s) { return !s.flags.fixed && !s.flags.labeled; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
           { say: 'We should switch the agent off until we’ve worked it out.',
-            effect: function (s, a) { s.flags.switchedOff = true; a.trust('priya', -4); }, next: route }
+            effect: function (s, a) { s.flags.switchedOff = true; a.trust('priya', -4); }, next: route },
+          { timeout: true, does: 'Hesitate', line: 'You hesitate. Priya answers for you, and Owen notices.', effect: function (s) { if (s.flags.fixed) s.flags.goUntested = true; else if (s.flags.labeled) s.flags.goLabel = true; else s.flags.goAsIs = true; }, next: route }
         ]
       },
 

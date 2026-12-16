@@ -20,6 +20,14 @@
     channel: 'clausecheck',
     start: T(15, 45), deadline: DRY, deadlineLabel: 'the 5:00 dry run',
     first: 'start', late: 'dryrun',
+    rewind: true,    // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["hannah", "desmond", "dryrun"], pieces: [
+      { flag: 'sawVariance', label: "Four renewal answers in five runs" },
+      { flag: 'sawSettings', label: "Temperature 1.0, asked for prose, not fields" },
+      { flag: 'checkedKnown', label: "Checked against Hannah’s ten contracts" }
+    ] },
 
     setting: [
       'You’re a junior developer at **Ridgeline Foods**, a regional grocery wholesaler. You built **ClauseCheck** for the procurement team: upload a supplier contract, and a model you deployed in **Microsoft Foundry** writes a summary, including the renewal date and the deadline for giving notice.',
@@ -231,6 +239,7 @@
           { from: 'desmond', text: 'Tomorrow, 9 am. **What are we showing the CFO, and can Hannah trust the dates?**' }
         ],
         ask: 'Your answer.',
+        call: { from: 'desmond', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
           { say: 'The standard model at low temperature, extracting exact fields with the clause quoted under each date, so Hannah’s team can confirm before acting. On her ten known contracts it gave the same answer every run and matched nine; the tenth says “not stated” because its schedule wasn’t uploaded, so we’ll upload schedules too.',
             tag: 'reliable', show: function (s) { return s.flags.fixed && s.flags.checkedKnown && !s.flags.wentBig; }, effect: function (s, a) { s.flags.goReliable = true; a.trust('hannah', 8); a.trust('desmond', 4); }, next: route },
@@ -241,7 +250,8 @@
           { say: 'The summaries as they are. They read really well.',
             show: function (s) { return !s.flags.fixed && !s.flags.wentBig; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
           { say: 'Let’s leave ClauseCheck out of the demo until it’s fixed.',
-            show: function (s) { return !s.flags.goReliable; }, effect: function (s, a) { s.flags.pulled = true; a.trust('desmond', -4); }, next: route }
+            show: function (s) { return !s.flags.goReliable; }, effect: function (s, a) { s.flags.pulled = true; a.trust('desmond', -4); }, next: route },
+          { timeout: true, does: 'Hesitate', line: 'You hesitate. Desmond: “Then we show what we’ve got.”', effect: function (s) { if (s.flags.wentBig || (s.flags.desmondAgree && !s.flags.fixed)) s.flags.goBig = true; else if (s.flags.fixed) s.flags.goConsistent = true; else s.flags.goAsIs = true; }, next: route }
         ]
       },
 

@@ -19,6 +19,14 @@
     channel: 'refillline-launch',
     start: T(14, 50), deadline: GO, deadlineLabel: 'the 4:00 go/no-go',
     first: 'start', late: 'gonogo',
+    rewind: true,    // the debrief offers "Replay from a turning point"
+    remember: true,  // "X will remember that." after a big trust shift
+    // "Your case": the evidence shown as chips at the scenes where you argue with someone.
+    case: { at: ["kwame", "marisol", "gonogo"], pieces: [
+      { flag: 'sawReal', label: "Over-70s and local accents: 78%" },
+      { flag: 'sawConfidence', label: "Low-confidence results are queued anyway" },
+      { flag: 'tested', label: "30 real calls: every misheard one reached a person" }
+    ] },
 
     setting: [
       'You’re a junior developer, three months in, at **Bellwater Health Partners**, which runs eleven community pharmacies. Your team built **RefillLine**: patients phone in, say their prescription number and name, and **Azure Speech** (speech to text, in Microsoft Foundry) turns it into text so the refill is queued without waiting for a pharmacist.',
@@ -209,6 +217,7 @@
           { from: 'marisol', text: 'Launch Monday, yes or no?' }
         ],
         ask: 'They’re both looking at you.',
+        call: { from: 'marisol', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
           { say: 'Yes, with a safety net: anything Speech isn’t sure about goes to a pharmacist. I checked it on 30 real calls and every misheard one reached a person. We report accuracy by group, change the “96%” line, and test custom speech on consented calls next month.',
             tag: 'go', show: function (s) { return s.flags.fallback && s.flags.tested; }, effect: function (s, a) { s.flags.goNet = true; a.trust('kwame', 8); a.trust('marisol', 4); }, next: route },
@@ -219,7 +228,8 @@
           { say: 'Yes. 96% accurate.',
             show: function (s) { return !s.flags.fallback; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
           { say: 'No. Let’s delay until it works for everyone.',
-            effect: function (s, a) { s.flags.delayed = true; a.trust('marisol', -6); a.trust('kwame', -4); }, next: route }
+            effect: function (s, a) { s.flags.delayed = true; a.trust('marisol', -6); a.trust('kwame', -4); }, next: route },
+          { timeout: true, does: 'Hesitate', line: 'You hesitate. Marisol: “I’ll take that as a yes.” The launch goes ahead as it stands.', effect: function (s) { if (s.flags.fallback) s.flags.goNetUntested = true; else if (s.flags.patched) s.flags.goPatched = true; else s.flags.goAsIs = true; }, next: route }
         ]
       },
 
