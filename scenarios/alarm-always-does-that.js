@@ -25,15 +25,13 @@
     start: T(19, 10), deadline: GO, deadlineLabel: 'the 7:45 displacement',
     first: 'start', late: 'decide',
     theme: 'operator',
-    // Continuity: Jo, the field operator from "The panel says closed", texts first, depending on how
-    // your latest run of it ended (and says nothing if they ended it trusting you little).
-    continuity: { prev: 'panel-says-closed', prevTitle: 'The panel says closed',
-      who: { key: 'jo', home: 'panel-says-closed', name: 'Jo Achterberg', initials: 'JA', color: '#2f7d6d', role: 'Field operator at Saltmarsh Point' },
-      cold: { below: 40, text: 'You think about messaging Jo to say you’ve gone offshore. You don’t.' },
+    continuity: { prev: 'twenty-amps', prevTitle: 'Twenty amps to spare',
+      who: { key: 'obi', home: 'twenty-amps', name: 'Obi Nwosu', initials: 'ON', color: '#2f7d6d', role: 'Electrical technician, Skerry Head' },
+      cold: { below: 40, text: "You think about messaging Obi to say you’ve gone offshore. You don’t." },
       lines: {
-        good: 'Heard you’ve gone offshore. Still asking people to go and listen to the pipe? Good. Out there the pipe is two miles down, so listen to whoever is watching the returns.',
-        mixed: 'Heard you’ve gone offshore. One thing from the valve night: when a “nuisance” alarm goes off, ask what changed, not who complained.',
-        poor: 'Heard you’ve gone offshore. I still think about that night. If the plant’s telling you something, don’t take it off the screen.'
+        good: "Heard you’ve gone offshore. You owned that load list in front of everyone, and we made first light. Do the sums there too, before anyone skips a step.",
+        mixed: "Heard you’ve gone offshore. From the launch site: a step that slows you down is usually protecting something.",
+        poor: "Heard you’ve gone offshore. Ask the person with the meter before you agree to anything."
       } },
     rewind: true,    // the debrief offers "Replay from a turning point"
     remember: true,  // "X will remember that." after a big trust shift
