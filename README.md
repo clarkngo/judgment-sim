@@ -61,13 +61,18 @@ The plan behind them is in `docs/roadmap-ot.md`.
 
 ## The data analyst track
 
-A fourth series, about the moment a number leaves the analytics team: a board deck, a launch, a service cut. Each scenario has a problem in the data, a part of it that's yours, and a deadline. One of six is built so far.
+A fourth series, about the moment a number leaves the analytics team: a board deck, a launch, a service cut. Each scenario has a problem in the data, a part of it that's yours, and a deadline. All six are built. From the second on, each opens with a text from the teammate in the one before.
 
 | # | Scenario | Fifth marker | What goes wrong |
 |---|---|---|---|
 | 1 | [The number for the board](https://clarkngo.github.io/judgment-sim/play.html?s=number-for-the-board) | Reconciling to source | Q3 revenue is up 18% on the dashboard and 9% in the finance ledger, an hour before the board, because a promotions join you added counts some orders twice |
+| 2 | [Churn went down](https://clarkngo.github.io/judgment-sim/play.html?s=churn-went-down) | Stable definitions | Churn “falls” from 6% to 4% before an all-hands because you changed the definition mid-quarter without marking it, which also hid a 60% rise in trial cancellations |
+| 3 | [Significant at p = 0.04](https://clarkngo.github.io/judgment-sim/play.html?s=significant-at-04) | Honest uncertainty | A test stopped on day 4 of 14 when one of eleven metrics first crossed 0.05, triggered by an alert you built, with mobile bookings trending down |
+| 4 | [Just send me the file](https://clarkngo.github.io/judgment-sim/play.html?s=just-send-the-file) | Data minimisation | A partner wants 18,000 customers’ names and debts sent to a personal email, when the grant needs only counts by district, and your link from last month is still open |
+| 5 | [The model says Zone C](https://clarkngo.github.io/judgment-sim/play.html?s=model-says-zone-c) | Correlation and cause | A route cost model that dropped car ownership to make it run, pointing at four hospital night buses as the saving |
+| 6 | [Start the chart in March](https://clarkngo.github.io/judgment-sim/play.html?s=start-in-march) | Honest presentation | A flat year charted from its lowest month on a cut-off axis as “up 30%”, the year after your own chart did the same |
 
-The plan behind it is in `docs/roadmap-data-analyst.md`.
+The plan behind them is in `docs/roadmap-data-analyst.md`.
 
 ## How it works
 
