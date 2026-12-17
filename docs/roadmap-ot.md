@@ -19,7 +19,7 @@ ScriptedOT teaches what goes wrong technically. These scenarios practise the hum
 
 ## Accuracy
 
-Plant details (equipment, alarm behaviour, procedures) need a practitioner's review before this track is public. That review is still to be arranged. Until then, each scenario keeps its technical claims general and checks them against ISA/IEC 62443 and NIST SP 800-82 when it's built.
+Plant details (equipment, alarm behaviour, procedures) need a practitioner's review before this track is public. That review is still to be arranged; [`ot-practitioner-review.md`](ot-practitioner-review.md) gathers every technical claim in the ten scenarios for it. Until then, each scenario keeps its technical claims general and checks them against ISA/IEC 62443 and NIST SP 800-82 when it's built.
 
 ## The scenarios
 
