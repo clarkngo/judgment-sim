@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>judgment-sim · Practise the hard moments at work before they happen</title>
 <meta name="description" content="Short, high-stakes workplace scenarios with people who remember what you did, and a debrief at the end. A prototype for building judgment before the job.">
-<link rel="stylesheet" href="assets/style.css?v=41">
+<link rel="stylesheet" href="assets/style.css?v=42">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,10 +23,11 @@
     <h2 id="sc-h">Scenarios</h2>
     <div class="picker" id="picker" hidden>
       <div class="pick-tracks" role="group" aria-label="Show scenarios from">
-        <button type="button" data-track="all" aria-pressed="true">All <span class="n">24</span></button>
+        <button type="button" data-track="all" aria-pressed="true">All <span class="n">25</span></button>
         <button type="button" data-track="ai" aria-pressed="false">AI engineer <span class="n">7</span></button>
         <button type="button" data-track="az" aria-pressed="false">Azure AI-901 <span class="n">7</span></button>
         <button type="button" data-track="ot" aria-pressed="false">OT engineer <span class="n">10</span></button>
+        <button type="button" data-track="da" aria-pressed="false">Data analyst <span class="n">1</span></button>
       </div>
       <p class="pick-next" id="pickNext"></p>
     </div>
@@ -115,6 +116,43 @@
         <h4>Coming next</h4>
         <p>Ideas being written with practitioners: the stakeholder who keeps moving the goalposts; the safety concern on the shop floor that nobody wants to hear the day before an audit.</p>
         <div class="tags"><span class="tag">Suggest one on GitHub</span></div>
+      </article>
+    </div>
+    </div>
+
+    <div class="track" data-track="da">
+    <h3 class="series" id="data">The data analyst track</h3>
+    <p class="small muted">The moment a number leaves the analytics team: a board deck, a launch, a service cut. Each scenario has a problem in the data, a part of it that’s yours, and a deadline. One of six so far.</p>
+    <div class="cards">
+      <article class="card">
+        <h4><a href="play.html?s=number-for-the-board">The number for the board</a></h4>
+        <p>The CFO tells the board at 9 that Q3 revenue is up 18%. The finance ledger says 9%. Six weeks ago you added a join to the dashboard and didn’t check the totals.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Data analysis</span><span class="tag">Reconciliation</span><span class="tag">Data quality</span><span class="tag">Owning a mistake</span></div>
+      </article>
+      <article class="card soon">
+        <h4>Churn went down</h4>
+        <p>Churn “fell” from 6% to 4% just before an all-hands. The definition changed mid-quarter, and you changed it.</p>
+        <div class="tags"><span class="tag">Coming soon</span></div>
+      </article>
+      <article class="card soon">
+        <h4>Significant at p = 0.04</h4>
+        <p>An A/B test stopped on its first significant day, on one of eleven metrics. The product lead wants to ship today.</p>
+        <div class="tags"><span class="tag">Coming soon</span></div>
+      </article>
+      <article class="card soon">
+        <h4>Just send me the file</h4>
+        <p>A partner wants customer names and addresses sent to a personal email, before a 5 pm grant deadline.</p>
+        <div class="tags"><span class="tag">Coming soon</span></div>
+      </article>
+      <article class="card soon">
+        <h4>The model says Zone C</h4>
+        <p>Your model says to cut a bus zone. It also leaves out who rides those buses, and you left it out.</p>
+        <div class="tags"><span class="tag">Coming soon</span></div>
+      </article>
+      <article class="card soon">
+        <h4>Start the chart in March</h4>
+        <p>A director wants a flat year to look like growth, and last year’s chart, which you made, did the same.</p>
+        <div class="tags"><span class="tag">Coming soon</span></div>
       </article>
     </div>
     </div>
@@ -218,6 +256,6 @@
     <p>A prototype by Clark Ngo. All people and companies in the scenarios are fictional. Scenario text and design: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT. <a href="https://github.com/clarkngo/judgment-sim">Source on GitHub</a>.</p>
   </footer>
 </div>
-<script src="assets/home.js?v=41"></script>
+<script src="assets/home.js?v=42"></script>
 </body>
 </html>
