@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>judgment-sim · Practise the hard moments at work before they happen</title>
 <meta name="description" content="Short, high-stakes workplace scenarios with people who remember what you did, and a debrief at the end. A prototype for building judgment before the job.">
-<link rel="stylesheet" href="assets/style.css?v=39">
+<link rel="stylesheet" href="assets/style.css?v=40">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,10 +23,10 @@
     <h2 id="sc-h">Scenarios</h2>
     <div class="picker" id="picker" hidden>
       <div class="pick-tracks" role="group" aria-label="Show scenarios from">
-        <button type="button" data-track="all" aria-pressed="true">All <span class="n">17</span></button>
+        <button type="button" data-track="all" aria-pressed="true">All <span class="n">18</span></button>
         <button type="button" data-track="ai" aria-pressed="false">AI engineer <span class="n">7</span></button>
         <button type="button" data-track="az" aria-pressed="false">Azure AI-901 <span class="n">7</span></button>
-        <button type="button" data-track="ot" aria-pressed="false">OT engineer <span class="n">3</span></button>
+        <button type="button" data-track="ot" aria-pressed="false">OT engineer <span class="n">4</span></button>
       </div>
       <p class="pick-next" id="pickNext"></p>
     </div>
@@ -121,7 +121,7 @@
 
     <div class="track" data-track="ot">
     <h3 class="series" id="ot">The OT engineer track</h3>
-    <p class="small muted">Operational technology: the control systems that run power stations, pipelines, buildings and hospitals, where a wrong call can hurt people or equipment. Each scenario pairs with a module of <a href="https://clarkngo.github.io/scripted-ot/">ScriptedOT</a>, which covers the technical side of the same failure. Three of ten so far; plant details are simplified and still to be reviewed by a practitioner.</p>
+    <p class="small muted">Operational technology: the control systems that run power stations, pipelines, buildings and hospitals, where a wrong call can hurt people or equipment. Each scenario pairs with a module of <a href="https://clarkngo.github.io/scripted-ot/">ScriptedOT</a>, which covers the technical side of the same failure. Four of ten so far; plant details are simplified and still to be reviewed by a practitioner.</p>
     <div class="cards">
       <article class="card">
         <h4><a href="play.html?s=finish-the-test">Finish the test tonight</a></h4>
@@ -132,6 +132,11 @@
         <h4><a href="play.html?s=panel-says-closed">The panel says closed</a></h4>
         <p>3:40 am. A relief valve’s light has shown “closed” for forty minutes, while the drain tank keeps filling. Your supervisor wants the “noisy” readings off the screen, and your own alarm review says they’re junk.</p>
         <div class="tags"><span class="tag">About 10 min</span><span class="tag">OT engineering</span><span class="tag">Trust the plant</span><span class="tag">Alarm management</span><span class="tag">Field verification</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=gauge-never-moves">The gauge that never moves</a></h4>
+        <p>Evening peak at a gas pipeline control centre. A station’s pressure hasn’t changed in three hours, and a caller who sounds like your area manager wants a valve opened now.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">OT engineering</span><span class="tag">Independent verification</span><span class="tag">Remote access</span><span class="tag">Social engineering</span></div>
       </article>
       <article class="card">
         <h4><a href="play.html?s=alarm-always-does-that">That alarm always does that</a></h4>
@@ -183,6 +188,6 @@
     <p>A prototype by Clark Ngo. All people and companies in the scenarios are fictional. Scenario text and design: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT. <a href="https://github.com/clarkngo/judgment-sim">Source on GitHub</a>.</p>
   </footer>
 </div>
-<script src="assets/home.js?v=39"></script>
+<script src="assets/home.js?v=40"></script>
 </body>
 </html>
