@@ -59,6 +59,16 @@ A third series, about operational technology: the control systems that run power
 
 The plan behind them is in `docs/roadmap-ot.md`.
 
+## The data analyst track
+
+A fourth series, about the moment a number leaves the analytics team: a board deck, a launch, a service cut. Each scenario has a problem in the data, a part of it that's yours, and a deadline. One of six is built so far.
+
+| # | Scenario | Fifth marker | What goes wrong |
+|---|---|---|---|
+| 1 | [The number for the board](https://clarkngo.github.io/judgment-sim/play.html?s=number-for-the-board) | Reconciling to source | Q3 revenue is up 18% on the dashboard and 9% in the finance ledger, an hour before the board, because a promotions join you added counts some orders twice |
+
+The plan behind it is in `docs/roadmap-data-analyst.md`.
+
 ## How it works
 
 - **A private brief.** You know one thing others don't.
@@ -94,6 +104,7 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `docs/roadmap.md`: the six scenarios and what each one plants
 - `docs/roadmap-azure-ai-fundamentals.md`: the AI-901 series and what each one plants
 - `docs/roadmap-ot.md`: the OT engineer track, ten scenarios paired with [ScriptedOT](https://clarkngo.github.io/scripted-ot/) modules
+- `docs/roadmap-data-analyst.md`: the data analyst track, six scenarios about numbers that leave the analytics team
 - `docs/ot-practitioner-review.md`: every technical claim in the OT track, as a checklist for a practitioner to review
 
 ## Privacy
