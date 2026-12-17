@@ -6,6 +6,8 @@ ScriptedOT teaches what goes wrong technically. These scenarios practise the hum
 
 > Every plant, company and person in these scenarios is fictional. The scenarios use no film scenes or characters and name no real incident while you play. They're about judgment (escalating, owning a mistake, refusing an unsafe shortcut), never about how to attack or defeat a control system.
 
+**Status (December 2026):** all ten scenarios are built and on the site. The outlines below were the starting point; each scenario file is now the source of truth. In play, each scenario opens with a text from someone in the one before it.
+
 ## How this series differs
 
 - **Physical stakes.** A wrong call here can hurt people or equipment, not just a client relationship. Every scenario has a safe option that costs something real (a missed test window, a delayed shipment, an angry manager), so the player has to weigh it, not just spot it.

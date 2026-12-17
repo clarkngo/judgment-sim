@@ -25,14 +25,13 @@
     start: T(17, 20), deadline: CALL, deadlineLabel: 'the 5:55 call back',
     first: 'start', late: 'decide',
     theme: 'operator',
-    // Continuity: Sela, the mudlogger from "That alarm always does that", texts first.
-    continuity: { prev: 'alarm-always-does-that', prevTitle: 'That alarm always does that',
-      who: { key: 'sela', home: 'alarm-always-does-that', name: 'Sela Fonoti', initials: 'SF', color: '#2f7d6d', role: 'Mudlogger on Corran Deep' },
-      cold: { below: 40, text: 'You think about messaging Sela to say you’ve moved to pipelines. You don’t.' },
+    continuity: { prev: 'only-marta-knows', prevTitle: 'Only Marta knows the script',
+      who: { key: 'cilla', home: 'only-marta-knows', name: 'Cilla Huang', initials: 'CH', color: '#2f7d6d', role: 'Campus security supervisor, Harwell' },
+      cold: { below: 40, text: "You think about messaging Cilla to say you’ve moved to pipelines. You don’t." },
       lines: {
-        good: 'Heard you’re in a pipeline control room now. You took my printout seriously when nobody else did. If something on your screen looks too tidy tonight, trust that feeling and check it.',
-        mixed: 'Heard you’re in a pipeline control room now. Something I learned on that rig: when everyone agrees fast, check the numbers slowly.',
-        poor: 'Heard you’re in a pipeline control room now. I still think about those fifteen barrels. Listen to whoever is closest to the real thing.'
+        good: "Heard you’re in a pipeline control room now. My officers still talk about the night estates asked us to check the doors. Ask the people on site there too.",
+        mixed: "Heard you’re in a pipeline control room now. Lesson from the halls: access that outlives the job is a door someone will try.",
+        poor: "Heard you’re in a pipeline control room now. Be careful who you let log in from home."
       } },
     rewind: true,    // the debrief offers "Replay from a turning point"
     remember: true,  // "X will remember that." after a big trust shift
