@@ -74,6 +74,21 @@ A fourth series, about the moment a number leaves the analytics team: a board de
 
 The plan behind them is in `docs/roadmap-data-analyst.md`.
 
+## The faculty track
+
+A fifth series, set in a university's school of computing. You're a newer lecturer: teaching technical courses, grading with a team, building labs, and working with advisors and employer partners, with AI everywhere in the work. All six are built; from the second on, each opens with a text from the colleague in the one before.
+
+| # | Scenario | Fifth marker | What goes wrong |
+|---|---|---|---|
+| 1 | [Every submission is perfect](https://clarkngo.github.io/judgment-sim/play.html?s=every-submission-perfect) | Fair evidence | An AI detector flags 14 students for misconduct; it misfires on non-native writers, most of them have days of drafts, and your assignment and missing AI policy are part of the problem |
+| 2 | [Grades are due at noon](https://clarkngo.github.io/judgment-sim/play.html?s=grades-due-at-noon) | Consistent assessment | Two graders 20 points apart on the same project because your rubric said only “good code quality”, with a scholarship riding on it |
+| 3 | [It works on my account](https://clarkngo.github.io/judgment-sim/play.html?s=works-on-my-account) | Access before launch | A new AI course whose labs need a paid key a third of students can’t afford, because you only tested on your own account |
+| 4 | [Certified by June](https://clarkngo.github.io/judgment-sim/play.html?s=certified-by-june) | Assessment that proves | An employer contract promising certificates of competence for a course with no assessment, a promise you made on a sales call |
+| 5 | [The student who went quiet](https://clarkngo.github.io/judgment-sim/play.html?s=student-went-quiet) | Reaching out early | A dashboard shows an online student as active while they stopped submitting after telling you they’d lost their job; the withdrawal deadline is today |
+| 6 | [The module the AI wrote](https://clarkngo.github.io/judgment-sim/play.html?s=module-ai-wrote) | Verifying AI-made material | An AI-drafted security module with invented references, invented output and a lab step that leaves firewalls off, about to go live |
+
+The plan behind them is in `docs/roadmap-faculty.md`.
+
 ## How it works
 
 - **A private brief.** You know one thing others don't.
@@ -110,6 +125,7 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `docs/roadmap-azure-ai-fundamentals.md`: the AI-901 series and what each one plants
 - `docs/roadmap-ot.md`: the OT engineer track, ten scenarios paired with [ScriptedOT](https://clarkngo.github.io/scripted-ot/) modules
 - `docs/roadmap-data-analyst.md`: the data analyst track, six scenarios about numbers that leave the analytics team
+- `docs/roadmap-faculty.md`: the faculty track, six scenarios about teaching technical courses
 - `docs/ot-practitioner-review.md`: every technical claim in the OT track, as a checklist for a practitioner to review
 
 ## Privacy
