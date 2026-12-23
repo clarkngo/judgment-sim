@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>judgment-sim · Practise the hard moments at work before they happen</title>
 <meta name="description" content="Short, high-stakes workplace scenarios with people who remember what you did, and a debrief at the end. A prototype for building judgment before the job.">
-<link rel="stylesheet" href="assets/style.css?v=43">
+<link rel="stylesheet" href="assets/style.css?v=44">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,11 +23,12 @@
     <h2 id="sc-h">Scenarios</h2>
     <div class="picker" id="picker" hidden>
       <div class="pick-tracks" role="group" aria-label="Show scenarios from">
-        <button type="button" data-track="all" aria-pressed="true">All <span class="n">30</span></button>
+        <button type="button" data-track="all" aria-pressed="true">All <span class="n">36</span></button>
         <button type="button" data-track="ai" aria-pressed="false">AI engineer <span class="n">7</span></button>
         <button type="button" data-track="az" aria-pressed="false">Azure AI-901 <span class="n">7</span></button>
         <button type="button" data-track="ot" aria-pressed="false">OT engineer <span class="n">10</span></button>
         <button type="button" data-track="da" aria-pressed="false">Data analyst <span class="n">6</span></button>
+        <button type="button" data-track="fa" aria-pressed="false">Faculty <span class="n">6</span></button>
       </div>
       <p class="pick-next" id="pickNext"></p>
     </div>
@@ -157,6 +158,43 @@
     </div>
     </div>
 
+    <div class="track" data-track="fa">
+    <h3 class="series" id="faculty">The faculty track</h3>
+    <p class="small muted">Teaching technical courses at a university: AI in assessment, grading with a team, building labs, employer partners, and students who need you to notice. Each scenario has a problem in the evidence, a part of it that’s yours, and a deadline. All six scenarios.</p>
+    <div class="cards">
+      <article class="card">
+        <h4><a href="play.html?s=every-submission-perfect">Every submission is perfect</a></h4>
+        <p>An AI detector flags 14 students in your intro course, and the dean wants reports by 5. A chatbot can do your assignment in 40 seconds, and you never said what AI use was allowed.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Teaching</span><span class="tag">Academic integrity</span><span class="tag">AI in teaching</span><span class="tag">Fair evidence</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=grades-due-at-noon">Grades are due at noon</a></h4>
+        <p>Two graders marked the same project 20 points apart, and a student’s scholarship depends on which one she got. The rubric line they read differently is yours.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Teaching</span><span class="tag">Assessment</span><span class="tag">Rubrics</span><span class="tag">Grading</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=works-on-my-account">It works on my account</a></h4>
+        <p>Your new AI course opens Monday. Every lab works on your paid account, and a third of the students say they can’t pay for one.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Teaching</span><span class="tag">Course design</span><span class="tag">Access</span><span class="tag">AI tools</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=certified-by-june">Certified by June</a></h4>
+        <p>An employer wants 200 staff “certified in AI” by June, and signs at 3. The course only records attendance, and the promise was yours.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Teaching</span><span class="tag">Credentials</span><span class="tag">Employer partners</span><span class="tag">Assessment</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=student-went-quiet">The student who went quiet</a></h4>
+        <p>The dashboard says everyone is active. One of your best online students hasn’t submitted in three weeks, and the withdrawal deadline is 5 pm.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Teaching</span><span class="tag">Online teaching</span><span class="tag">Student support</span><span class="tag">Deadlines</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=module-ai-wrote">The module the AI wrote</a></h4>
+        <p>A security module drafted with AI goes live Monday. Six references don’t exist, and a lab step leaves students’ firewalls off.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Teaching</span><span class="tag">AI-drafted content</span><span class="tag">Verification</span><span class="tag">Course design</span></div>
+      </article>
+    </div>
+    </div>
+
     <div class="track" data-track="ot">
     <h3 class="series" id="ot">The OT engineer track</h3>
     <p class="small muted">Operational technology: the control systems that run power stations, pipelines, buildings and hospitals, where a wrong call can hurt people or equipment. Each scenario pairs with a module of <a href="https://clarkngo.github.io/scripted-ot/">ScriptedOT</a>, which covers the technical side of the same failure. All ten scenarios; plant details are simplified and still to be reviewed by a practitioner.</p>
@@ -256,6 +294,6 @@
     <p>A prototype by Clark Ngo. All people and companies in the scenarios are fictional. Scenario text and design: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT. <a href="https://github.com/clarkngo/judgment-sim">Source on GitHub</a>.</p>
   </footer>
 </div>
-<script src="assets/home.js?v=43"></script>
+<script src="assets/home.js?v=44"></script>
 </body>
 </html>
