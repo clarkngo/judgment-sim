@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>judgment-sim · Practise the hard moments at work before they happen</title>
 <meta name="description" content="Short, high-stakes workplace scenarios with people who remember what you did, and a debrief at the end. A prototype for building judgment before the job.">
-<link rel="stylesheet" href="assets/style.css?v=43">
+<link rel="stylesheet" href="assets/style.css?v=44">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,11 +23,12 @@
     <h2 id="sc-h">Scenarios</h2>
     <div class="picker" id="picker" hidden>
       <div class="pick-tracks" role="group" aria-label="Show scenarios from">
-        <button type="button" data-track="all" aria-pressed="true">All <span class="n">30</span></button>
+        <button type="button" data-track="all" aria-pressed="true">All <span class="n">31</span></button>
         <button type="button" data-track="ai" aria-pressed="false">AI engineer <span class="n">7</span></button>
         <button type="button" data-track="az" aria-pressed="false">Azure AI-901 <span class="n">7</span></button>
         <button type="button" data-track="ot" aria-pressed="false">OT engineer <span class="n">10</span></button>
         <button type="button" data-track="da" aria-pressed="false">Data analyst <span class="n">6</span></button>
+        <button type="button" data-track="fw" aria-pressed="false">First week with AI <span class="n">1</span></button>
       </div>
       <p class="pick-next" id="pickNext"></p>
     </div>
@@ -213,6 +214,17 @@
       </article>
     </div>
     </div>
+    <div class="track" data-track="fw">
+    <h3 class="series" id="first-week">The first week with AI track</h3>
+    <p class="small muted">For people with no technical background. AI tools have arrived at work; each scenario turns on one idea about how they work, explained in plain words in the debrief. Scenario 1 of 6; the rest are planned.</p>
+    <div class="cards">
+      <article class="card">
+        <h4><a href="play.html?s=it-sounded-so-sure">It sounded so sure</a></h4>
+        <p>A chat assistant drafted the privacy notice for twelve dental clinics. It reads perfectly and cites a section of the law. You already sent it to two clinics as final.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">No background needed</span><span class="tag">How chat assistants work</span><span class="tag">Checking sources</span><span class="tag">Owning a mistake</span></div>
+      </article>
+    </div>
+    </div>
   </section>
 
   <section class="block" id="how" aria-labelledby="how-h">
@@ -256,6 +268,6 @@
     <p>A prototype by Clark Ngo. All people and companies in the scenarios are fictional. Scenario text and design: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT. <a href="https://github.com/clarkngo/judgment-sim">Source on GitHub</a>.</p>
   </footer>
 </div>
-<script src="assets/home.js?v=43"></script>
+<script src="assets/home.js?v=44"></script>
 </body>
 </html>

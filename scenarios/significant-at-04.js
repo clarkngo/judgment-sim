@@ -15,6 +15,7 @@
 
   return {
     id: 'significant-at-04',
+    expert: 'analyst',
     title: 'Significant at p = 0.04',
     length: 'about 10 minutes',
     company: 'Wayfarer Trips · Product analytics',

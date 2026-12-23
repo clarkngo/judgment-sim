@@ -27,6 +27,7 @@ A scenario is one JavaScript file in `scenarios/` that registers itself on `wind
   case: { at: ['sceneId'], pieces: [{ flag, label }] },  // optional: "Your case" chips at the scenes where you argue (a piece can use has(s) instead of flag)
   remember: true,  // optional: "X will remember that." when a choice moves someone's trust by 8 or more (direction never shown)
   rewind: true,  // optional: the debrief offers "Replay from a turning point" (on for the AI engineer track)
+  expert: 'analyst',  // optional: names who the debrief compares you with (“What an experienced analyst did”); default 'engineer'
   theme: 'operator',  // optional: the OT track's control-room look (body.theme-operator in style.css)
   further: { text, label, href },  // optional: a 'Go deeper' link at the end of the debrief (https only)
   nodes: {

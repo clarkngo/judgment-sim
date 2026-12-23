@@ -74,6 +74,16 @@ A fourth series, about the moment a number leaves the analytics team: a board de
 
 The plan behind them is in `docs/roadmap-data-analyst.md`.
 
+## The first week with AI track
+
+A fifth series, for people with **no technical background**. AI tools have arrived at work, and each scenario turns on one idea about how they work (fluent isn't factual, trust it task by task, see past the demo), explained in plain words in the debrief. The spine is the five questions of Long & Magerko's AI literacy framework. Scenario 1 is built; 2–6 are planned.
+
+| # | Scenario | Fifth marker | What goes wrong |
+|---|---|---|---|
+| 1 | [It sounded so sure](https://clarkngo.github.io/judgment-sim/play.html?s=it-sounded-so-sure) | Fluent isn't factual | A chat assistant's privacy notice for twelve dental clinics cites a section of the records law that doesn't exist and gets the dental board's guidance backwards, and you already sent it to two clinics as final |
+
+The plan behind them is in `docs/roadmap-first-week-with-ai.md`.
+
 ## How it works
 
 - **A private brief.** You know one thing others don't.
@@ -110,6 +120,7 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `docs/roadmap-azure-ai-fundamentals.md`: the AI-901 series and what each one plants
 - `docs/roadmap-ot.md`: the OT engineer track, ten scenarios paired with [ScriptedOT](https://clarkngo.github.io/scripted-ot/) modules
 - `docs/roadmap-data-analyst.md`: the data analyst track, six scenarios about numbers that leave the analytics team
+- `docs/roadmap-first-week-with-ai.md`: the first week with AI track, for people with no technical background
 - `docs/ot-practitioner-review.md`: every technical claim in the OT track, as a checklist for a practitioner to review
 
 ## Privacy

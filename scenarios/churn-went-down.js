@@ -15,6 +15,7 @@
 
   return {
     id: 'churn-went-down',
+    expert: 'analyst',
     title: 'Churn went down',
     length: 'about 10 minutes',
     company: 'Larder Box · Growth analytics',

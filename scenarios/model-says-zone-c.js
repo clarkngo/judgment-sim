@@ -15,6 +15,7 @@
 
   return {
     id: 'model-says-zone-c',
+    expert: 'analyst',
     title: 'The model says Zone C',
     length: 'about 10 minutes',
     company: 'Kestrel Buses · Network planning',

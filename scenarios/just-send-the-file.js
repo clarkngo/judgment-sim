@@ -15,6 +15,7 @@
 
   return {
     id: 'just-send-the-file',
+    expert: 'analyst',
     title: 'Just send me the file',
     length: 'about 10 minutes',
     company: 'Brightwater Energy · Customer insight',

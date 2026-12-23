@@ -190,7 +190,7 @@
       Object.keys(c).filter(function (k) { return !c[k].hidden; }).map(function (k) {
         return '<li><span class="av" style="--c:' + c[k].color + '" aria-hidden="true">' + esc(c[k].initials) + '</span><span>' + esc(c[k].name) + '<small>' + esc(c[k].role) + '</small>' + (c[k].history ? '<span class="hist">' + md(c[k].history) + '</span>' : '') + '</span></li>';
       }).join('') + '</ul></div>' +
-      '<p class="rules">How it works: every choice takes time, and the clock doesn’t stop. You won’t see a score while you play. People react to what you do, and they remember. At the end you get a debrief: what happened, how you handled it, and what an experienced engineer did at each turning point.</p>' +
+      '<p class="rules">How it works: every choice takes time, and the clock doesn’t stop. You won’t see a score while you play. People react to what you do, and they remember. At the end you get a debrief: what happened, how you handled it, and what an experienced ' + esc(S.expert || 'engineer') + ' did at each turning point.</p>' +
       (hasCalls() ? '<label class="timed"><input type="checkbox" id="timedBox"' + (timedOn() ? ' checked' : '') + '> <span><b>Live calls</b>: one moment happens on a call, and you have about ' + callSecs() + ' seconds to answer. Untick to play it with no time limit.</span></label>' : '') +
       '<div class="actions"><button class="btn" id="go" type="button">Start at ' + fmt(S.start) + '</button>' +
       (G && loadRuns().length ? '<button class="btn ghost" id="flowBtn" type="button">Your flowchart (' + loadRuns().length + (loadRuns().length === 1 ? ' run' : ' runs') + ')</button>' : '') +
@@ -589,7 +589,7 @@
       }).join('') + '</div>' +
       '<h3>Your path</h3><ol class="path">' + st.path.map(function (p) { return '<li><time>' + fmt(p.at) + '</time>' + md(p.text) + '</li>'; }).join('') + '</ol>' +
       (G ? '<section class="flow" id="flow" aria-labelledby="flow-h"></section>' : '') +
-      '<h3>What an experienced engineer did</h3><p class="small muted">At each turning point: your move, theirs, and why.</p><p class="legend small muted"><span class="key" style="--c:var(--good)"></span>Green: you did what the expert did <span class="key" style="--c:var(--warn)"></span>Amber: you did something different</p>' +
+      '<h3>What an experienced ' + esc(S.expert || 'engineer') + ' did</h3><p class="small muted">At each turning point: your move, theirs, and why.</p><p class="legend small muted"><span class="key" style="--c:var(--good)"></span>Green: you did what the expert did <span class="key" style="--c:var(--warn)"></span>Amber: you did something different</p>' +
       d.experts.map(function (x) {
         return '<div class="expert ' + (x.match ? 'match' : 'miss') + '"><h4>' + esc(x.moment) + ' <span class="verdict">' + (x.match ? 'Matched' : 'Different') + '</span></h4><dl><dt>You</dt><dd>' + md(x.you) + '</dd><dt>Expert</dt><dd>' + md(x.expert) + '</dd><dt>Why</dt><dd>' + md(x.why) + '</dd></dl></div>';
       }).join('') +
