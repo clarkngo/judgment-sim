@@ -1,6 +1,6 @@
 # Roadmap: the first week with AI track
 
-A fifth series of six scenarios for people with **no technical background**: an office coordinator, an HR assistant, a small-business owner. The other tracks assume a job title (AI engineer, AI-901 candidate, OT engineer, analyst). This one assumes nothing except that AI tools have arrived at work.
+A sixth series of six scenarios for people with **no technical background**: an office coordinator, an HR assistant, a small-business owner. The other tracks assume a job title (AI engineer, AI-901 candidate, OT engineer, analyst, lecturer). This one assumes nothing except that AI tools have arrived at work.
 
 > Every company and person in these scenarios is fictional.
 
