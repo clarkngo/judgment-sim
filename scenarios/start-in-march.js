@@ -15,6 +15,7 @@
 
   return {
     id: 'start-in-march',
+    expert: 'analyst',
     title: 'Start the chart in March',
     length: 'about 10 minutes',
     company: 'Harbourlight Trust · Fundraising',

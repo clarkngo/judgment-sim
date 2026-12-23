@@ -15,6 +15,7 @@
 
   return {
     id: 'number-for-the-board',
+    expert: 'analyst',
     title: 'The number for the board',
     length: 'about 10 minutes',
     company: 'Fenwick & Hale · Analytics team',
