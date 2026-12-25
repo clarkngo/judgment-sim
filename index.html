@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>judgment-sim · Practise the hard moments at work before they happen</title>
 <meta name="description" content="Short, high-stakes workplace scenarios with people who remember what you did, and a debrief at the end. A prototype for building judgment before the job.">
-<link rel="stylesheet" href="assets/style.css?v=46">
+<link rel="stylesheet" href="assets/style.css?v=47">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,13 +23,14 @@
     <h2 id="sc-h">Scenarios</h2>
     <div class="picker" id="picker" hidden>
       <div class="pick-tracks" role="group" aria-label="Show scenarios from">
-        <button type="button" data-track="all" aria-pressed="true">All <span class="n">42</span></button>
+        <button type="button" data-track="all" aria-pressed="true">All <span class="n">48</span></button>
         <button type="button" data-track="ai" aria-pressed="false">AI engineer <span class="n">7</span></button>
         <button type="button" data-track="az" aria-pressed="false">Azure AI-901 <span class="n">7</span></button>
         <button type="button" data-track="ot" aria-pressed="false">OT engineer <span class="n">10</span></button>
         <button type="button" data-track="da" aria-pressed="false">Data analyst <span class="n">6</span></button>
         <button type="button" data-track="fa" aria-pressed="false">Faculty <span class="n">6</span></button>
         <button type="button" data-track="fw" aria-pressed="false">First week with AI <span class="n">6</span></button>
+        <button type="button" data-track="mg" aria-pressed="false">First-time manager <span class="n">6</span></button>
       </div>
       <p class="pick-next" id="pickNext"></p>
     </div>
@@ -288,6 +289,42 @@
       </article>
     </div>
     </div>
+    <div class="track" data-track="mg">
+    <h3 class="series" id="manager">The first-time manager track</h3>
+    <p class="small muted">You’ve just been promoted, and now people bring problems to you. Releases, deadlines, promotions, concerns, mistakes and metrics, from the manager’s seat. All six scenarios.</p>
+    <div class="cards">
+      <article class="card">
+        <h4><a href="play.html?s=the-quiet-one">The quiet one</a></h4>
+        <p>A junior engineer flagged a data-loss bug at stand-up. You said “let’s take that offline” and lowered his ticket. The release goes out tonight.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Managing people</span><span class="tag">Speaking up</span><span class="tag">Software release</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=date-you-promised">The date you promised</a></h4>
+        <p>You promised a client Friday on a sales call. The board says 92% done. One designer has been working until 3 am, and the accessibility check was skipped.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Managing people</span><span class="tag">Deadlines</span><span class="tag">Workload</span><span class="tag">Scope</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=two-candidates">Two candidates, one promotion</a></h4>
+        <p>You’re about to put forward the agent you see every day. The remote one takes the hardest cases, and you’ve cancelled five of her six one-to-ones.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Managing people</span><span class="tag">Promotions</span><span class="tag">Remote staff</span><span class="tag">Fair evidence</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=told-in-confidence">Told in confidence</a></h4>
+        <p>A team member tells you about repeated comments from a senior colleague and asks you to keep it secret. She starts on his project tomorrow.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Managing people</span><span class="tag">Raising concerns</span><span class="tag">HR process</span><span class="tag">Care</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=who-pressed-send">Who pressed send?</a></h4>
+        <p>300 customers got the wrong flight times. The CEO wants the name of whoever pressed send. You told the team to skip the test.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Managing people</span><span class="tag">Mistakes</span><span class="tag">Blameless review</span><span class="tag">Customers first</span></div>
+      </article>
+      <article class="card">
+        <h4><a href="play.html?s=the-bottom-three">The bottom three</a></h4>
+        <p>A productivity tool ranks your best claims handlers last. The COO wants them on improvement plans Monday. You’ve posted the leaderboard every Friday.</p>
+        <div class="tags"><span class="tag">About 10 min</span><span class="tag">Managing people</span><span class="tag">Performance</span><span class="tag">Metrics</span><span class="tag">AI at work</span></div>
+      </article>
+    </div>
+    </div>
   </section>
 
   <section class="block" id="how" aria-labelledby="how-h">
@@ -331,6 +368,6 @@
     <p>A prototype by Clark Ngo. All people and companies in the scenarios are fictional. Scenario text and design: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT. <a href="https://github.com/clarkngo/judgment-sim">Source on GitHub</a>.</p>
   </footer>
 </div>
-<script src="assets/home.js?v=46"></script>
+<script src="assets/home.js?v=47"></script>
 </body>
 </html>

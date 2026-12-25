@@ -104,6 +104,21 @@ A sixth series, for people with **no technical background**. AI tools have arriv
 
 The plan behind them is in `docs/roadmap-first-week-with-ai.md`.
 
+## The first-time manager track
+
+A seventh series. In every other track you take bad news to your manager; here you are the manager, newly promoted, and people bring problems to you. The same four markers apply from the other side: making it safe to speak up, owning the team's mistakes, and fixing things with your reports. All six are built; from the second on, each opens with a text from the team member in the one before.
+
+| # | Scenario | Fifth marker | What goes wrong |
+|---|---|---|---|
+| 1 | [The quiet one](https://clarkngo.github.io/judgment-sim/play.html?s=the-quiet-one) | Making it safe to speak up | A junior engineer’s data-loss bug, raised at stand-up and brushed off with “let’s take that offline”, is about to ship; you lowered his ticket yourself |
+| 2 | [The date you promised](https://clarkngo.github.io/judgment-sim/play.html?s=date-you-promised) | Protecting the team’s capacity | A launch date you promised without asking the team is “on track” because one designer is working nights and the contract’s accessibility check was skipped |
+| 3 | [Two candidates, one promotion](https://clarkngo.github.io/judgment-sim/play.html?s=two-candidates) | Judging work, not visibility | You’re about to promote the agent you see every day over a remote colleague who handles the escalations and trains new starters, and whose one-to-ones you keep cancelling |
+| 4 | [Told in confidence](https://clarkngo.github.io/judgment-sim/play.html?s=told-in-confidence) | Handling a concern properly | A team member reports a senior colleague’s comments, asks for secrecy, and starts on his project tomorrow; you once told the team he’s “just blunt” |
+| 5 | [Who pressed send?](https://clarkngo.github.io/judgment-sim/play.html?s=who-pressed-send) | Owning the team’s mistake | The CEO wants a name for a wrong email to 300 customers; you approved the template change untested and told the team to skip the test send |
+| 6 | [The bottom three](https://clarkngo.github.io/judgment-sim/play.html?s=the-bottom-three) | Measuring what matters | A productivity tool ranks the handlers who take every injury and fraud claim, with the best outcomes, at the bottom; you’ve posted its leaderboard weekly |
+
+The plan behind them is in `docs/roadmap-first-time-manager.md`.
+
 ## How it works
 
 - **A private brief.** You know one thing others don't.
@@ -142,6 +157,7 @@ Then open http://localhost:8000. Add `&fast` to a play URL to skip the typing de
 - `docs/roadmap-data-analyst.md`: the data analyst track, six scenarios about numbers that leave the analytics team
 - `docs/roadmap-faculty.md`: the faculty track, six scenarios about teaching technical courses
 - `docs/roadmap-first-week-with-ai.md`: the first week with AI track, for people with no technical background
+- `docs/roadmap-first-time-manager.md`: the first-time manager track, six scenarios from the manager's seat
 - `docs/ot-practitioner-review.md`: every technical claim in the OT track, as a checklist for a practitioner to review
 
 ## Privacy
