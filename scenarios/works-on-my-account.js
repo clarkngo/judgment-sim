@@ -17,6 +17,7 @@
     id: 'works-on-my-account',
     title: 'It works on my account',
     length: 'about 10 minutes',
+    expert: 'lecturer',
     company: 'Eastgate Institute of Technology · School of Computing',
     channel: 'ai-apps-course',
     start: T(14, 0), deadline: CALL, deadlineLabel: 'the dean’s 2:37 call',

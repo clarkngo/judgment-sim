@@ -17,6 +17,7 @@
     id: 'grades-due-at-noon',
     title: 'Grades are due at noon',
     length: 'about 10 minutes',
+    expert: 'lecturer',
     company: 'Marrow Bay College · Department of Computing',
     channel: 'web-dev-grading',
     start: T(11, 0), deadline: CALL, deadlineLabel: 'the 11:37 call from financial aid',

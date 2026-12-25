@@ -17,6 +17,7 @@
     id: 'every-submission-perfect',
     title: 'Every submission is perfect',
     length: 'about 10 minutes',
+    expert: 'lecturer',
     company: 'Halvorsen University · School of Computing',
     channel: 'intro-programming',
     start: T(16, 0), deadline: CALL, deadlineLabel: 'the dean’s 4:37 call',

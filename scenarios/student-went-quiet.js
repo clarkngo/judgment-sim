@@ -17,6 +17,7 @@
     id: 'student-went-quiet',
     title: 'The student who went quiet',
     length: 'about 10 minutes',
+    expert: 'lecturer',
     company: 'Northline University · Online programs',
     channel: 'databases-online',
     start: T(16, 0), deadline: CALL, deadlineLabel: 'Jesse’s 4:37 call',
