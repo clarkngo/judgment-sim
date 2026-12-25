@@ -17,6 +17,7 @@
     id: 'module-ai-wrote',
     title: 'The module the AI wrote',
     length: 'about 10 minutes',
+    expert: 'lecturer',
     company: 'Larchmont University · School of Computing',
     channel: 'netsec-course',
     start: T(15, 0), deadline: CALL, deadlineLabel: 'the associate dean’s 3:37 call',

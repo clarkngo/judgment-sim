@@ -91,11 +91,16 @@ The plan behind them is in `docs/roadmap-faculty.md`.
 
 ## The first week with AI track
 
-A sixth series, for people with **no technical background**. AI tools have arrived at work, and each scenario turns on one idea about how they work (fluent isn't factual, trust it task by task, see past the demo), explained in plain words in the debrief. The spine is the five questions of Long & Magerko's AI literacy framework. Scenario 1 is built; 2–6 are planned.
+A sixth series, for people with **no technical background**. AI tools have arrived at work, and each scenario turns on one idea about how they work (fluent isn't factual, trust it task by task, see past the demo), explained in plain words in the debrief. The spine is the five questions of Long & Magerko's AI literacy framework. All six are built; from the second on, each opens with a text from the colleague in the one before.
 
 | # | Scenario | Fifth marker | What goes wrong |
 |---|---|---|---|
 | 1 | [It sounded so sure](https://clarkngo.github.io/judgment-sim/play.html?s=it-sounded-so-sure) | Fluent isn't factual | A chat assistant's privacy notice for twelve dental clinics cites a section of the records law that doesn't exist and gets the dental board's guidance backwards, and you already sent it to two clinics as final |
+| 2 | [It aced the last ten](https://clarkngo.github.io/judgment-sim/play.html?s=aced-the-last-ten) | Trust it task by task | A chat assistant that summarises meetings perfectly totals overtime from a pasted timesheet, misses eleven staff and gets hours short, and you stopped checking it two weeks ago |
+| 3 | [The demo was magic](https://clarkngo.github.io/judgment-sim/play.html?s=demo-was-magic) | Seeing past the demo | A vet group is about to sign two years with an AI receptionist on the strength of a demo the vendor scripted; on real calls it books an emergency for next week |
+| 4 | [Paste the whole list](https://clarkngo.github.io/judgment-sim/play.html?s=paste-the-whole-list) | What goes into the box | A teammate pastes 412 clients, with addresses and private notes, into a free chat tool to write a mailing, using a trick you showed the team |
+| 5 | [The screening tool said no](https://clarkngo.github.io/judgment-sim/play.html?s=screening-tool-said-no) | Not deferring | A screening tool ranks an experienced carer 47th because it scores likeness to past hires’ CVs, and you set the cut-off that hid her |
+| 6 | [Powered by AI](https://clarkngo.github.io/judgment-sim/play.html?s=powered-by-ai) | Knowing what’s AI, and saying so | A shop’s “AI-powered” quiz is 24 fixed rules, while its unlabelled night chat really is AI and makes promises the shop can’t keep; you wrote the page |
 
 The plan behind them is in `docs/roadmap-first-week-with-ai.md`.
 

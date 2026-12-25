@@ -4,7 +4,7 @@ A sixth series of six scenarios for people with **no technical background**: an 
 
 > Every company and person in these scenarios is fictional.
 
-**Status (December 2026):** roadmap and scenario 1 (“It sounded so sure”) built. Scenarios 2–6 planned.
+**Status (December 2026):** all six scenarios built. From scenario 2 on, each opens with a text from the colleague in the one before.
 
 ## Why this track
 
@@ -25,11 +25,11 @@ Its spine is the five questions of Long & Magerko's AI literacy framework (CHI 2
 | # | Scenario | Long & Magerko question | Fifth marker | Planted problem | Your part | The pressure | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | **It sounded so sure** | How does it work? | Fluent isn't factual | A patient notice drafted by a chat assistant cites a section of the state records law that doesn't exist, and gets the dental board's guidance backwards | You sent it to two clinics as “final” and told your manager the assistant is great at this | The notice goes to the printer for all twelve clinics at 11:37 | Playable |
-| 2 | **It aced the last ten** | What can AI do? | Trust it task by task | The assistant has summarised meeting notes perfectly for weeks; now it is totalling overtime hours from a pasted timesheet, and the totals are off | You stopped checking its output two weeks ago | Payroll closes at noon | Planned |
-| 3 | **The demo was magic** | How do we see it? | Seeing past the demo | A vendor's live demo of an “AI receptionist” wows the director; nobody asked what it does when it's wrong, or what it was trained on | You set up the demo and said it would “basically run the front desk” | The director wants to sign before the end-of-month discount expires | Planned |
-| 4 | **Paste the whole list** | How should it be used? | What goes into the box | A teammate pastes a client list, with addresses and account notes, into a free chat tool to write a mailing | You showed the team that trick last month with a smaller list | The mailing goes out this afternoon | Planned |
-| 5 | **The screening tool said no** | How do we see it? | Not deferring | An HR screening tool ranks an applicant last; her experience fits the role better than the top three | You set the tool's cut-off so the manager only sees the top ten | Interviews are booked tomorrow morning | Planned |
-| 6 | **Powered by AI** | What is AI? | Knowing what's AI, and saying so | A product labelled “AI-powered” is a fixed set of rules, while an unlabelled feature really does generate replies to customers; the company's policy says customers must be told | You wrote the product page | The page goes live at launch tomorrow | Planned |
+| 2 | **It aced the last ten** | What can AI do? | Trust it task by task | The assistant has summarised meeting notes perfectly for weeks; now it is totalling overtime hours from a pasted timesheet, and the totals are off | You stopped checking its output two weeks ago | Payroll closes at noon | Playable |
+| 3 | **The demo was magic** | How do we see it? | Seeing past the demo | A vendor's live demo of an “AI receptionist” wows the director; nobody asked what it does when it's wrong, or what it was trained on | You set up the demo and said it would “basically run the front desk” | The director wants to sign before the end-of-month discount expires | Playable |
+| 4 | **Paste the whole list** | How should it be used? | What goes into the box | A teammate pastes a client list, with addresses and account notes, into a free chat tool to write a mailing | You showed the team that trick last month with a smaller list | The mailing goes out this afternoon | Playable |
+| 5 | **The screening tool said no** | How do we see it? | Not deferring | An HR screening tool ranks an applicant last; her experience fits the role better than the top three | You set the tool's cut-off so the manager only sees the top ten | Interviews are booked tomorrow morning | Playable |
+| 6 | **Powered by AI** | What is AI? | Knowing what's AI, and saying so | A product labelled “AI-powered” is a fixed set of rules, while an unlabelled feature really does generate replies to customers; the company's policy says customers must be told | You wrote the product page | The page goes live at launch tomorrow | Playable |
 
 The first four markers stay the same across the track: **Evidence**, **Speaking up** (including owning your part), **Decisions under pressure**, and **Collaboration**. The fifth is the one in the table.
 

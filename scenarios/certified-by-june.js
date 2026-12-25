@@ -17,6 +17,7 @@
     id: 'certified-by-june',
     title: 'Certified by June',
     length: 'about 10 minutes',
+    expert: 'lecturer',
     company: 'Calloway University · Professional education',
     channel: 'harlow-partnership',
     start: T(14, 0), deadline: CALL, deadlineLabel: 'Diane’s 2:37 call',
