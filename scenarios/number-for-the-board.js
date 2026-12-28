@@ -170,8 +170,8 @@
         choices: [
           { say: 'You’re right to ask, and I think it’s mine: six weeks ago I added a promotions join that double-counts orders with two codes. Can you check by region against the ledger with me, so we know that’s the whole gap before Helen calls?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.rosaWith = true; a.trust('rosa', 10); }, next: 'rosaReport' },
-          { say: 'Could you raise it with Tomasz?', cost: 1, effect: function (s, a) { s.flags.rosaAlone = true; s.flags.rosaReply = 'alone'; a.trust('rosa', -3); }, next: 'hub' },
-          { say: 'The dashboard refreshed fine this morning.', cost: 1, effect: function (s, a) { s.flags.rosaDismissed = true; s.flags.rosaReply = 'dismissed'; a.trust('rosa', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Tomasz? Finance’s numbers carry more weight with him than mine do, and you own the ledger.', cost: 1, effect: function (s, a) { s.flags.rosaAlone = true; s.flags.rosaReply = 'alone'; a.trust('rosa', -3); }, next: 'hub' },
+          { say: 'The dashboard refreshed fine this morning, with no errors. The gap might just be timing between our systems; it usually closes by month end.', cost: 1, effect: function (s, a) { s.flags.rosaDismissed = true; s.flags.rosaReply = 'dismissed'; a.trust('rosa', -8); }, next: 'hub' }
         ]
       },
       rosaReport: {
@@ -193,12 +193,12 @@
         },
         ask: 'Tomasz doesn’t want a surprise in front of the CFO.',
         choices: [
-          { say: 'It’s 9%, not 18%. Q3 on the dashboard is $1.1M over the ledger, and the whole gap is 8,412 orders counted twice since the autumn sale. That’s from a promotions join I added six weeks ago without checking totals. I’ve fixed it in a copy, and it matches the ledger exactly. Helen needs 9%, with a line on what happened.',
+          { say: 'It’s 9%, not 18%. Q3 is $1.1M over the ledger: 8,412 orders counted twice, from a promotions join I added without checking totals. Fixed in a copy, it matches the ledger exactly. Helen needs 9%.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawRecon && s.flags.sawJoin && s.flags.sawDupes && s.flags.fixed; },
             effect: function (s, a) { s.flags.grahamEvidence = true; s.flags.owned = true; a.trust('tomasz', s.flags.rosaWith ? 6 : 3); }, next: 'tomaszYes' },
-          { say: 'I’m not sure 18% is right. Something looks off in Q3.', cost: 1,
+          { say: 'I’m not sure 18% is right. Something looks off in Q3 against the ledger, and I’d like to check before Helen calls.', cost: 1,
             show: function (s) { return s.flags.sawRecon || s.flags.sawJoin || s.flags.sawDupes; }, effect: function (s) { s.flags.grahamPartial = true; }, next: toHub },
-          { say: 'It all checks out.', effect: function (s) { s.flags.grahamAllGood = true; }, next: toHub }
+          { say: 'It all checks out. The refresh ran clean overnight, and 18% is in line with what sales have been saying all quarter.', effect: function (s) { s.flags.grahamAllGood = true; }, next: toHub }
         ]
       },
       tomaszYes: {
@@ -223,16 +223,16 @@
         ask: 'Helen is waiting.',
         call: { from: 'helen', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'No. It’s 9%. An error in a join I added double-counted orders from the autumn sale. The corrected figure, $13.1M, matches finance’s ledger exactly, and Rosa has checked it. I’ll send you the reconciliation now, and a note on what we’re changing.',
+          { say: 'No. It’s 9%. A join I added double-counted autumn sale orders. The corrected $13.1M matches the ledger exactly, and Rosa has checked it. I’ll send the reconciliation now.',
             tag: 'correct', show: function (s) { return s.flags.grahamEvidence; },
             effect: function (s) { s.flags.corrected = true; }, next: route },
-          { say: 'It’s 9%, not 18%. I found a problem in a join this morning and fixed it.',
+          { say: 'It’s 9%, not 18%. I found a problem in a join this morning and fixed it, so the corrected figure is ready for the deck.',
             show: function (s) { return !s.flags.grahamEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.corrected = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could you hold the revenue slide? I think the number’s wrong.',
+          { say: 'Could you hold the revenue slide? I think the number’s wrong, and I’d rather it was missing from the deck than wrong in it.',
             show: function (s) { return !s.flags.grahamEvidence && !s.flags.fixed && (s.flags.sawRecon || s.flags.sawJoin || s.flags.sawDupes); },
             effect: function (s) { s.flags.flagged = true; }, next: route },
-          { say: 'Yes, 18% is right.',
+          { say: 'Yes, 18% is right. The dashboard has refreshed cleanly every day this quarter, and it’s what sales expected.',
             show: function (s) { return !s.flags.grahamEvidence; },
             effect: function (s) { s.flags.inflated = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Tomasz answers Helen.',
@@ -284,11 +284,11 @@
         ],
         ask: 'Tomasz is writing it down.',
         choices: [
-          { say: 'Every number that goes to the board is reconciled to the finance ledger first, and the check is recorded. Every change to a shared model compares row counts and totals before and after, and someone else reviews it, mine included. And the dashboard shows when it last matched the ledger, not just when it last refreshed.',
+          { say: 'Board numbers are reconciled to the ledger first, on record. Model changes compare totals before and after, with a second reviewer, mine included. And the dashboard shows when it last matched the ledger.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('tomasz', 4); a.trust('rosa', 4); }, next: 'END' },
-          { say: 'Finance checks every number before it goes out.', effect: function (s) { s.flags.financeRule = true; }, next: 'END' },
-          { say: 'No more joins to the promotions table.', effect: function (s) { s.flags.noJoinRule = true; }, next: 'END' },
-          { say: 'If the refresh passes its tests, the numbers are fine.', effect: function (s, a) { s.flags.testsRule = true; a.trust('rosa', -4); }, next: 'END' }
+          { say: 'Finance checks every number before it goes to the board. They own the ledger, so they’re the natural last check.', effect: function (s) { s.flags.financeRule = true; }, next: 'END' },
+          { say: 'No more joins to the promotions table. That’s where the double-counting came from, so we take it out of the model.', effect: function (s) { s.flags.noJoinRule = true; }, next: 'END' },
+          { say: 'If the refresh passes its tests, the numbers are fine. That’s what the tests are there to catch, and they caught nothing.', effect: function (s, a) { s.flags.testsRule = true; a.trust('rosa', -4); }, next: 'END' }
         ]
       }
     },

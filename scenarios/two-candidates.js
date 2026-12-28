@@ -176,10 +176,10 @@
         },
         ask: 'Beatriz rarely asks for anything.',
         choices: [
-          { say: 'Nothing’s decided, and the “haven’t talked” part is on me: I cancelled five of our one-to-ones. I want to judge this on the work. Can you tell me, in your words, what you do on escalations and with the new starters, so I put it in front of the panel properly?',
+          { say: 'Nothing’s decided, and the “haven’t talked” part is on me: I cancelled five of our one-to-ones. Can you tell me what you do on escalations and with new starters, so the panel sees it properly?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('beatriz', 10); }, next: 'beatrizReport' },
-          { say: 'Could you raise it with Simon?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('beatriz', -3); }, next: 'hub' },
-          { say: 'Jake just closes more. Maybe pick up your numbers.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('beatriz', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Simon? You know your work best, and it’s better he hears it from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('beatriz', -3); }, next: 'hub' },
+          { say: 'Jake just closes more tickets. If you can pick up your numbers this quarter, you’ll be in a strong spot next round.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('beatriz', -8); }, next: 'hub' }
         ]
       },
       beatrizReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Simon likes Jake too.',
         choices: [
-          { say: 'Beatriz. Against the role’s criteria she’s stronger on all three: she takes 80% of our escalations, which take four times longer and score highest; four of the last five new starters say she helped them most; and her customers rate her above anyone. Jake closes more because his tickets are quick. I nearly missed it because I’ve cancelled five of her six one-to-ones. That’s on me. I’ve written what Jake needs for next round.',
+          { say: 'Beatriz, on all three criteria: 80% of our escalations, four of five new starters say she helped most, and the top customer ratings. Jake’s tickets are quick. I nearly missed it by cancelling her one-to-ones.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCases && s.flags.sawTraining && s.flags.sawOneToOnes && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('simon', s.flags.mateWith ? 6 : 3); }, next: 'simonYes' },
-          { say: 'I’m not sure it’s Jake.', cost: 1,
+          { say: 'I’m not sure it’s Jake. I want to look at Beatriz’s work properly before I decide, if the panel can wait.', cost: 1,
             show: function (s) { return s.flags.sawCases || s.flags.sawTraining || s.flags.sawOneToOnes; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'Jake. Obvious.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'Jake. He closes the most tickets, he’s great in meetings, and I see the quality of his work every day.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       simonYes: {
@@ -231,16 +231,16 @@
         ask: 'The panel is waiting.',
         call: { from: 'naomi', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Beatriz Alves. On the role’s three criteria: she handles 80% of the team’s escalations with the highest satisfaction, she’s the person four of five new starters say helped them most, and she keeps our key accounts. Jake closes more tickets, but simpler ones. I’ve written what he needs for next round. I’ll also say I’d seen less of Beatriz’s work than I should have; I’ve fixed my one-to-ones.',
+          { say: 'Beatriz Alves. She takes 80% of escalations with the best satisfaction, and new starters say she helped most. Jake closes more, but simpler tickets. I’d seen less of her work than I should have; that’s fixed.',
             tag: 'fair', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.fair = true; }, next: route },
-          { say: 'Beatriz. Her case is in the write-up.',
+          { say: 'Beatriz Alves. Her case is in the write-up, set out against each of the role’s criteria.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.fair = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could we postpone to next round? I’m not ready to choose.',
+          { say: 'Could we postpone to next round? I’m not ready to choose between them, and I don’t want to get it wrong.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawCases || s.flags.sawTraining || s.flags.sawOneToOnes); },
             effect: function (s) { s.flags.deferred = true; }, next: route },
-          { say: 'Jake Turner. Top of the leaderboard.',
+          { say: 'Jake Turner. Top of the leaderboard all year, great with the team, and he’s ready for it.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.favourite = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Simon answers the panel.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Simon is writing it down.',
         choices: [
-          { say: 'Write the evidence for every candidate against the role’s criteria before choosing. Look at what the work is, not just how much: difficulty, outcomes, coaching. Ask the people they work with. Check your own calendar: one-to-ones with remote staff don’t get cancelled first, mine included. And tell whoever isn’t chosen exactly what would change it.',
+          { say: 'Write each candidate’s evidence against the criteria first. Weigh difficulty and outcomes, not volume. Ask colleagues. Don’t cancel remote one-to-ones first, mine included. And tell whoever isn’t chosen what would change it.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('simon', 4); a.trust('beatriz', 4); }, next: 'END' },
-          { say: 'HR reviews every case.', effect: function (s) { s.flags.hrRule = true; }, next: 'END' },
-          { say: 'Promote on length of service.', effect: function (s) { s.flags.tenureRule = true; }, next: 'END' },
-          { say: 'Promote from the top of the leaderboard.', effect: function (s, a) { s.flags.boardRule = true; a.trust('beatriz', -4); }, next: 'END' }
+          { say: 'HR reviews every case before the panel. They’re neutral, and they can spot bias that managers can’t see in themselves.', effect: function (s) { s.flags.hrRule = true; }, next: 'END' },
+          { say: 'Promote on length of service. It’s clear, it’s fair, and nobody can argue that a favourite was picked.', effect: function (s) { s.flags.tenureRule = true; }, next: 'END' },
+          { say: 'Promote from the top of the leaderboard. It’s objective, it rewards output, and everyone can see why.', effect: function (s, a) { s.flags.boardRule = true; a.trust('beatriz', -4); }, next: 'END' }
         ]
       }
     },

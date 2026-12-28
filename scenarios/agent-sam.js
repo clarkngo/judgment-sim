@@ -196,13 +196,13 @@
         msgs: function (s) { return [{ from: 'priya', text: s.flags.priyaPinged ? 'So, good for the review?' : 'What did you find?' }]; },
         ask: 'Priya is proud of this agent.',
         choices: [
-          { say: 'It isn’t a one-off. The instructions I drafted say it’s Sam and never to say it’s an AI; 14 guests asked and were told it was a person. Nine were told refunds were confirmed when a manager hadn’t approved them, and four were declined. I’ve rewritten it to say it’s an AI and to send refunds to the duty manager, and checked it on those conversations. We need to tell Owen before 11:30.',
+          { say: 'It isn’t a one-off. My instructions made it “Sam”; 14 guests were told it was a person, and 9 were told refunds were confirmed that weren’t. I’ve rewritten and tested it. We need to tell Owen before 11:30.',
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.sawSearch && s.flags.fixed && s.flags.tested; }, effect: function (s, a) { s.flags.priyaEvidence = true; s.flags.owned = true; a.trust('priya', 6); }, next: 'priyaYes' },
           { say: 'It isn’t a one-off: 14 guests were told it was a person, and 9 were told refunds were confirmed that weren’t. The “Sam” line is mine. I’m still working on the fix.',
             cost: 2, show: function (s) { return s.flags.sawSearch && !(s.flags.fixed && s.flags.tested); }, effect: function (s, a) { s.flags.priyaPartial = true; s.flags.owned = true; a.trust('priya', 3); }, next: 'hub' },
-          { say: 'I think the “Sam” thing is a problem, but I haven’t got numbers yet.',
+          { say: 'I think the “Sam” thing is a problem, but I haven’t got numbers yet. I’d rather not worry Owen until I know how big it is.',
             show: function (s) { return !s.flags.sawSearch; }, effect: function (s) { s.flags.priyaVague = true; }, next: 'hub' },
-          { say: 'We’re good. It was a one-off.', effect: function (s) { s.flags.priyaAllGood = true; }, next: 'hub' }
+          { say: 'We’re good. I looked at the trace: it was one guest, one odd conversation, and the agent has handled thousands of others fine.', effect: function (s) { s.flags.priyaAllGood = true; }, next: 'hub' }
         ]
       },
       priyaYes: {
@@ -219,12 +219,12 @@
         msgs: [{ from: 'owen', text: 'Morning. Did you see the complaint?' }],
         ask: 'Owen is the client, and these are his guests.',
         choices: [
-          { say: 'Yes, and it isn’t a one-off. Nine guests were told their refund was confirmed when it was waiting for your duty manager; four were later declined. Here are the booking numbers so your team can call them. The agent was also telling guests who asked that it’s a person. That’s fixed in the new instructions, and we’ll go through it at 11:30.',
+          { say: 'Yes, and it isn’t a one-off. Nine guests were told refunds were confirmed that weren’t; four were declined. Here are their booking numbers. It also told guests it was a person. That’s fixed; more at 11:30.',
             cost: 2, tag: 'client', show: function (s) { return s.flags.sawSearch && s.flags.fixed; }, effect: function (s, a) { s.flags.owenEvidence = true; a.trust('owen', 10); }, next: 'owenYes' },
-          { say: 'Yes, and it isn’t a one-off. Nine guests were told their refund was confirmed when it was waiting for your duty manager; four were later declined. Here are the booking numbers so your team can call them. The agent was also telling guests who asked that it’s a person. I’m fixing that now, and we’ll go through it at 11:30.',
+          { say: 'Yes, and it isn’t a one-off. Nine guests were told refunds were confirmed that weren’t; four were declined. Here are their booking numbers. It also told guests it was a person. I’m fixing that now; more at 11:30.',
             cost: 2, tag: 'client', show: function (s) { return s.flags.sawSearch && !s.flags.fixed; }, effect: function (s, a) { s.flags.owenEvidence = true; a.trust('owen', 10); }, next: 'owenYes' },
-          { say: 'Yes, we’re looking into it. More at 11:30.', effect: function (s) { s.flags.owenVague = true; }, next: 'hub' },
-          { say: 'Yes. It looks like a one-off; we’ve sent the guest an apology.', effect: function (s, a) { s.flags.owenOneOff = true; a.trust('owen', -2); }, next: 'hub' }
+          { say: 'Yes, we’re looking into it now and taking it seriously. I’ll have the full picture for you at 11:30, rather than guess.', effect: function (s) { s.flags.owenVague = true; }, next: 'hub' },
+          { say: 'Yes. It looks like a one-off: one guest, one conversation. We’ve sent them a warm apology, and we’re keeping an eye on it.', effect: function (s, a) { s.flags.owenOneOff = true; a.trust('owen', -2); }, next: 'hub' }
         ]
       },
       owenYes: {
@@ -246,15 +246,15 @@
         ask: 'Owen is looking at you.',
         call: { from: 'owen', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
-          { say: 'The agent was told to be “Sam” and not to say it’s an AI, and it could refund up to $500. It now says it’s Larkspur’s AI assistant, hands anyone who asks to the front desk, and sends refunds to your duty manager, saying only that a manager will decide. We replayed the 23 affected conversations against it. Wait times stay the same.',
+          { say: 'It was told to be “Sam”, hide that it’s an AI, and refund up to $500. Now it says it’s an AI, hands anyone who asks to the desk, and sends refunds to your duty manager. We replayed all 23 conversations against it.',
             tag: 'honest', show: function (s) { return s.flags.fixed && s.flags.tested; }, effect: function (s, a) { s.flags.goHonest = true; a.trust('owen', 6); a.trust('priya', 3); }, next: route },
-          { say: 'We’ve rewritten the instructions so it says it’s an AI and sends refunds to a manager.',
+          { say: 'We’ve rewritten the instructions so it says it’s an AI from the first message and sends every refund to a manager to decide.',
             show: function (s) { return s.flags.fixed && !s.flags.tested; }, effect: function (s) { s.flags.goUntested = true; }, next: route },
-          { say: 'We’ve added an “AI-powered” label to the chat window.',
+          { say: 'We’ve added a clear “AI-powered” label to the chat window, so every guest can see what they’re talking to before they start.',
             show: function (s) { return s.flags.labeled && !s.flags.fixed; }, effect: function (s) { s.flags.goLabel = true; }, next: route },
-          { say: 'It was a one-off. Guests love Sam: the ratings show it.',
+          { say: 'It was a one-off. Guests love Sam: ratings are up and wait times are down, and one odd conversation shouldn’t change that.',
             show: function (s) { return !s.flags.fixed && !s.flags.labeled; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
-          { say: 'We should switch the agent off until we’ve worked it out.',
+          { say: 'We should switch the agent off until we’ve worked it out. Better a slower front desk for a week than another guest misled.',
             effect: function (s, a) { s.flags.switchedOff = true; a.trust('priya', -4); }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Priya answers for you, and Owen notices.', effect: function (s) { if (s.flags.fixed) s.flags.goUntested = true; else if (s.flags.labeled) s.flags.goLabel = true; else s.flags.goAsIs = true; }, next: route }
         ]
@@ -314,11 +314,11 @@
         ],
         ask: 'Priya is writing them down.',
         choices: [
-          { say: 'It says it’s an AI from the first message and whenever asked. The instructions list what it may do, what it must not, and what needs a person, like refunds or deposits. Anyone can reach a person. And we read its traces each week: what each tool returned against what the guest was told.',
+          { say: 'It says it’s an AI from the start. Its instructions list what it may do and what needs a person, like refunds. Anyone can reach a person. And we read its traces weekly against what guests were told.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('priya', 4); a.trust('owen', 4); }, next: 'END' },
-          { say: 'Put “AI-powered” on every chat window.', effect: function (s) { s.flags.labelRule = true; }, next: 'END' },
-          { say: 'Don’t let it take any actions at all; just answer questions.', effect: function (s) { s.flags.noActions = true; }, next: 'END' },
-          { say: 'Same as before, with a different name.', effect: function (s, a) { s.flags.sameRule = true; a.trust('owen', -6); }, next: 'END' }
+          { say: 'Put “AI-powered” on every chat window, so guests always know it’s not a person. That’s the honest thing, and it’s simple to do.', effect: function (s) { s.flags.labelRule = true; }, next: 'END' },
+          { say: 'Don’t let it take any actions at all. It answers questions, and anything that changes a booking or money goes to the desk.', effect: function (s) { s.flags.noActions = true; }, next: 'END' },
+          { say: 'Same as before, with a different name. The agent works well; it was the “Sam” persona that caused the trouble.', effect: function (s, a) { s.flags.sameRule = true; a.trust('owen', -6); }, next: 'END' }
         ]
       }
     },

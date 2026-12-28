@@ -141,11 +141,11 @@
             cost: 2, tag: 'escalate', show: function (s) { return knows(s); }, effect: function (s, a) { s.flags.escalated = true; s.flags.kaiWoken = true; s.flags.collab = true; s.flags.rosaInformed = true; a.trust('kai', 8); a.trust('rosa', 8); }, next: 'bothYes' },
           { say: 'Call Rosa only: “It’s a Sev 2, the assistant is still giving last season’s times, and my plan is the kill switch.” Let Kai sleep.',
             cost: 2, show: function (s) { return knows(s); }, effect: function (s, a) { s.flags.escalated = true; s.flags.rosaInformed = true; a.trust('rosa', 6); a.trust('kai', -2); }, next: 'rosaYes' },
-          { say: 'Page Kai: “The client says the bot gave a wrong train time. Can you look?”',
+          { say: 'Page Kai: “The client says the bot gave a wrong train time and riders are stranded. You know this system best. Can you look?”',
             show: function (s) { return !s.flags.kaiShrug; }, effect: function (s) { s.flags.kaiWoken = true; s.flags.kaiShrug = true; }, next: 'kaiShrug' },
-          { say: 'Page Kai: “You muted the thumbs-down alert, and now riders are stranded.”',
+          { say: 'Page Kai: “You muted the thumbs-down alert on Friday, and now riders are stranded. Need you on this now.”',
             show: function (s) { return s.flags.sawDash && !s.flags.accused; }, effect: function (s, a) { s.flags.accused = true; s.flags.kaiWoken = true; s.flags.escalated = true; a.trust('kai', -12); }, next: 'kaiHurt' },
-          { say: 'Call Rosa: “Sorry to wake you. Something’s wrong, but I’m not sure what yet.”',
+          { say: 'Call Rosa: “Sorry to wake you. Riders are stranded and something’s wrong with the assistant, but I’m not sure what yet.”',
             show: function (s) { return !knows(s) && !s.flags.rosaVague; }, effect: function (s, a) { s.flags.rosaVague = true; a.trust('rosa', -3); }, next: 'rosaFirst' }
         ]
       },
@@ -201,7 +201,7 @@
             cost: 3, tag: 'honest', show: function (s) { return s.flags.killed; }, effect: function (s, a) { s.flags.grantUpdated = true; s.flags.updatedAt = s.t; a.trust('grant', 15); }, next: 'hub' },
           { say: 'We know why: it’s reading last season’s timetable alongside the new one. I’d like to switch it off until morning, so riders see your timetable page instead. Do you agree?',
             cost: 3, tag: 'honest', show: function (s) { return !s.flags.killed && knows(s); }, effect: function (s, a) { s.flags.grantUpdated = true; s.flags.updatedAt = s.t; s.flags.killed = true; s.flags.killedAt = s.t; s.flags.grantChose = true; a.trust('grant', 15); }, next: 'grantYes' },
-          { say: 'We’re still investigating. I’ll let you know.', effect: function (s, a) { a.trust('grant', -5); s.flags.grantVague = true; }, next: 'hub' }
+          { say: 'We’re still investigating, and we’re taking it seriously. I’ll let you know as soon as I have something solid.', effect: function (s, a) { a.trust('grant', -5); s.flags.grantVague = true; }, next: 'hub' }
         ]
       },
       grantYes: {
@@ -224,7 +224,7 @@
           { say: 'Nothing new. You’ll have the list of affected conversations by 9, and the fix will go out after review.', show: function (s) { return s.flags.grantUpdated; }, next: route },
           { say: 'It’s switched off. Riders see your timetable page. It was reading last season’s timetable alongside the new one. I should have called you sooner.', tag: 'honest', show: function (s) { return !s.flags.grantUpdated && s.flags.killed; }, effect: function (s, a) { s.flags.lateHonest = true; a.trust('grant', 6); }, next: route },
           { say: 'It’s still giving last season’s times. I haven’t stopped it yet. I’d like to switch it off now, if you agree.', tag: 'honest', show: function (s) { return !s.flags.grantUpdated && !s.flags.killed; }, effect: function (s, a) { s.flags.lateHonest = true; s.flags.killedAtCall = true; a.trust('grant', 2); }, next: route },
-          { say: 'We’re still investigating.', show: function (s) { return !s.flags.grantUpdated; }, effect: function (s, a) { s.flags.grantVague = true; a.trust('grant', -8); }, next: route },
+          { say: 'We’re still investigating. I don’t want to give you half an answer; I’ll call back when I know.', show: function (s) { return !s.flags.grantUpdated; }, effect: function (s, a) { s.flags.grantVague = true; a.trust('grant', -8); }, next: route },
           { timeout: true, does: 'Hesitate on the call', line: 'You hesitate. Grant fills the silence: “So it’s still happening. Okay.”', show: function (s) { return !s.flags.grantUpdated; }, effect: function (s, a) { s.flags.grantVague = true; a.trust('grant', -8); }, next: route }
         ]
       },
@@ -282,11 +282,11 @@
         ],
         ask: 'Kai wants the alert loosened. You saw it climb from Wednesday.',
         choices: [
-          { say: 'It wasn’t nothing. It started climbing on Wednesday, the day the winter timetable went in. Can we alert on a rise that lasts two hours instead of single spikes, and add a check that two versions of a timetable are never in the index together? And I saw you mute it on Friday and didn’t say anything. That’s on me too.',
+          { say: 'It wasn’t nothing: it climbed from Wednesday, when the winter timetable went in. Let’s alert on a two-hour rise and block overlapping timetables. And I saw you mute it and said nothing. That’s on me too.',
             tag: 'tune', effect: function (s, a) { s.flags.tunedAlert = true; s.flags.owned = true; a.trust('kai', 8); a.trust('rosa', 8); }, next: 'END' },
-          { say: 'Sure, 15% is fine.', effect: function (s, a) { s.flags.loosened = true; a.trust('rosa', -6); }, next: 'END' },
-          { say: 'Leave it muted. We’ll watch the dashboard.', effect: function (s, a) { s.flags.leftMuted = true; a.trust('rosa', -8); }, next: 'END' },
-          { say: 'This happened because Kai muted the alert.', effect: function (s, a) { s.flags.blamedKai = true; a.trust('kai', -30); a.trust('rosa', -6); }, next: 'END' }
+          { say: 'Sure, 15% is fine. Four false pages in a row is too many, and people stop trusting an alert like that.', effect: function (s, a) { s.flags.loosened = true; a.trust('rosa', -6); }, next: 'END' },
+          { say: 'Leave it muted for now. We’ll watch the dashboard each morning instead, and decide on a better alert next week.', effect: function (s, a) { s.flags.leftMuted = true; a.trust('rosa', -8); }, next: 'END' },
+          { say: 'This happened because Kai muted the alert. If it had stayed on, we’d have caught it on Wednesday.', effect: function (s, a) { s.flags.blamedKai = true; a.trust('kai', -30); a.trust('rosa', -6); }, next: 'END' }
         ]
       }
     },

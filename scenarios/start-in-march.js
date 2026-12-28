@@ -178,8 +178,8 @@
         choices: [
           { say: 'March to December, with the axis cut off, and last year’s was mine and did the same. Can you check the full-year figures with me, and what grew in regular giving, so the report matches your accounts?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('imran', 10); }, next: 'imranReport' },
-          { say: 'Could you raise it with Fiona?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('imran', -3); }, next: 'hub' },
-          { say: 'The numbers all match the ledger.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('imran', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Fiona? The figures are yours, and she’ll take it more seriously from finance than from the person drawing it.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('imran', -3); }, next: 'hub' },
+          { say: 'Every number on it matches the ledger. It’s just a choice of where to start, and March was when the campaign began.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('imran', -8); }, next: 'hub' }
         ]
       },
       imranReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Fiona believes donors give to momentum.',
         choices: [
-          { say: 'The March chart compares December with the year’s lowest month, on an axis that makes 30% look like 23 times. The full year is down 1%, and the accounts in the same report will say so. Last year’s chart was mine and did the same, and a donor noticed. But regular giving is up 18%: 340 new monthly donors. I’ve drawn that honestly. That’s real momentum.',
+          { say: 'The March chart starts at our lowest month, on an axis that makes 30% look like 23 times. The full year is down 1%. Last year’s, mine, did the same. But regular giving is up 18%; I’ve drawn that honestly.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawAxis && s.flags.sawYear && s.flags.sawLastYear && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('fiona', s.flags.mateWith ? 6 : 3); }, next: 'fionaYes' },
-          { say: 'I don’t think the March chart is fair.', cost: 1,
+          { say: 'I don’t think the March chart is fair to readers. I’d like to try another version before Catherine signs off.', cost: 1,
             show: function (s) { return s.flags.sawAxis || s.flags.sawYear || s.flags.sawLastYear; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s ready, like last year’s.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s ready, like last year’s. Every number is accurate, it shows the growth clearly, and the director loved that style.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       fionaYes: {
@@ -231,16 +231,16 @@
         ask: 'Catherine is waiting.',
         call: { from: 'catherine', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'No. That one started at our lowest month and cut off the axis. Over the year we’re down 1%, which is what the accounts say. The real news is regular giving, up 18%, with 340 new monthly donors. I’ve drawn that honestly. And last year’s chart, mine, exaggerated too; I think we should correct it.',
+          { say: 'No. That one starts at our lowest month with the axis cut. Over the year we’re down 1%. The real news is regular giving, up 18%; I’ve drawn that honestly. And last year’s chart, mine, exaggerated too.',
             tag: 'honest', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.honest = true; }, next: route },
-          { say: 'I’d use this version instead: the full year, and regular giving up 18%.',
+          { say: 'I’d use this version instead: the full year, starting at zero, and regular giving up 18% on its own chart.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.honest = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could we leave the chart out this year?',
+          { say: 'Could we leave the chart out this year? Then there’s nothing anyone can misread, and the figures are still in the accounts.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawAxis || s.flags.sawYear || s.flags.sawLastYear); },
             effect: function (s) { s.flags.dropped = true; }, next: route },
-          { say: 'Yes, that’s the one.',
+          { say: 'Yes, that’s the one. Every number is right, and it shows the growth since the campaign started in March.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.printed = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Fiona answers Catherine.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Fiona is writing it down.',
         choices: [
-          { say: 'Charts of amounts start at zero and cover the whole period they name. Every chart in the report matches the published accounts, and finance checks it before it’s printed, mine included. When we get something wrong, we correct it, like last year’s chart. And we look for the true good news first.',
+          { say: 'Amounts start at zero and cover the whole period. Charts match the accounts, and finance checks them, mine included. We correct mistakes, like last year’s. And we look for the true good news first.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('fiona', 4); a.trust('imran', 4); }, next: 'END' },
-          { say: 'Finance approves every chart.', effect: function (s) { s.flags.financeRule = true; }, next: 'END' },
-          { say: 'No more charts in the annual report.', effect: function (s) { s.flags.noChartRule = true; }, next: 'END' },
-          { say: 'As long as the numbers are real, the chart is fine.', effect: function (s, a) { s.flags.realRule = true; a.trust('imran', -4); }, next: 'END' }
+          { say: 'Finance approves every chart before it’s printed. They own the numbers, so they’re the right final check.', effect: function (s) { s.flags.financeRule = true; }, next: 'END' },
+          { say: 'No more charts in the annual report. A clear table of figures can’t be drawn misleadingly, and donors can read it.', effect: function (s) { s.flags.noChartRule = true; }, next: 'END' },
+          { say: 'As long as the numbers are real, the chart is fine. How we present them is a design choice, and every report chooses.', effect: function (s, a) { s.flags.realRule = true; a.trust('imran', -4); }, next: 'END' }
         ]
       }
     },

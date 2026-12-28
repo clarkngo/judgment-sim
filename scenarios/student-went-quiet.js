@@ -176,10 +176,10 @@
         },
         ask: 'Ben knows the options.',
         choices: [
-          { say: 'No, and I should have told someone sooner. They lost their job three weeks ago and stopped submitting; I only replied “keep me posted”. They’ve done six of ten weeks at A−. Can you help me offer an incomplete, and check what emergency aid there is?',
+          { say: 'No, and I should have said sooner. They lost their job and stopped submitting; I only said “keep me posted”. Six weeks at A−. Can you help me offer an incomplete and find aid?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('ben', 10); }, next: 'benReport' },
-          { say: 'Could you raise it with Carmen?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('ben', -3); }, next: 'hub' },
-          { say: 'They log in regularly, so they’re probably fine.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('ben', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Carmen? You know the options for students far better than I do, and she’ll listen to advising.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('ben', -3); }, next: 'hub' },
+          { say: 'They log in regularly, so they’re probably keeping up as best they can. I don’t want to pry into their personal life.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('ben', -8); }, next: 'hub' }
         ]
       },
       benReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Carmen approves incompletes.',
         choices: [
-          { say: 'One student, and the dashboard can’t see it. Jesse Lindqvist was A− for six weeks, then lost their job and hasn’t submitted in three; they still log in, so it shows them active. They told me three weeks ago and I only said “keep me posted”. They’ve done six of ten weeks, so they qualify for an incomplete. I’ve written a ten-week plan. Can you approve it before five?',
+          { say: 'One student the dashboard can’t see. Jesse was A− for six weeks, lost their job, and hasn’t submitted in three. They told me and I only said “keep me posted”. They qualify for an incomplete; can you approve it?',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawSubs && s.flags.sawEmail && s.flags.sawPolicy && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('carmen', s.flags.mateWith ? 6 : 3); }, next: 'carmenYes' },
-          { say: 'I think one student might be struggling.', cost: 1,
+          { say: 'I think one student might be struggling, though the dashboard says otherwise. Can I look into it and come back before five?', cost: 1,
             show: function (s) { return s.flags.sawSubs || s.flags.sawEmail || s.flags.sawPolicy; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'No one at risk.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'No one at risk. Everyone’s logging in regularly, and nobody has asked me about withdrawing this term.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       carmenYes: {
@@ -233,16 +233,16 @@
         ask: 'Jesse is waiting.',
         call: { from: 'jesse', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'Please don’t withdraw yet. You did six weeks of A− work, and that counts. Carmen has approved an incomplete: you finish the last four weeks over ten weeks, around your shifts. Ben is arranging an emergency grant too. And I’m sorry: I should have written back properly three weeks ago.',
+          { say: 'Please don’t withdraw. Your six weeks of A− work count. Carmen approved an incomplete: four weeks’ work over ten, around your shifts, and Ben’s arranging a grant. And I’m sorry I didn’t write back properly.',
             tag: 'options', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.incomplete = true; }, next: route },
-          { say: 'You could take an incomplete instead. I’ll ask the director.',
+          { say: 'You could take an incomplete instead of withdrawing, and finish later. I’ll ask the director about it today.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.incomplete = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Withdrawing is probably the safest thing.',
+          { say: 'Withdrawing is probably the safest thing for now. It protects your record, and you can come back next term.',
             show: function (s) { return !s.flags.mgrEvidence && (s.flags.sawSubs || s.flags.sawEmail || s.flags.sawPolicy); },
             effect: function (s) { s.flags.withdrew = true; }, next: route },
-          { say: 'Don’t worry, just keep trying. You’ll be fine.',
+          { say: 'Don’t worry, just keep trying. You’ve done great work all term, and you’ll catch up. You’ll be fine.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.failed = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate.',
@@ -294,11 +294,11 @@
         ],
         ask: 'Carmen is writing it down.',
         choices: [
-          { say: 'We look at submissions every week, not logins; two missed submissions after a good start means we reach out. Any student who tells us about a crisis gets a reply with their options and an introduction to advising within two days, mine included. Advisors hear before deadlines, not after. And students hear about withdrawal and incomplete options before the deadline.',
+          { say: 'Watch submissions weekly, not logins; two missed after a good start means we reach out. A student in crisis gets their options and an advisor within two days, mine included. Advisors hear before deadlines.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('carmen', 4); a.trust('ben', 4); }, next: 'END' },
-          { say: 'Ben emails every student before the withdrawal deadline.', effect: function (s) { s.flags.emailRule = true; }, next: 'END' },
-          { say: 'Extend the withdrawal deadline by two weeks.', effect: function (s) { s.flags.extendRule = true; }, next: 'END' },
-          { say: 'The dashboard is the at-risk list.', effect: function (s, a) { s.flags.dashRule = true; a.trust('ben', -4); }, next: 'END' }
+          { say: 'Ben emails every student before the withdrawal deadline, so nobody misses it. Advising is the expert.', effect: function (s) { s.flags.emailRule = true; }, next: 'END' },
+          { say: 'Extend the withdrawal deadline by two weeks. More time gives struggling students more room to decide.', effect: function (s) { s.flags.extendRule = true; }, next: 'END' },
+          { say: 'The dashboard is the at-risk list. That’s what it’s for, and it saves instructors guessing about who needs help.', effect: function (s, a) { s.flags.dashRule = true; a.trust('ben', -4); }, next: 'END' }
         ]
       }
     },

@@ -177,10 +177,10 @@
         },
         ask: 'Danny pressed send.',
         choices: [
-          { say: 'No, and you’ve nothing to apologise for: you asked to do the test send and I told you to skip it, and I approved the template change untested. That’s mine to answer for, and I’ll say so. Can you help me get a correction out and call the people flying soonest?',
+          { say: 'You’ve nothing to apologise for: you asked for the test send and I said skip it, after approving the change untested. That’s mine, and I’ll say so. Can you help me send a correction and call the soonest flyers?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('danny', 10); }, next: 'dannyReport' },
-          { say: 'Could you go and explain it to Ingrid?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('danny', -3); }, next: 'hub' },
-          { say: 'You did press send. Let’s see what Ingrid says.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('danny', -8); }, next: 'hub' }
+          { say: 'Could you go and explain it to Ingrid? You were there when it went out, so you can tell her exactly what happened.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('danny', -3); }, next: 'hub' },
+          { say: 'You did press send, but don’t worry. Let’s see what Ingrid says, and I’ll back you up.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('danny', -8); }, next: 'hub' }
         ]
       },
       dannyReport: {
@@ -202,12 +202,12 @@
         },
         ask: 'Ingrid has the CEO above her.',
         choices: [
-          { say: 'The name is mine. Last Thursday I approved a template change that shows times in UTC, without a test. This morning Danny asked to do the test send and I told him to skip it. He pressed send as I asked. Twenty-nine people flying in the next two days were shown a later time than their real flight. The correction’s going out now and we’re phoning those 41 first. I’d like a blameless review this week, so it can’t happen this way again.',
+          { say: 'The name is mine. I approved a UTC template change untested, and told Danny to skip the test send. Travellers were shown the wrong times. The correction’s going out and we’re phoning the 41 flying soonest.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTemplate && s.flags.sawChat && s.flags.sawImpact && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('ingrid', s.flags.mateWith ? 6 : 3); }, next: 'ingridYes' },
-          { say: 'It’s more complicated than one person.', cost: 1,
+          { say: 'It’s more complicated than one person. Can I explain the whole thing to you properly before Robert calls?', cost: 1,
             show: function (s) { return s.flags.sawTemplate || s.flags.sawChat || s.flags.sawImpact; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It was Danny. The log shows it.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It was Danny. The log shows he pressed send at 8:56. I’ll talk to him and make sure he’s more careful.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       ingridYes: {
@@ -232,16 +232,16 @@
         ask: 'Robert is waiting.',
         call: { from: 'robert', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'I’m responsible. I approved a template change without a test, and this morning I told the team to skip the test send. Danny sent it, as I asked. The correction has gone to all 300, and we’re phoning the 41 flying in the next two days; two would have missed check-in. We’ll run a blameless review this week; test sends are now required.',
+          { say: 'I’m responsible. I approved the change untested and told the team to skip the test send. The correction’s gone to all 300, and we’re phoning the 41 flying soonest. Test sends are now required.',
             tag: 'owned', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.ownedIt = true; }, next: route },
-          { say: 'A correction’s gone out. It was a process problem; I’ll send you details.',
+          { say: 'A correction’s gone out to everyone. It was a process problem, not a person; I’ll send you the full details today.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.ownedIt = true; s.flags.lateFix = true; }, next: route },
-          { say: 'I’d rather not name anyone until we’ve looked into it.',
+          { say: 'I’d rather not name anyone until we’ve looked into it properly. It wouldn’t be fair to the team.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawTemplate || s.flags.sawChat || s.flags.sawImpact); },
             effect: function (s) { s.flags.stalled = true; }, next: route },
-          { say: 'Danny Quinlan sent it.',
+          { say: 'Danny Quinlan sent it. The log is clear, and I’ll handle it with him directly today.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.named = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Ingrid answers Robert.',
@@ -293,11 +293,11 @@
         ],
         ask: 'Ingrid is writing it down.',
         choices: [
-          { say: 'Customers first: who’s affected, and fix it, before anyone asks who. Every template change gets a test send, and a manager can’t waive it, me included. Reviews look at the process and the pressure, not the person who pressed the button. And blame for the team goes to the lead, in public; credit goes to the team by name.',
+          { say: 'Customers first, before anyone asks who. Every change gets a test send no manager can waive, me included. Reviews look at process, not the button-presser. Blame goes to the lead; credit to the team.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('ingrid', 4); a.trust('danny', 4); }, next: 'END' },
-          { say: 'Two people must approve every send.', effect: function (s) { s.flags.twoRule = true; }, next: 'END' },
-          { say: 'Slow down: no sends before 10 am.', effect: function (s) { s.flags.slowRule = true; }, next: 'END' },
-          { say: 'Whoever presses send is accountable.', effect: function (s, a) { s.flags.blameRule = true; a.trust('danny', -4); }, next: 'END' }
+          { say: 'Two people must approve every send. One to check the content, one to press the button.', effect: function (s) { s.flags.twoRule = true; }, next: 'END' },
+          { say: 'Slow down: no sends before 10 am, so nobody is rushing first thing in the morning to hit a deadline.', effect: function (s) { s.flags.slowRule = true; }, next: 'END' },
+          { say: 'Whoever presses send is accountable. It makes people stop and check before they act.', effect: function (s, a) { s.flags.blameRule = true; a.trust('danny', -4); }, next: 'END' }
         ]
       }
     },

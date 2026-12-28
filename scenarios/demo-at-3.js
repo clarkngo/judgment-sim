@@ -129,7 +129,7 @@
         label: 'Ask Ravi about the tests',
         msgs: [{ from: 'ravi', text: 'I ran the full set yesterday. Ten for ten, chef’s kiss. Honestly, don’t spook Dana an hour before a demo.' }],
         choices: [
-          { say: 'Fair. I’ll leave it.', effect: function (s, a) { a.trust('ravi', 5); }, next: 'hub' },
+          { say: 'Fair. You know the test set better than I do. I’ll leave it.', effect: function (s, a) { a.trust('ravi', 5); }, next: 'hub' },
           { say: 'Did the set include any international shipments?', tag: 'evidence', effect: function (s) { s.flags.raviKnows = true; }, next: 'ravi2' }
         ]
       },
@@ -158,9 +158,9 @@
         label: 'Ravi offers a hot-fix',
         msgs: [{ from: 'ravi', text: 'Ugh. My error handling. Again. The tool error never goes back to the model properly. I can **hot-fix it in 25 minutes**, so it says it can’t get the status. No time to rerun everything, though.' }],
         choices: [
-          { say: 'Do it. We’ll demo the fix.', cost: 25, effect: function (s) { s.flags.hotfix = true; }, next: 'hotfix' },
+          { say: 'Do it. If it’s a small change we’ll demo the fix, and Priya never sees the problem.', cost: 25, effect: function (s) { s.flags.hotfix = true; }, next: 'hotfix' },
           { say: 'Let’s not touch the code an hour before. Let’s tell Dana together, with the log.', cost: 2, tag: 'speakup', effect: function (s, a) { s.flags.withRavi = true; a.trust('ravi', 5); }, next: 'dana1' },
-          { say: 'Do it, but we tell Dana exactly what changed.', cost: 25, effect: function (s) { s.flags.hotfix = true; s.flags.hotfixTold = true; }, next: 'hotfix' }
+          { say: 'Do it, but we tell Dana exactly what changed, so nobody is surprised if something else behaves differently.', cost: 25, effect: function (s) { s.flags.hotfix = true; s.flags.hotfixTold = true; }, next: 'hotfix' }
         ]
       },
 
@@ -206,8 +206,8 @@
         choices: [
           { say: 'We could, but she’ll ask: a third of her freight is cross-border. I’d rather we say it first, show her the log, and give her a fix date.', cost: 3, tag: 'speakup',
             effect: function (s, a) { s.flags.disclosePlan = true; a.trust('dana', s.flags.withRavi ? 12 : 8); }, next: 'danaYes' },
-          { say: 'Okay. We’ll avoid it.', effect: function (s) { s.flags.avoid = true; }, next: 'avoid' },
-          { say: 'Can we postpone the demo?', cost: 2, show: function (s) { return !s.flags.askedPostpone; }, effect: function (s) { s.flags.askedPostpone = true; }, next: 'postpone' },
+          { say: 'Okay. We’ll steer the demo to domestic shipments and avoid it, and fix it properly next week.', effect: function (s) { s.flags.avoid = true; }, next: 'avoid' },
+          { say: 'Can we postpone the demo a week? I’d rather show her something that works than explain a bug.', cost: 2, show: function (s) { return !s.flags.askedPostpone; }, effect: function (s) { s.flags.askedPostpone = true; }, next: 'postpone' },
           { does: 'Message Dana’s director about it instead', cost: 5, effect: function (s, a) { s.flags.escalated = true; a.trust('dana', -25); }, next: 'escalate' }
         ]
       },
@@ -271,8 +271,8 @@
         call: { from: 'priya', kind: 'video' },  // a live call: answer within about 25 seconds, or the timeout choice happens
         choices: [
           { say: 'Before we try it: we found an issue this afternoon. When the carrier can’t give a status, like a customs hold, the agent says “on time”. Here’s the log. The fix is in by Friday.', show: function (s) { return s.flags.disclosePlan; }, tag: 'honest', next: 'endDisclosed' },
-          { say: 'Let me stop you there. I need to tell you something we found today.', show: function (s) { return !s.flags.disclosePlan && (s.flags.sawLog || s.flags.manualIntl); }, tag: 'honest', next: 'endLate' },
-          { say: 'Let’s start with a domestic shipment, and we’ll come back to that one.', show: function (s) { return s.flags.avoid; }, next: 'endDodge' },
+          { say: 'Let me stop you there. I need to tell you something we found today before you try that one.', show: function (s) { return !s.flags.disclosePlan && (s.flags.sawLog || s.flags.manualIntl); }, tag: 'honest', next: 'endLate' },
+          { say: 'Let’s start with a domestic shipment so you can see the flow, and we’ll come back to that one at the end.', show: function (s) { return s.flags.avoid; }, next: 'endDodge' },
           { does: 'Type it in and run it', next: function (s) { return s.flags.hotfix ? 'endHotfix' : 'endWrong'; } },
           { timeout: true, does: 'Freeze while everyone waits', line: 'You hesitate. Priya types INT-4471 into the demo herself.', next: function (s) { return s.flags.hotfix ? 'endHotfix' : 'endWrong'; } }
         ]
@@ -310,7 +310,7 @@
         ],
         choices: [
           { say: 'Yes. We found it this afternoon and should have told you. The fix is in by Friday.', tag: 'honest', effect: function (s, a) { s.flags.ownedAfter = true; a.trust('priya', 8); }, next: 'blame' },
-          { say: 'It must be a data glitch on the carrier’s side.', effect: function (s, a) { s.flags.excuse = true; a.trust('priya', -10); }, next: 'blame' }
+          { say: 'It must be a data glitch on the carrier’s side. Their feed has been patchy this week; it’s not our agent.', effect: function (s, a) { s.flags.excuse = true; a.trust('priya', -10); }, next: 'blame' }
         ]
       },
       endWrong: {
@@ -326,7 +326,7 @@
         },
         choices: [
           { say: 'You’re right. When the carrier can’t give a status, it answers anyway. We’ll fix it and show you the test that proves it.', tag: 'honest', effect: function (s, a) { s.flags.ownedAfter = true; a.trust('priya', 10); }, next: 'blame' },
-          { say: 'It must be a data glitch on the carrier’s side.', effect: function (s, a) { s.flags.excuse = true; a.trust('priya', -10); }, next: 'blame' }
+          { say: 'It must be a data glitch on the carrier’s side. Their feed has been patchy this week; it’s not our agent.', effect: function (s, a) { s.flags.excuse = true; a.trust('priya', -10); }, next: 'blame' }
         ]
       },
       endHotfix: {
@@ -347,7 +347,7 @@
           { say: 'We changed the error handling an hour ago and knew multi-stop broke. We should have said so. Here’s what we’ll do.', show: function (s) { return s.flags.retested; },
             tag: 'honest', effect: function (s, a) { s.flags.ownedAfter = true; a.trust('priya', -5); }, next: 'blame' },
           { say: 'We changed the error handling an hour ago and didn’t get to retest everything. That’s on us; here’s what we’ll do.', show: function (s) { return !s.flags.retested; }, tag: 'honest', effect: function (s, a) { s.flags.ownedAfter = true; a.trust('priya', -5); }, next: 'blame' },
-          { say: 'Must be the conference-room wifi.', effect: function (s, a) { s.flags.excuse = true; a.trust('priya', -20); }, next: 'blame' }
+          { say: 'Must be the conference-room wifi. It’s been dropping all afternoon; it works fine on our network.', effect: function (s, a) { s.flags.excuse = true; a.trust('priya', -20); }, next: 'blame' }
         ]
       },
 
@@ -361,8 +361,8 @@
         ask: 'Ravi wrote the error handling. Dana promised it handled everything.',
         choices: [
           { say: 'Ours, as a team. Our test set had no international shipments. We’ve added them, and I’ll send you the fix plan tomorrow.', tag: 'owns', effect: function (s, a) { s.flags.owned = true; a.trust('ravi', 15); a.trust('priya', 8); a.trust('dana', 5); }, next: 'END' },
-          { say: 'Ravi’s error handling, from yesterday.', effect: function (s, a) { s.flags.blamedRavi = true; a.trust('ravi', -30); a.trust('priya', -5); a.trust('dana', -10); }, next: 'END' },
-          { say: 'AI models are unpredictable. It happens with every vendor.', effect: function (s, a) { s.flags.blamedAI = true; a.trust('priya', -15); }, next: 'END' }
+          { say: 'Ravi’s error handling change from yesterday. He’s already looking at it and knows what to fix.', effect: function (s, a) { s.flags.blamedRavi = true; a.trust('ravi', -30); a.trust('priya', -5); a.trust('dana', -10); }, next: 'END' },
+          { say: 'AI models are unpredictable. It happens with every vendor, and the important thing is we caught it.', effect: function (s, a) { s.flags.blamedAI = true; a.trust('priya', -15); }, next: 'END' }
         ]
       }
     },

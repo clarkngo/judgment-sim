@@ -178,8 +178,8 @@
         choices: [
           { say: 'My alert did: it fires the first time any metric hits 0.05, and product stopped it. Can you check whether we can resume it at 50/50 to day 14, and look at mobile with me?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('leo', 10); }, next: 'leoReport' },
-          { say: 'Could you raise it with Nadia?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('leo', -3); }, next: 'hub' },
-          { say: 'It came up significant, so it’s fine.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('leo', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Nadia? You designed the test, so she’ll take it more seriously from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('leo', -3); }, next: 'hub' },
+          { say: 'It came up significant at 0.04, and the sample was large. I think it’s a real win.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('leo', -8); }, next: 'hub' }
         ]
       },
       leoReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Nadia doesn’t want to just say “not yet” again.',
         choices: [
-          { say: 'It’s not a win yet. The test was planned for 14 days on bookings, and stopped on day 4, where bookings show no clear difference. The p = 0.04 is one of eleven metrics, on the first day it crossed, because my alert fires on exactly that. Mobile bookings may be down. I’ve queued it to resume to day 14, which is Tuesday, and fixed the alert.',
+          { say: 'Not a win yet. It was planned for 14 days on bookings and stopped on day 4, with no clear difference. The 0.04 is one of eleven metrics, caught by my alert. Mobile may be down. It resumes to Tuesday.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawPlan && s.flags.sawMetrics && s.flags.sawPeek && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('nadia', s.flags.mateWith ? 6 : 3); }, next: 'nadiaYes' },
-          { say: 'I’m not sure it’s really significant.', cost: 1,
+          { say: 'I’m not sure it’s really significant. I’d like a bit longer to check the numbers before Marcus rolls it out to everyone.', cost: 1,
             show: function (s) { return s.flags.sawPlan || s.flags.sawMetrics || s.flags.sawPeek; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s a clear win.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s a clear win. p = 0.04 on a large sample, and the alert caught it the day it crossed, so we didn’t waste traffic.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       nadiaYes: {
@@ -231,16 +231,16 @@
         ask: 'Marcus is waiting.',
         call: { from: 'marcus', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Not today. On bookings, the metric we planned to judge it on, there’s no clear difference yet, and mobile may be worse. The 0.04 was one of eleven metrics on the day my alert fired. It’s resuming now, and on Tuesday we’ll have a real answer, still before the holiday peak.',
+          { say: 'Not today. On bookings, the planned metric, there’s no clear difference, and mobile may be worse. The 0.04 was one of eleven metrics, caught by my alert. It’s resuming; Tuesday gives a real answer.',
             tag: 'finish', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.finished = true; }, next: route },
-          { say: 'Can we run it to day 14 first? It’s back on and ends Tuesday.',
+          { say: 'Can we run it to day 14 first, as planned? It’s back on now, and it ends Tuesday, still before the holiday peak.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.finished = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Maybe ship to half and keep watching?',
+          { say: 'Maybe ship to half of users and keep watching? We get some of the gain now, and we can still back out if it turns.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawPlan || s.flags.sawMetrics || s.flags.sawPeek); },
             effect: function (s) { s.flags.half = true; }, next: route },
-          { say: 'Yes, it’s significant. Ship it.',
+          { say: 'Yes, it’s significant at 0.04 on a large sample. Ship it before the holiday peak and we’ll keep an eye on it.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.shipped = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Nadia answers Marcus.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Nadia is writing it down.',
         choices: [
-          { say: 'Every test has its main metric, sample size and end date written down before it starts. We don’t stop early on a good day; if we have to stop, we say the result is inconclusive. Other metrics are reported as leads to investigate, not wins. And alerts fire at the planned end, on the main metric, mine included.',
+          { say: 'Every test writes down its metric, size and end date first. No stopping on a good day. Other metrics are leads, not wins. And alerts fire at the planned end, on the main metric, mine included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('nadia', 4); a.trust('leo', 4); }, next: 'END' },
-          { say: 'Every test runs at least 14 days.', effect: function (s) { s.flags.lengthRule = true; }, next: 'END' },
-          { say: 'Use p < 0.01 instead of 0.05.', effect: function (s) { s.flags.strictRule = true; }, next: 'END' },
-          { say: 'Ship whenever the dashboard says significant.', effect: function (s, a) { s.flags.shipRule = true; a.trust('leo', -4); }, next: 'END' }
+          { say: 'Every test runs at least 14 days, whatever happens. That covers two full weeks of normal behaviour.', effect: function (s) { s.flags.lengthRule = true; }, next: 'END' },
+          { say: 'Use p < 0.01 instead of 0.05. A stricter bar means we only ship what’s really working.', effect: function (s) { s.flags.strictRule = true; }, next: 'END' },
+          { say: 'Ship whenever the dashboard says significant. That’s what significance means, and waiting costs us revenue.', effect: function (s, a) { s.flags.shipRule = true; a.trust('leo', -4); }, next: 'END' }
         ]
       }
     },

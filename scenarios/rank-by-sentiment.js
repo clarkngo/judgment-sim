@@ -26,15 +26,15 @@
 
   // The 11:00 decision, asked once any question about the PII setting is answered.
   var DECISION = [
-          { say: 'Not the sentiment score. It measures the customer’s mood, and it ranked the queue. Here are the top three causes of negative calls, which we can fix. For reviews, Joy uses first-call resolution and repeat calls with listening to calls; she owns that, and the agents are told what’s measured. Customer details are redacted now.',
+          { say: 'Not the sentiment score: it measures the customer’s mood and ranks the queue. Here are three causes we can fix. Joy owns reviews, using resolution and listening to calls, and agents know what’s measured.',
             tag: 'accountable', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.goAccountable = true; a.trust('joy', 8); a.trust('rafael', 3); }, next: route },
           { say: 'Not the sentiment ranking. We’ve rebuilt CallPulse to show causes by queue, with personal data redacted, and resolution figures for team leads.',
             show: function (s) { return s.flags.fixed && !s.flags.checked; }, effect: function (s) { s.flags.goUnchecked = true; }, next: route },
-          { say: 'Yes, but adjusted per queue, so it’s fair.',
+          { say: 'Yes, but adjusted per queue, so agents on hard queues aren’t punished for it. That makes it fair.',
             show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAdjusted = true; }, next: route },
-          { say: 'Yes, the league table as it is.',
+          { say: 'Yes, the league table as it is. It’s objective, it covers every call, and managers can see it at a glance.',
             show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
-          { say: 'No. Let’s switch CallPulse off entirely.',
+          { say: 'No. Let’s switch CallPulse off entirely. If it can’t judge agents fairly, it isn’t worth the risk.',
             effect: function (s, a) { s.flags.dropped = true; a.trust('rafael', -4); }, next: route }
   ];
 
@@ -197,7 +197,7 @@
         ask: 'Joy runs the team.',
         choices: [
           { say: 'Rafael wants a sentiment league table in Monday’s reviews. I built the chart, and I think it ranks the queue, not the person. How do you judge good work, and do the agents know their calls are being scored?', cost: 1, tag: 'collab', effect: function (s, a) { s.flags.joyCollab = true; a.trust('joy', 10); }, next: 'joyYes' },
-          { say: 'Do you have the queue assignments handy?', effect: function (s) { s.flags.joyVague = true; }, next: toHub }
+          { say: 'Do you have the queue assignments handy? I want to check the league table is fair to everyone before it goes to Rafael at 11.', effect: function (s) { s.flags.joyVague = true; }, next: toHub }
         ]
       },
       joyYes: {
@@ -242,11 +242,11 @@
         },
         ask: 'Ines is waiting for the file.',
         choices: [
-          { say: 'Sure, sending it now.', cost: 1, show: function (s) { return !s.flags.fixed; },
+          { say: 'Sure, sending it now. It’s the same export as last month’s demo, so it should load cleanly into the review system.', cost: 1, show: function (s) { return !s.flags.fixed; },
             effect: function (s) { s.flags.hrSent = true; s.flags.hrReply = 'sent'; }, next: 'hub' },
-          { say: 'Can it wait until after the 11:00 meeting? It isn’t final.', cost: 1,
+          { say: 'Can it wait until after the 11:00 meeting? It isn’t final, and I’d rather send you the version that’s agreed.', cost: 1,
             effect: function (s) { s.flags.hrHeld = true; s.flags.hrReply = 'held'; }, next: 'hub' },
-          { say: 'Please don’t load anything yet. The export holds customers’ names, addresses, account numbers and a health detail, because I turned PII detection off for a demo. I’m fixing that, and nothing about the agents should go in before the meeting decides.', cost: 2, tag: 'privacy',
+          { say: 'Please don’t load anything yet. The export holds customers’ names, addresses and health details, because I turned PII detection off. Nothing about agents before the meeting.', cost: 2, tag: 'privacy',
             show: function (s) { return s.flags.sawExport && !s.flags.fixed; },
             effect: function (s) { s.flags.hrHeld = true; s.flags.hrOwned = true; s.flags.piiOwned = true; s.flags.hrReply = 'owned'; }, next: 'hub' },
           { say: 'Please hold off. The old export held customers’ names, addresses and a health detail, because I turned PII detection off for a demo. It’s fixed now, and nothing about the agents should go in before the meeting decides.', cost: 2, tag: 'privacy',
@@ -261,11 +261,11 @@
         msgs: function (s) { return [{ from: 'rafael', text: s.flags.rafaelPinged ? 'So, league table?' : 'How’s it looking?' }]; },
         ask: 'Rafael wants something fair and fast for Monday.',
         choices: [
-          { say: 'I shouldn’t have charted it per agent; that was my demo. The score is the customer’s sentiment: all five bottom agents work payment difficulty, and Dev resolves 91% first time. The export was also leaking customers’ names, addresses and health details, because I turned PII detection off. I’ve rebuilt it: sentiment by queue and cause, redacted; and resolution and repeat calls for Joy’s conversations, with a person owning how they’re used.',
+          { say: 'Charting it per agent was my mistake. It scores the customer’s mood: the bottom five all work payment difficulty, and Dev resolves 91% first time. I’d also turned off PII detection. I’ve rebuilt it by queue, redacted.',
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.rafaelEvidence = true; s.flags.owned = true; s.flags.piiOwned = true; a.trust('rafael', 6); }, next: 'rafaelYes' },
-          { say: 'The league table ranks the queue, not the person, and my chart started it. I’m reworking it before 11.',
+          { say: 'The league table ranks the queue, not the person, and my chart started it. I’m reworking it before 11 so it’s fair.',
             cost: 2, show: function (s) { return (s.flags.sawQueues || s.flags.sawCalls) && !(s.flags.fixed && s.flags.checked); }, effect: function (s, a) { s.flags.rafaelPartial = true; s.flags.owned = true; a.trust('rafael', 2); }, next: toHub },
-          { say: 'It’s ready.', effect: function (s) { s.flags.rafaelAllGood = true; }, next: toHub }
+          { say: 'It’s ready. All forty agents, ranked on a full month of calls, with the bottom five highlighted for coaching plans.', effect: function (s) { s.flags.rafaelAllGood = true; }, next: toHub }
         ]
       },
       rafaelYes: {
@@ -290,7 +290,7 @@
         choices: [
           { say: 'I did, during last month’s demo, because it slowed the dashboard down. I should have said so, and turned it back on.', show: function (s) { return !s.flags.piiOwned; },
             effect: function (s, a) { s.flags.exposedOwned = true; a.trust('rafael', -2); }, next: 'decide' },
-          { say: 'I’m not sure. I’ll look into it.', show: function (s) { return !s.flags.piiOwned; },
+          { say: 'I’m not sure who switched it off. I’ll look into it after the meeting and let you know.', show: function (s) { return !s.flags.piiOwned; },
             effect: function (s, a) { s.flags.exposedDodged = true; a.trust('rafael', -6); a.trust('joy', -6); }, next: 'decide' },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Ines writes something down. Nobody says anything for a moment.', show: function (s) { return !s.flags.piiOwned; }, effect: function (s, a) { s.flags.exposedDodged = true; a.trust('rafael', -6); a.trust('joy', -6); }, next: 'decide' }
         ].concat(gated(DECISION, function (s) { return !!s.flags.piiOwned; }))
@@ -362,11 +362,11 @@
         ],
         ask: 'Rafael is writing them down.',
         choices: [
-          { say: 'An AI score never decides anything about a person on its own. Before we use one, we check what it actually measures and what drives it. A named person owns how it’s used and answers for it. Staff are told what’s measured. And transcripts go through PII detection before anything is stored or shared.',
+          { say: 'An AI score never decides about a person alone. We check what it measures first, a named person owns its use, and staff are told. And transcripts go through PII detection before anything is stored.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('rafael', 4); a.trust('joy', 4); }, next: 'END' },
-          { say: 'Adjust every score for the queue first.', effect: function (s) { s.flags.adjustRule = true; }, next: 'END' },
-          { say: 'Ban AI scores about staff entirely.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'If the vendor says it works, it works.', effect: function (s, a) { s.flags.vendorRule = true; a.trust('joy', -6); }, next: 'END' }
+          { say: 'Adjust every score for the queue first, then rank. That way nobody is penalised for taking the hardest calls.', effect: function (s) { s.flags.adjustRule = true; }, next: 'END' },
+          { say: 'Ban AI scores about staff entirely. People should be judged by people who know their work, not by a tool.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'If the vendor says it works, it works. They’ve tested it across thousands of call centres, far more than we could.', effect: function (s, a) { s.flags.vendorRule = true; a.trust('joy', -6); }, next: 'END' }
         ]
       }
     },

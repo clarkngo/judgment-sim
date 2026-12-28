@@ -169,8 +169,8 @@
         choices: [
           { say: 'No, please don’t leave it, and thank you for coming back to it. I said “offline” and never followed up, and I lowered your ticket; that was my mistake. Can you show me the run, and help me switch the importer off for tonight?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('tariq', 10); }, next: 'tariqReport' },
-          { say: 'Could you raise it with Martin?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('tariq', -3); }, next: 'hub' },
-          { say: 'It’s low priority. Let’s look after the release.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('tariq', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Martin? You found it and you know the code, so he’ll take it more seriously from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('tariq', -3); }, next: 'hub' },
+          { say: 'It’s low priority on the board. Let’s get tonight’s release out, then look at it properly first thing.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('tariq', -8); }, next: 'hub' }
         ]
       },
       tariqReport: {
@@ -192,12 +192,12 @@
         },
         ask: 'Martin promoted you.',
         choices: [
-          { say: 'We ship tonight, without the new importer. It silently drops customers with accents or apostrophes in their names: 41 of 1,200 in a real client sample, no error. Tariq raised it at stand-up last week; I said “offline”, never followed up, and marked his ticket low. That’s on me. I’ve switched the importer off; the rest ships, and Tariq’s fix goes out next week.',
+          { say: 'We ship tonight without the importer. It silently drops names with accents: 41 of 1,200 in a real sample. Tariq raised it last week; I brushed it off and marked it low. It’s switched off; his fix ships next week.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawNotes && s.flags.sawTicket && s.flags.sawRun && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('martin', s.flags.mateWith ? 6 : 3); }, next: 'martinYes' },
-          { say: 'There might be an issue with the importer.', cost: 1,
+          { say: 'There might be an issue with the importer that Tariq raised. I’d like a little time to look before Laura calls.', cost: 1,
             show: function (s) { return s.flags.sawNotes || s.flags.sawTicket || s.flags.sawRun; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'All green. We’re fine.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'All green. The tests pass, the board’s clear, and nothing high-priority is open. We’re fine for tonight.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       martinYes: {
@@ -222,16 +222,16 @@
         ask: 'Laura is waiting.',
         call: { from: 'laura', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Release tonight, importer next week. It silently drops customers with accented names, 41 of 1,200 in a real sample. Tariq found it last week and I didn’t act on it soon enough. It’s switched off; clients keep the old import, nothing is lost, and Tariq’s fix ships Monday.',
+          { say: 'Release tonight, importer next week. It silently drops accented names, 41 of 1,200. Tariq found it last week and I didn’t act soon enough. It’s off; nothing is lost, and his fix ships Monday.',
             tag: 'safe', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.safe = true; }, next: route },
-          { say: 'Release tonight, but the importer’s coming next week.',
+          { say: 'Release tonight, but the importer’s coming next week instead. The rest is ready and tested.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.safe = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could we hold the whole release?',
+          { say: 'Could we hold the whole release a week? I’d rather ship everything together once it’s right.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawNotes || s.flags.sawTicket || s.flags.sawRun); },
             effect: function (s) { s.flags.held = true; }, next: route },
-          { say: 'Yes, all of it, tonight.',
+          { say: 'Yes, all of it, tonight. The tests pass, QA is happy, and two clients are waiting on the importer.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.shipped = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Martin answers Laura.',
@@ -283,11 +283,11 @@
         ],
         ask: 'Martin is writing it down.',
         choices: [
-          { say: 'Anything taken “offline” gets an owner and a time, and I follow up the same day. Nobody lowers a ticket without talking to the person who raised it, me included. We thank people for raising problems, in the open, especially the quiet ones. And risky features ship behind a switch, so we can release the rest.',
+          { say: '“Offline” gets an owner and a time, and I follow up that day. Nobody lowers a ticket without asking its raiser, me included. We thank the quiet ones in the open. Risky features ship behind a switch.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('martin', 4); a.trust('tariq', 4); }, next: 'END' },
-          { say: 'A bug-bash before every release.', effect: function (s) { s.flags.bashRule = true; }, next: 'END' },
-          { say: 'No new features in big releases.', effect: function (s) { s.flags.freezeRule = true; }, next: 'END' },
-          { say: 'People should push harder if it matters.', effect: function (s, a) { s.flags.pushRule = true; a.trust('tariq', -4); }, next: 'END' }
+          { say: 'A bug-bash before every release. The whole team spends an afternoon trying to break it, so we find these first.', effect: function (s) { s.flags.bashRule = true; }, next: 'END' },
+          { say: 'No new features in big releases. Fewer moving parts means fewer surprises on release night, and calmer launches.', effect: function (s) { s.flags.freezeRule = true; }, next: 'END' },
+          { say: 'People should push harder if it matters. If someone thinks it’s serious, they need to say so loudly and keep saying it.', effect: function (s, a) { s.flags.pushRule = true; a.trust('tariq', -4); }, next: 'END' }
         ]
       }
     },

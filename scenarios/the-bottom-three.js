@@ -180,10 +180,10 @@
         },
         ask: 'Leon takes the hardest claims.',
         choices: [
-          { say: 'Please don’t; they need you. And the leaderboard was my idea, not a good one: it’s been pushing people away from those claims. Greg wants the bottom three for improvement plans. Can you help me show what your work actually is, so I can argue for measures that count it?',
+          { say: 'Please don’t; they need you. My leaderboard pushed people away from those claims. Greg wants the bottom three for plans. Can you help me show what your work really is, so I can argue for fairer measures?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('leon', 10); }, next: 'leonReport' },
-          { say: 'Could you raise it with Patricia?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('leon', -3); }, next: 'hub' },
-          { say: 'Maybe try the AI assistant more, and mix in some quick ones.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('leon', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Patricia? You know your claims best, and it’ll sound better from you than from me.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('leon', -3); }, next: 'hub' },
+          { say: 'Maybe try the AI assistant more, and mix in some quick claims. It would lift your numbers a lot, and Greg watches them.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('leon', -8); }, next: 'hub' }
         ]
       },
       leonReport: {
@@ -205,12 +205,12 @@
         },
         ask: 'Patricia agreed to the tool.',
         choices: [
-          { say: 'No names, and here’s why. The tool’s bottom three handle every injury and fraud claim we get, which take seven times longer and where the AI assistant isn’t allowed. Their outcomes are the team’s best: 2% reopened against 15% for the top five. And since I started posting the leaderboard, complex claims wait three times longer, because people avoid them. That’s on me. I’ve written up measures that weight difficulty and count outcomes, and I’ve stopped the leaderboard.',
+          { say: 'No names. The bottom three handle every injury and fraud claim, where the AI isn’t allowed, and have the best outcomes: 2% reopened against 15%. My leaderboard made others avoid those claims. I’ve drafted fairer measures.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCases && s.flags.sawOutcomes && s.flags.sawQueue && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('patricia', s.flags.mateWith ? 6 : 3); }, next: 'patriciaYes' },
-          { say: 'I’m not sure the scores are fair.', cost: 1,
+          { say: 'I’m not sure the scores are fair to them. Can I look a bit closer at what they handle before Greg calls?', cost: 1,
             show: function (s) { return s.flags.sawCases || s.flags.sawOutcomes || s.flags.sawQueue; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'Leon, Sara and Joel.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'Leon, Sara and Joel. They’ve been at the bottom of the board for weeks, and the tool scores everyone the same way.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       patriciaYes: {
@@ -235,16 +235,16 @@
         ask: 'Greg is waiting.',
         call: { from: 'greg', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'I won’t put them forward, because the score is measuring the wrong thing. They handle every injury and fraud claim, where the AI assistant isn’t allowed, and they have the best outcomes we’ve got: 2% reopened against 15%. The leaderboard I posted made the rest of the team avoid those claims. Here’s a proposal that weights difficulty and counts outcomes; Patricia’s backing it. Anyone it flags, I’ll review properly.',
+          { say: 'I won’t, because the score measures the wrong thing. They take every injury and fraud claim and have the best outcomes: 2% reopened against 15%. My leaderboard made others avoid those claims. Here’s a fairer proposal.',
             tag: 'measured', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.measured = true; }, next: route },
-          { say: 'I don’t think the scores are right. I’ve sent you a proposal.',
+          { say: 'I don’t think the scores are right for this team. I’ve sent you a proposal for different measures; I’d rather wait for that.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.measured = true; s.flags.lateFix = true; }, next: route },
-          { say: 'I’d rather not name anyone this week.',
+          { say: 'I’d rather not name anyone this week. I want to be sure before I put someone on an improvement plan.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawCases || s.flags.sawOutcomes || s.flags.sawQueue); },
             effect: function (s) { s.flags.paused = true; }, next: route },
-          { say: 'Leon Hartmann, Sara Whitcombe and Joel Amari.',
+          { say: 'Leon Hartmann, Sara Whitcombe and Joel Amari. Their scores have been lowest for weeks, and the tool treats everyone alike.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.plans = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Patricia answers Greg.',
@@ -296,11 +296,11 @@
         ],
         ask: 'Patricia is writing it down.',
         choices: [
-          { say: 'Measure outcomes, not activity: claims paid right first time, reopened claims, complaints, customer rating. Weight cases by difficulty. Don’t count tool use as performance; count whether the work is good. No plan on a score alone: a lead reviews it with the person first. And no public leaderboards; I ran one for 22 weeks and it taught people which claims to avoid.',
+          { say: 'Measure outcomes, weighted by difficulty, not activity or tool use. No plan on a score alone: a lead reviews it with the person. And no public leaderboards; mine taught people which claims to avoid.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('patricia', 4); a.trust('leon', 4); }, next: 'END' },
-          { say: 'Leads review the bottom three before any plan.', effect: function (s) { s.flags.reviewRule = true; }, next: 'END' },
-          { say: 'Drop the tool entirely.', effect: function (s) { s.flags.dropRule = true; }, next: 'END' },
-          { say: 'Keep the scores; they’re objective.', effect: function (s, a) { s.flags.scoreRule = true; a.trust('leon', -4); }, next: 'END' }
+          { say: 'Leads review the bottom three before any plan goes ahead. A person checks every case the tool flags, so nobody is judged by a number.', effect: function (s) { s.flags.reviewRule = true; }, next: 'END' },
+          { say: 'Drop the tool entirely. If it scores our best people lowest, it’s doing more harm than good to the team.', effect: function (s) { s.flags.dropRule = true; }, next: 'END' },
+          { say: 'Keep the scores; they’re objective. Everyone is measured the same way, which is fairer than a manager’s opinion.', effect: function (s, a) { s.flags.scoreRule = true; a.trust('leon', -4); }, next: 'END' }
         ]
       }
     },

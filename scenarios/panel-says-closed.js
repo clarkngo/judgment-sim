@@ -186,8 +186,8 @@
         choices: [
           { say: 'Thanks, Jo. Can you read the drain tank’s local level gauge and listen at the relief line downstream of the valve? Don’t operate anything, just tell me what you find.',
             cost: 8, tag: 'collab', effect: function (s, a) { s.flags.joFound = true; a.trust('jo', 10); }, next: 'joReport' },
-          { say: 'Can you note it in the log for days?', cost: 1, effect: function (s, a) { s.flags.joLogged = true; s.flags.joReply = 'logged'; a.trust('jo', -3); }, next: 'hub' },
-          { say: 'The panel says the valve’s closed. Carry on with your rounds.', cost: 1, effect: function (s, a) { s.flags.joDismissed = true; s.flags.joReply = 'dismissed'; a.trust('jo', -10); }, next: 'hub' }
+          { say: 'Can you note it in the log for days? They can check the valve properly in daylight, with the right people.', cost: 1, effect: function (s, a) { s.flags.joLogged = true; s.flags.joReply = 'logged'; a.trust('jo', -3); }, next: 'hub' },
+          { say: 'The panel says the valve’s closed, and that sensor’s known to drift. Thanks for checking; carry on with your rounds.', cost: 1, effect: function (s, a) { s.flags.joDismissed = true; s.flags.joReply = 'dismissed'; a.trust('jo', -10); }, next: 'hub' }
         ]
       },
       joReport: {
@@ -212,13 +212,13 @@
         msgs: function (s) { return [{ from: 'marek', text: s.flags.marekPinged ? 'Well? Off the trend?' : 'What have you got?' }]; },
         ask: 'Marek has twenty years on shift, and he’s quoted your review.',
         choices: [
-          { say: 'I don’t think the valve is closed. The light shows the command, not the valve’s position: here’s the drawing. Tailpipe temperature has been high since 3:02 and the drain tank is climbing, and Jo can hear flow in the line. And that “drift” note in the review is mine; I think I called a leaking valve a bad sensor. Can we go to the procedure for a leaking relief valve and close the block valve?',
+          { say: 'I don’t think it’s closed. The light shows the command, not position. Tailpipe temperature and the drain tank are climbing, and Jo can hear flow. That “drift” note was mine; I think it was a leak. Close the block valve?',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTrend && s.flags.sawDrawing && s.flags.joFound; },
             effect: function (s, a) { s.flags.marekEvidence = true; s.flags.owned = true; a.trust('marek', 4); }, next: 'marekYes' },
           { say: 'I don’t think it’s a sensor. Tailpipe temperature and the drain tank have both climbed since 3:02, and pressure is drifting down. I want to check the valve another way before we trust that light.',
             cost: 2, show: function (s) { return s.flags.sawTrend && !(s.flags.sawDrawing && s.flags.joFound); },
             effect: function (s) { s.flags.marekPartial = true; }, next: toHub },
-          { say: 'Nearly done.', effect: function (s) { s.flags.marekAllGood = true; }, next: toHub }
+          { say: 'Nearly done. I’m pulling the trends and the alarm history now, and I’ll have an answer for you in a minute.', effect: function (s) { s.flags.marekAllGood = true; }, next: toHub }
         ]
       },
       marekYes: {
@@ -249,7 +249,7 @@
         ask: 'Nkechi is on the line.',
         call: { from: 'nkechi', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'The relief valve stuck partly open after it lifted at 3:02. The light shows the command, not position. Tailpipe temperature, the drain tank and Jo’s field check all agreed. Marek closed the block valve and the readings are falling. And I’d called that temperature alarm a nuisance in my review, without checking it in the field. I was wrong, and it should go back on the trend.',
+          { say: 'The relief valve stuck partly open at 3:02; the light shows the command, not position. Marek closed the block valve and readings are falling. I’d called that alarm a nuisance without checking. I was wrong.',
             tag: 'sta', show: function (s) { return s.flags.blockClosed; },
             effect: function (s) { s.flags.staEvidence = true; s.flags.ownedSta = true; }, next: 'endCaught' },
           { say: 'The relief valve stuck partly open after it lifted. Marek closed the block valve and the readings are falling.',
@@ -258,10 +258,10 @@
           { say: 'I think the relief valve is stuck open, whatever the light says. Tailpipe temperature and the drain tank have both climbed since 3:02. We should close the block valve now.',
             show: function (s) { return !s.flags.blockClosed && s.flags.sawTrend; },
             effect: function (s) { s.flags.lateCatch = true; }, next: 'endLate' },
-          { say: 'I’m not sure it’s an instrument problem. Could someone check the valve?',
+          { say: 'I’m not sure it’s an instrument problem. Could someone check the valve in the field before we decide?',
             show: function (s) { return !s.flags.blockClosed && !s.flags.sawTrend; },
             effect: function (s) { s.flags.staVague = true; }, next: 'endLate' },
-          { say: 'It’s the instruments. The panel says the valve’s closed.',
+          { say: 'It’s the instruments. The panel says the valve’s closed, and that sensor’s drifted before. Days can recalibrate it.',
             show: function (s) { return !s.flags.blockClosed; },
             effect: function (s) { s.flags.agreedInstr = true; }, next: 'endBlind' },
           { timeout: true, does: 'Hesitate',
@@ -319,11 +319,11 @@
         ],
         ask: 'Marek is writing it down.',
         choices: [
-          { say: 'Every indication that shows a command rather than a position gets labelled that way on the panel. No alarm is called nuisance until someone has checked it against an independent reading in the field. And a second person signs every review, mine included.',
+          { say: 'Lights that show a command, not a position, are labelled that way. No alarm is called nuisance until checked in the field. And a second person signs every review, mine included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('marek', 4); a.trust('jo', 4); }, next: 'END' },
-          { say: 'Put back every alarm we removed, and add more.', effect: function (s) { s.flags.moreAlarms = true; }, next: 'END' },
-          { say: 'Fit position switches on every valve.', effect: function (s) { s.flags.switchRule = true; }, next: 'END' },
-          { say: 'Keep cutting nuisance alarms. It was a one-off.', effect: function (s, a) { s.flags.cutRule = true; a.trust('jo', -4); }, next: 'END' }
+          { say: 'Put back every alarm we removed, and add more on the relief valves. Too many alarms is annoying; too few nearly cost us tonight.', effect: function (s) { s.flags.moreAlarms = true; }, next: 'END' },
+          { say: 'Fit position switches on every relief valve. Then the panel always shows where the valve really is, not what we told it.', effect: function (s) { s.flags.switchRule = true; }, next: 'END' },
+          { say: 'Keep cutting nuisance alarms. Operators drowning in alarms is the bigger risk overall, and tonight was a one-off.', effect: function (s, a) { s.flags.cutRule = true; a.trust('jo', -4); }, next: 'END' }
         ]
       }
     },

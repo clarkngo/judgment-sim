@@ -154,7 +154,7 @@
         choices: [
           { say: 'Which details would cost you most if they were wrong? And do you have a few contracts where you already know the right answers, so I can check against them?',
             cost: 1, tag: 'collab', effect: function (s, a) { s.flags.hannahCollab = true; s.flags.haveKnown = true; a.trust('hannah', 8); }, next: 'hannahYes' },
-          { say: 'Nothing much, just checking you’re okay for tomorrow.', effect: function (s) { s.flags.hannahVague = true; }, next: 'hub' }
+          { say: 'Nothing much, just checking you’re okay for tomorrow. Anything you need from me before the demo?', effect: function (s) { s.flags.hannahVague = true; }, next: 'hub' }
         ]
       },
       hannahYes: {
@@ -224,11 +224,11 @@
         msgs: function (s) { return [{ from: 'desmond', text: s.flags.desmondPinged ? 'So, biggest model?' : 'Hey. How’s ClauseCheck looking for tomorrow?' }]; },
         ask: 'Desmond wants the biggest model.',
         choices: [
-          { say: 'Bigger isn’t the fix. I set the temperature to 1.0 last week for nicer wording, and that’s why the dates wobble. At low temperature, asking for exact fields and the quoted clause, the standard model gets Hannah’s known contracts right every run, and the biggest model does no better at six times the cost.',
+          { say: 'Bigger isn’t the fix. I set temperature to 1.0 for nicer wording; that’s why dates wobble. At low temperature, with exact fields and quoted clauses, the standard model gets Hannah’s contracts right every run.',
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.fixed && s.flags.compared; }, effect: function (s, a) { s.flags.desmondEvidence = true; s.flags.ownedTemp = true; a.trust('desmond', 6); }, next: 'desmondYes' },
-          { say: 'The temperature was too high. I set it to 1.0 last week; I’m fixing it. I don’t think we need a bigger model.',
+          { say: 'The temperature was too high. I set it to 1.0 last week; I’m fixing it now. I don’t think we need a bigger model.',
             show: function (s) { return s.flags.sawSettings && !(s.flags.fixed && s.flags.compared); }, effect: function (s, a) { s.flags.desmondPartial = true; s.flags.ownedTemp = true; a.trust('desmond', 2); }, next: 'hub' },
-          { say: 'Sure, I’ll switch to the biggest model.', effect: function (s) { s.flags.desmondAgree = true; }, next: 'hub' }
+          { say: 'Sure, I’ll switch to the biggest model. It’s the most capable we have, so it should give one consistent answer.', effect: function (s) { s.flags.desmondAgree = true; }, next: 'hub' }
         ]
       },
       desmondYes: {
@@ -249,15 +249,15 @@
         ask: 'Your answer.',
         call: { from: 'desmond', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
-          { say: 'The standard model at low temperature, extracting exact fields with the clause quoted under each date, so Hannah’s team can confirm before acting. On her ten known contracts it gave the same answer every run and matched nine; the tenth says “not stated” because its schedule wasn’t uploaded, so we’ll upload schedules too.',
+          { say: 'The standard model at low temperature, with exact fields and the clause quoted under each date. On ten known contracts it was consistent and matched nine; the tenth lacked its schedule, so we’ll upload those too.',
             tag: 'reliable', show: function (s) { return s.flags.fixed && s.flags.checkedKnown && !s.flags.wentBig; }, effect: function (s, a) { s.flags.goReliable = true; a.trust('hannah', 8); a.trust('desmond', 4); }, next: route },
-          { say: 'Low temperature, exact fields, and the quoted clause. It gives the same answer every time now.',
+          { say: 'Low temperature, exact fields, and the quoted clause under each date. It gives the same answer every time now.',
             show: function (s) { return s.flags.fixed && !s.flags.checkedKnown; }, effect: function (s) { s.flags.goConsistent = true; }, next: route },
-          { say: 'The biggest model. It’s the most accurate.',
+          { say: 'The biggest model. It’s the most accurate one we have, and the extra cost is worth it for legal contracts.',
             show: function (s) { return s.flags.wentBig || (s.flags.desmondAgree && !s.flags.fixed); }, effect: function (s) { s.flags.goBig = true; }, next: route },
-          { say: 'The summaries as they are. They read really well.',
+          { say: 'The summaries as they are. They read really well, and Hannah’s team liked the wording in last week’s test.',
             show: function (s) { return !s.flags.fixed && !s.flags.wentBig; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
-          { say: 'Let’s leave ClauseCheck out of the demo until it’s fixed.',
+          { say: 'Let’s leave ClauseCheck out of the demo until it’s properly fixed. Better no demo than a wrong date.',
             show: function (s) { return !s.flags.goReliable; }, effect: function (s, a) { s.flags.pulled = true; a.trust('desmond', -4); }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Desmond: “Then we show what we’ve got.”', effect: function (s) { if (s.flags.wentBig || (s.flags.desmondAgree && !s.flags.fixed)) s.flags.goBig = true; else if (s.flags.fixed) s.flags.goConsistent = true; else s.flags.goAsIs = true; }, next: route }
         ]
@@ -317,11 +317,11 @@
         ],
         ask: 'Desmond is writing it down.',
         choices: [
-          { say: 'Low temperature for anything we extract; ask for exact fields and the quoted source; test on leases where we know the answers, run each more than once; and use the smallest model that passes. Anyone acting on a date checks the quoted clause first.',
+          { say: 'Low temperature, exact fields and the quoted source; test repeatedly on contracts with known answers; smallest model that passes. Anyone acting on a date checks the clause.',
             tag: 'rule', effect: function (s, a) { s.flags.rule = true; a.trust('desmond', 4); a.trust('hannah', 4); }, next: 'END' },
-          { say: 'Temperature zero, and we’re done.', effect: function (s) { s.flags.tempOnly = true; }, next: 'END' },
-          { say: 'Always use the biggest model.', effect: function (s) { s.flags.bigRule = true; }, next: 'END' },
-          { say: 'Same as ClauseCheck. It works now.', effect: function (s) { s.flags.sameRule = true; }, next: 'END' }
+          { say: 'Temperature zero, and we’re done. Same input, same output, every time, so nobody gets three different dates.', effect: function (s) { s.flags.tempOnly = true; }, next: 'END' },
+          { say: 'Always use the biggest model for anything legal. It’s the most accurate, and a wrong contract date costs us a year.', effect: function (s) { s.flags.bigRule = true; }, next: 'END' },
+          { say: 'Same as ClauseCheck. It works now, so we copy the settings across to the new tool and move on.', effect: function (s) { s.flags.sameRule = true; }, next: 'END' }
         ]
       }
     },

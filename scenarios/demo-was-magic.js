@@ -179,8 +179,8 @@
         choices: [
           { say: 'No, and that’s my fault: I hyped the demo. I tried it just now and it booked a chocolate emergency for next Tuesday. Can you help me work out which calls it could safely take, and what has to come to a person?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('joy', 10); }, next: 'joyReport' },
-          { say: 'Could you raise it with Simone?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('joy', -3); }, next: 'hub' },
-          { say: 'The demo handled everything. It’ll be fine.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('joy', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Simone? You run the desk and know the calls better than anyone; she’ll take it more seriously coming from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('joy', -3); }, next: 'hub' },
+          { say: 'The demo handled everything they threw at it, and the vendor says it learns from every call. It’ll pick up our calls quickly. It’ll be fine.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('joy', -8); }, next: 'hub' }
         ]
       },
       joyReport: {
@@ -202,12 +202,12 @@
         },
         ask: 'Simone loved the demo.',
         choices: [
-          { say: 'Not this contract. The demo ran on ten routine questions they chose. I tried real calls from last week: it booked a dog that ate chocolate for next Tuesday. The contract is two years with no exit, no way to reach a person, and they can use our callers’ recordings. I oversold it after the demo; that was me. I’ve written a counter-offer: a 60-day pilot on after-hours bookings, emergencies straight to the on-call line.',
+          { say: 'Not this contract. On our real calls it booked a chocolate-eating dog for next Tuesday. It’s two years, no exit, no route to a person, and they keep our recordings. I oversold it. I’ve drafted a 60-day pilot instead.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawScript && s.flags.sawTrial && s.flags.sawContract && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('simone', s.flags.mateWith ? 6 : 3); }, next: 'simoneYes' },
-          { say: 'I’m a bit worried about it.', cost: 1,
+          { say: 'I’m a bit worried about it. It didn’t do as well on a real call as in the demo, and I want to understand why before we commit to two years.', cost: 1,
             show: function (s) { return s.flags.sawScript || s.flags.sawTrial || s.flags.sawContract; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s all good. Sign.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s all good. You saw the demo yourself, the vendor has tested it at other clinics, and the discount ends today. Sign.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       simoneYes: {
@@ -232,16 +232,16 @@
         ask: 'Kyle is waiting.',
         call: { from: 'kyle', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'Not the two-year one. We tried it on real calls, and it booked an emergency for next Tuesday. We’d like a 60-day pilot on after-hours bookings only: emergencies and anyone who asks for a person go to our on-call line, no training on our recordings, monthly. If it works, we sign for longer.',
+          { say: 'Not the two-year one. On real calls it booked an emergency for next Tuesday. We’d like a 60-day pilot on after-hours bookings, emergencies to our on-call line, no training on our recordings. Then longer.',
             tag: 'pilot', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.pilot = true; }, next: route },
-          { say: 'Could we do a shorter trial first?',
+          { say: 'Could we do a shorter trial first, before we commit to two years? It would give us time to see how it really does.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.pilot = true; s.flags.lateFix = true; }, next: route },
-          { say: 'We’ve decided not to go ahead.',
+          { say: 'We’ve decided not to go ahead. It didn’t handle our real calls well enough, and we can’t risk it with emergencies.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawScript || s.flags.sawTrial || s.flags.sawContract); },
             effect: function (s) { s.flags.declined = true; }, next: route },
-          { say: 'Yes, send it over.',
+          { say: 'Yes, send it over. The demo was excellent, and we’re happy with the terms and the discount.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.signed = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Simone answers Kyle.',
@@ -293,11 +293,11 @@
         ],
         ask: 'Simone is writing it down.',
         choices: [
-          { say: 'A demo shows the best case. Before we buy, we try it on our own hard cases, not the vendor’s questions. We ask what it does when it’s wrong, how people reach a person, and what happens to our data. We start with a short pilot on low-risk work, and the people who do the job today decide what it can take.',
+          { say: 'A demo is the best case. We test on our own hard cases, ask what happens when it’s wrong and to our data, and start with a short pilot on low-risk work. The people who do the job decide what it takes.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('simone', 4); a.trust('joy', 4); }, next: 'END' },
-          { say: 'Always ask for a free trial.', effect: function (s) { s.flags.trialRule = true; }, next: 'END' },
-          { say: 'No AI on the phones.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'If the demo’s good, buy it.', effect: function (s, a) { s.flags.demoRule = true; a.trust('joy', -4); }, next: 'END' }
+          { say: 'Always ask for a free trial before we sign anything. If a vendor won’t let us try it first, that tells us something about how sure they are.', effect: function (s) { s.flags.trialRule = true; }, next: 'END' },
+          { say: 'No AI on the phones. Callers are often worried or upset about their pets, and they should always get a person who can hear that.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'If the demo’s good, buy it. A demo is the vendor showing us what it really does, and we saw it handle every question without a slip.', effect: function (s, a) { s.flags.demoRule = true; a.trust('joy', -4); }, next: 'END' }
         ]
       }
     },

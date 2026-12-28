@@ -149,9 +149,9 @@
         choices: [
           { say: 'The push says “approved” whenever the job completes, but my photo check completes jobs that need an adjuster too. I never told you “complete” could mean that. Can we fix it together: one message per outcome?',
             cost: 2, tag: 'collab', show: knows, effect: function (s, a) { s.flags.collab = true; a.trust('theo', 10); }, next: 'theoYes' },
-          { say: 'Your notification is telling people they’re approved when they’re not.',
+          { say: 'Your notification is telling people they’re approved when they’re not. We need it fixed before the newsletter.',
             show: knows, effect: function (s, a) { s.flags.accused = true; a.trust('theo', -12); }, next: 'theoHurt' },
-          { say: 'A member says the app told her she was approved when she wasn’t. Any idea?',
+          { say: 'A member says the app told her she was approved when she wasn’t. Any idea what’s happening?',
             show: function (s) { return !knows(s) && !s.flags.theoVague; }, effect: function (s) { s.flags.theoVague = true; }, next: 'theoShrug' }
         ]
       },
@@ -205,11 +205,11 @@
         msgs: [{ from: 'dee', text: 'Go ahead.' }],
         ask: 'Dee needs to know what to tell members.',
         choices: [
-          { say: 'Five pilot members were told “approved” for claims that are still waiting for an adjuster: claims 1042, 1057, 1063, 1071 and 1088. It’s our bug, not your adjusters. Could your team call those five today? We’ll send each a correction, and the message is fixed before anyone else gets it.',
+          { say: 'Five pilot members were told “approved” on claims still waiting for an adjuster: 1042, 1057, 1063, 1071 and 1088. Our bug, not your adjusters. Could you call them today? We’ll send corrections.',
             tag: 'honest', show: function (s) { return s.flags.sawTraces; }, effect: function (s, a) { s.flags.deeList = true; a.trust('dee', 14); }, next: 'deeYes' },
           { say: 'The app says “approved” whenever our processing finishes, even when an adjuster still has to review it. That’s our bug. I don’t know yet how many pilot members got it. I’ll have the list within the hour.',
             tag: 'honest', show: function (s) { return !s.flags.sawTraces && knows(s); }, effect: function (s, a) { s.flags.deeHonest = true; a.trust('dee', 6); }, next: 'hub' },
-          { say: 'It was a one-off display glitch. It won’t happen again.',
+          { say: 'It was a one-off display glitch in the app for one member. We’ve found it, and it won’t happen again.',
             effect: function (s, a) { s.flags.deeBluff = true; a.trust('dee', -6); }, next: 'hub' }
         ]
       },
@@ -232,11 +232,11 @@
             tag: 'go', show: function (s) { return s.flags.fixed && s.flags.retested; }, effect: function (s, a) { s.flags.goClean = true; a.trust('sofia', 8); }, next: route },
           { say: 'Go, with push notifications switched off. Members see the status in the app. Theo and I fix the message next week and test every outcome on a phone.',
             tag: 'go', show: function (s) { return s.flags.flagOff && !(s.flags.fixed && s.flags.retested); }, effect: function (s, a) { s.flags.goClean = true; a.trust('sofia', 4); }, next: route },
-          { say: 'Go. We fixed the notification this morning.',
+          { say: 'Go. We fixed the notification this morning, and the pilot members have been told.',
             show: function (s) { return s.flags.fixed && !s.flags.retested && !s.flags.flagOff; }, effect: function (s) { s.flags.goUntested = true; }, next: route },
-          { say: 'Go.',
+          { say: 'Go. Everything’s ready.',
             show: function (s) { return !s.flags.fixed && !s.flags.flagOff; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
-          { say: 'Hold the launch a week.',
+          { say: 'Hold the launch a week. I’d rather test everything again than risk 30,000 members.',
             effect: function (s, a) { s.flags.held = true; a.trust('sofia', -6); }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Sofia: “I’ll take that as a go.” She sends the newsletter.', effect: function (s, a) { s.flags.froze = true; if (s.flags.flagOff || (s.flags.fixed && s.flags.retested)) s.flags.goClean = true; else if (s.flags.fixed) s.flags.goUntested = true; else s.flags.goAsIs = true; a.trust('sofia', -4); }, next: route }
         ]
@@ -296,11 +296,11 @@
         ],
         ask: 'Sofia is writing it down.',
         choices: [
-          { say: 'Test the whole journey, not just each part: an end-to-end test for every outcome, run on a real phone before every release. And whoever adds a new outcome, like my “needs an adjuster”, tells whoever writes the messages. That one was mine.',
+          { say: 'Test the whole journey: every outcome, end to end, on a real phone. And whoever adds an outcome, like my “needs an adjuster”, tells whoever writes the messages. That was mine.',
             tag: 'system', effect: function (s, a) { s.flags.e2e = true; a.trust('sofia', 6); a.trust('theo', 6); }, next: 'END' },
-          { say: 'Add a test for this exact bug.', effect: function (s) { s.flags.narrow = true; }, next: 'END' },
-          { say: 'More unit tests for each part.', effect: function (s) { s.flags.units = true; }, next: 'END' },
-          { say: 'Theo should own testing the notifications.', effect: function (s, a) { s.flags.retroBlame = true; a.trust('theo', -20); a.trust('sofia', -4); }, next: 'END' }
+          { say: 'Add a test for this exact bug, so it can never come back. Every bug we fix gets its own test.', effect: function (s) { s.flags.narrow = true; }, next: 'END' },
+          { say: 'More unit tests for each part, so every piece is checked thoroughly before it’s merged.', effect: function (s) { s.flags.units = true; }, next: 'END' },
+          { say: 'Theo should own testing the notifications from now on. He built them, so he knows best what can go wrong.', effect: function (s, a) { s.flags.retroBlame = true; a.trust('theo', -20); a.trust('sofia', -4); }, next: 'END' }
         ]
       }
     },

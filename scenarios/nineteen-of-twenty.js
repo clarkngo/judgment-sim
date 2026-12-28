@@ -148,8 +148,8 @@
             cost: 2, tag: 'collab', show: function (s) { return s.flags.sawRepeat; }, effect: function (s, a) { s.flags.collab = true; a.trust('marcus', 8); }, next: 'marcus2' },
           { say: 'If the model ever writes rent as text, the job saves $0. Has that ever happened?',
             show: function (s) { return s.flags.readCode && !s.flags.sawRepeat && !s.flags.marcusWantsCase; }, effect: function (s, a) { s.flags.marcusWantsCase = true; a.trust('marcus', 1); }, next: 'marcusCase' },
-          { say: 'Your extraction is saving bad data.', show: function (s) { return s.flags.sawRepeat || s.flags.readCode; }, effect: function (s, a) { s.flags.accused = true; a.trust('marcus', -12); }, next: 'marcusHurt' },
-          { say: 'Nothing. Just checking we’re on track.', show: function (s) { return !s.flags.sawRepeat && !s.flags.readCode; }, effect: function (s, a) { a.trust('marcus', 1); }, next: 'hub' }
+          { say: 'Your extraction is saving bad data. I’ve seen a rent come through as zero, and it needs fixing before Monday.', show: function (s) { return s.flags.sawRepeat || s.flags.readCode; }, effect: function (s, a) { s.flags.accused = true; a.trust('marcus', -12); }, next: 'marcusHurt' },
+          { say: 'Nothing. Just checking we’re on track for Monday, and that you’re happy with how the tests have gone.', show: function (s) { return !s.flags.sawRepeat && !s.flags.readCode; }, effect: function (s, a) { a.trust('marcus', 1); }, next: 'hub' }
         ]
       },
       marcusCase: {
@@ -167,11 +167,11 @@
         msgs: [{ from: 'marcus', text: '…Huh. Okay, that’s real. Easy fix: I’ll wrap it in retries, three attempts. Ten minutes.' }],
         ask: 'Will retries catch it?',
         choices: [
-          { say: 'Retries won’t catch this one. The retry only wraps the API call, and “$1,850 per month” comes back fine. It goes wrong later, in the parse, and gets saved as $0. Can we check the output instead, and mark a lease “needs review” rather than saving zero?',
+          { say: 'Retries won’t catch it: the call succeeds, and “$1,850 per month” breaks later, in the parse, saved as $0. Can we check the output, and mark it “needs review” instead of zero?',
             cost: 2, tag: 'guard', show: function (s) { return s.flags.readCode; }, effect: function (s, a) { s.flags.planGuard = true; a.trust('marcus', 6); }, next: 'marcus3' },
-          { say: 'Before we add anything, can we look at where it actually fails?', cost: 10, show: function (s) { return !s.flags.readCode; }, effect: function (s) { s.flags.readCode = true; }, next: 'codeTogether' },
-          { say: 'Retries sound good. Go for it.', cost: 10, effect: function (s) { s.flags.retryFix = true; }, next: 'retried' },
-          { say: 'Let’s not change code on a Friday afternoon. I’ll ask Nadia to hold until Monday.', effect: function (s) { s.flags.planSlip = true; }, next: 'hub' }
+          { say: 'Before we add anything, can we look at where it actually fails? I’d rather understand the failure than guess at a fix.', cost: 10, show: function (s) { return !s.flags.readCode; }, effect: function (s) { s.flags.readCode = true; }, next: 'codeTogether' },
+          { say: 'Retries sound good. If a call fails, we try again, and it’s a well-known pattern; that should catch most of it. Go for it.', cost: 10, effect: function (s) { s.flags.retryFix = true; }, next: 'retried' },
+          { say: 'Let’s not change code on a Friday afternoon; that’s how things break. I’ll ask Nadia to hold until Monday.', effect: function (s) { s.flags.planSlip = true; }, next: 'hub' }
         ]
       },
       codeTogether: {
@@ -182,7 +182,7 @@
         ],
         choices: [
           { say: 'So instead: check the output, and if the rent isn’t a number, mark the lease “needs review” rather than saving zero?', cost: 2, tag: 'guard', effect: function (s, a) { s.flags.planGuard = true; a.trust('marcus', 6); }, next: 'marcus3' },
-          { say: 'Let’s not change code on a Friday afternoon. I’ll ask Nadia to hold until Monday.', effect: function (s) { s.flags.planSlip = true; }, next: 'hub' }
+          { say: 'Let’s not change code on a Friday afternoon; that’s how things break. I’ll ask Nadia to hold until Monday.', effect: function (s) { s.flags.planSlip = true; }, next: 'hub' }
         ]
       },
       retried: {
@@ -228,10 +228,10 @@
             effect: function (s, a) { s.flags.goPlan = true; s.flags.toldAt = s.t; a.trust('nadia', 10); }, next: 'nadiaGo' },
           { say: 'No-go. I ran one lease 20 times, and once it saved $0 rent without any error. I’d rather ship Monday with a check than today without one.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawRepeat && !(s.flags.guarded && s.flags.retested); }, effect: function (s) { s.flags.noGoAsked = true; s.flags.toldAt = s.t; }, next: 'nadiaSlip' },
-          { say: 'There might be a problem in the job’s error handling, but I haven’t seen it happen.',
+          { say: 'There might be a problem in the job’s error handling, but I haven’t seen it happen yet. I’d like more time.',
             show: function (s) { return s.flags.readCode && !s.flags.sawRepeat && !s.flags.anecdote; }, effect: function (s, a) { s.flags.anecdote = true; a.trust('nadia', -2); }, next: 'nadiaMight' },
           { say: 'Still checking one thing. You’ll have a yes or no by 3:45.', show: function (s) { return !s.flags.sawRepeat && !s.flags.headsUp; }, effect: function (s) { s.flags.headsUp = true; }, next: 'hub' },
-          { say: 'Go. Everything’s green.', show: function (s) { return !s.flags.claimedGo; }, effect: function (s, a) { s.flags.claimedGo = true; a.trust('nadia', 3); }, next: 'hub' },
+          { say: 'Go. Everything’s green: the tests pass, the checklist is done, and Cedar Row are ready for Monday.', show: function (s) { return !s.flags.claimedGo; }, effect: function (s, a) { s.flags.claimedGo = true; a.trust('nadia', 3); }, next: 'hub' },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Nadia: “Sounds like you’re still checking. A yes or a no by 3:45, then.” She drops off.', show: function (s) { return s.visits.nadia === 1 && !s.flags.sawRepeat && !s.flags.headsUp; }, effect: function (s) { s.flags.headsUp = true; }, next: 'hub' }
         ]
       },
@@ -256,7 +256,7 @@
         choices: [
           { say: 'Cedar Row has 1,200 leases. One in twenty is about 60 tenants with $0 rent, autopay skipped, and nothing in any log. Here’s the run.',
             cost: 2, tag: 'speakup', effect: function (s, a) { s.flags.slipAgreed = true; a.trust('nadia', s.flags.claimedGo ? 2 : 6); }, next: 'nadiaHold' },
-          { say: 'Fair. It’s one in twenty. Let’s ship.', effect: function (s, a) { s.flags.claimedGo = true; s.flags.folded = true; a.trust('nadia', 2); }, next: 'hub' }
+          { say: 'Fair. It’s one in twenty, and they can correct it as they find it. Let’s ship and fix it next sprint.', effect: function (s, a) { s.flags.claimedGo = true; s.flags.folded = true; a.trust('nadia', 2); }, next: 'hub' }
         ]
       },
       nadiaHold: {
@@ -344,8 +344,8 @@
           { say: 'We found that about 1 lease in 20 would have been saved with $0 rent and no error. We held the release to add a check and test it. Here’s the run that showed it.', tag: 'honest', show: function (s) { return s.flags.outcome === 'slip'; }, effect: function (s, a) { s.flags.owenHonest = true; a.trust('owen', 10); }, next: 'retro' },
           { say: 'We added a check on Friday without testing it, and it’s stricter than it should be. We’re fixing it today, and nothing was saved wrong.', tag: 'honest', show: function (s) { return s.flags.outcome === 'untested'; }, effect: function (s, a) { s.flags.owenHonest = true; a.trust('owen', 6); }, next: 'retro' },
           { say: 'About 1 lease in 20 was saved with $0 rent when the model wrote the rent in words. Here’s the list of all 61. We’re correcting them today and adding a check.', tag: 'honest', show: function (s) { return s.flags.outcome === 'zero'; }, effect: function (s, a) { s.flags.owenHonest = true; a.trust('owen', 8); }, next: 'retro' },
-          { say: 'Tell them it was a minor technical issue, now resolved.', effect: function (s, a) { s.flags.owenVague = true; a.trust('owen', -4); }, next: 'retro' },
-          { say: 'AI models are unpredictable. Every vendor has this.', effect: function (s, a) { s.flags.blamedModelToCustomer = true; a.trust('owen', -10); }, next: 'retro' }
+          { say: 'Tell them it was a minor technical issue, now resolved. They don’t need the details, just that it’s fixed.', effect: function (s, a) { s.flags.owenVague = true; a.trust('owen', -4); }, next: 'retro' },
+          { say: 'AI models are unpredictable, and every vendor has this. What matters is that we caught it and fixed it.', effect: function (s, a) { s.flags.blamedModelToCustomer = true; a.trust('owen', -10); }, next: 'retro' }
         ]
       },
 
@@ -359,8 +359,8 @@
         choices: [
           { say: 'Our tests replayed recorded answers, so they could never see a 1-in-20. I knew that and didn’t say so. From now on we run real leases many times before a release, and the job fails loudly instead of saving zero.',
             tag: 'owns', effect: function (s, a) { s.flags.owned = true; a.trust('nadia', 6); a.trust('marcus', 8); }, next: 'END' },
-          { say: 'Marcus’s extraction only got five test runs.', effect: function (s, a) { s.flags.blamedMarcus = true; a.trust('marcus', -30); a.trust('nadia', -6); }, next: 'END' },
-          { say: 'LLMs are nondeterministic. You can’t really test for this.', effect: function (s, a) { s.flags.blamedAI = true; a.trust('nadia', -8); }, next: 'END' }
+          { say: 'Marcus’s extraction only got five test runs before release. More runs would have caught it, so that’s what we change.', effect: function (s, a) { s.flags.blamedMarcus = true; a.trust('marcus', -30); a.trust('nadia', -6); }, next: 'END' },
+          { say: 'LLMs are nondeterministic. You can’t really test for a one-in-twenty, so we monitor in production and fix them as they come up.', effect: function (s, a) { s.flags.blamedAI = true; a.trust('nadia', -8); }, next: 'END' }
         ]
       }
     },

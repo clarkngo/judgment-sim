@@ -178,8 +178,8 @@
         choices: [
           { say: 'There isn’t one yet, and the wording is my doing: I told them “of course we can certify them” on the sales call. Can you help me design a short assessment that meets policy and still gets them certified by June?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('farah', 10); }, next: 'farahReport' },
-          { say: 'Could you raise it with Owen?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('farah', -3); }, next: 'hub' },
-          { say: 'It’s just wording. Completion is competence, really.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('farah', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Owen? You own the policy, and he’ll take it more seriously from you than from me. I’m too close to the sale.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('farah', -3); }, next: 'hub' },
+          { say: 'It’s just wording. If they finish a course this practical, they’ve shown they can do it. Completion is competence, really, and Harlow will be happy.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('farah', -8); }, next: 'hub' }
         ]
       },
       farahReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Owen needs this contract.',
         choices: [
-          { say: 'We can sign today, with one change. Clause 4.2 promises a certificate verifying competence, but the course has no assessment, and policy only allows that wording if competence is assessed. That promise came from me on the sales call. Harlow actually needs proof for their insurer. So: a 30-minute task on their real route notes, a rubric their supervisors review, participation certificates for everyone and competence certificates for those who pass, both by June.',
+          { say: 'We can sign today with one change. Clause 4.2 promises competence, but there’s no assessment, so policy won’t allow it; that promise was mine. A 30-minute task on real route notes fixes it, with two certificates by June.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawContract && s.flags.sawAssess && s.flags.sawNeed && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('owen', s.flags.mateWith ? 6 : 3); }, next: 'owenYes' },
-          { say: 'I’m worried about the certificate wording.', cost: 1,
+          { say: 'I’m worried about the certificate wording in the contract. Can we take another look before Harlow signs?', cost: 1,
             show: function (s) { return s.flags.sawContract || s.flags.sawAssess || s.flags.sawNeed; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'We’re good to sign.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'We’re good to sign. The course is ready, everyone who finishes gets a certificate, and Harlow’s been waiting long enough.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       owenYes: {
@@ -230,16 +230,16 @@
         ],
         ask: 'Diane is waiting.',
         choices: [
-          { say: 'Better than that, but I need to correct what I said on the sales call. Attending alone can only earn a participation certificate. For a certificate of competence your insurer can rely on, each dispatcher does a 30-minute task on real route notes, with a rubric your supervisors review. Everyone gets participation; those who pass get competence, both by June. It needs one change to clause 4.2.',
+          { say: 'Better, but I need to correct what I said on the call. Attending earns participation. For competence your insurer can rely on, each dispatcher does a 30-minute task your supervisors review. Both by June.',
             tag: 'proves', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.proves = true; }, next: route },
-          { say: 'Yes, with a short assessment added, so the certificate can say “competent”.',
+          { say: 'Yes, with a short assessment added on real work, so the certificate can honestly say “competent”.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.proves = true; s.flags.lateFix = true; }, next: route },
-          { say: 'I’m afraid we can’t certify competence.',
+          { say: 'I’m afraid we can’t certify competence. Our policy doesn’t allow it for this course, so it would have to be a completion certificate.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawContract || s.flags.sawAssess || s.flags.sawNeed); },
             effect: function (s) { s.flags.refused = true; }, next: route },
-          { say: 'Yes, all 200 certified by June.',
+          { say: 'Yes, all 200 certified by June. The course is ready, and everyone who finishes will get their certificate.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.signed = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Owen answers Diane.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Owen is writing it down.',
         choices: [
-          { say: 'We only promise a credential an assessment can prove. Tasks come from the partner’s real work, with their supervisors reviewing the rubric. Participation and competence are separate certificates. And anything said on a sales call about credentials is checked with Farah before it goes in a contract, mine included.',
+          { say: 'We only promise what an assessment can prove, using the partner’s real work. Participation and competence are separate certificates. And credential promises from sales calls go past Farah first, mine included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('owen', 4); a.trust('farah', 4); }, next: 'END' },
-          { say: 'Farah reviews every partner contract.', effect: function (s) { s.flags.reviewRule = true; }, next: 'END' },
-          { say: 'Never offer certificates to partners.', effect: function (s) { s.flags.noCertRule = true; }, next: 'END' },
-          { say: 'Completion certificates can say whatever the partner needs.', effect: function (s, a) { s.flags.anyRule = true; a.trust('farah', -4); }, next: 'END' }
+          { say: 'Farah reviews every partner contract before it’s signed. She knows the policy, and one check at the end catches everything.', effect: function (s) { s.flags.reviewRule = true; }, next: 'END' },
+          { say: 'Never offer certificates to partners. It’s not worth the risk; we sell the training and let them recognise it how they like.', effect: function (s) { s.flags.noCertRule = true; }, next: 'END' },
+          { say: 'Completion certificates can say whatever the partner needs. They’re only completion certificates, after all.', effect: function (s, a) { s.flags.anyRule = true; a.trust('farah', -4); }, next: 'END' }
         ]
       }
     },

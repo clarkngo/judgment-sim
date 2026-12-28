@@ -178,7 +178,7 @@
         choices: [
           { say: 'If it’s trapped, why does it build back to exactly 1,400 after every bleed? And the plan says a pass means no build-up.', cost: 1,
             show: function (s) { return s.flags.sawTest; }, effect: function (s, a) { s.flags.bramAsked = true; a.trust('bram', -3); }, next: 'bramPause' },
-          { say: 'Okay. Thanks, Bram.', effect: function (s, a) { s.flags.bramAccepted = true; a.trust('bram', 2); }, next: toHub }
+          { say: 'Okay. You’ve run more of these than I have, and trapped pressure would explain it. Thanks, Bram.', effect: function (s, a) { s.flags.bramAccepted = true; a.trust('bram', 2); }, next: toHub }
         ]
       },
       bramPause: {
@@ -200,8 +200,8 @@
         choices: [
           { say: 'You’re not wrong. The alarm fired twice in the same window, and I’d shelved it. Will you come to Lena with me, with your printout? The pits gaining is the clearest thing we have.', cost: 2, tag: 'collab',
             effect: function (s, a) { s.flags.selaWith = true; s.flags.sawPits = true; a.trust('sela', 10); }, next: 'hub' },
-          { say: 'Could you tell Lena yourself?', cost: 1, effect: function (s, a) { s.flags.selaAlone = true; s.flags.sawPits = true; s.flags.selaReply = 'alone'; a.trust('sela', -3); }, next: 'hub' },
-          { say: 'The crew say the test passed. That alarm does go off a lot.', cost: 1, effect: function (s, a) { s.flags.selaDismissed = true; s.flags.selaReply = 'dismissed'; a.trust('sela', -10); }, next: 'hub' }
+          { say: 'Could you tell Lena yourself? It’s your printout and your reading, and she’ll take it more seriously from the mud logger.', cost: 1, effect: function (s, a) { s.flags.selaAlone = true; s.flags.sawPits = true; s.flags.selaReply = 'alone'; a.trust('sela', -3); }, next: 'hub' },
+          { say: 'The crew say the test passed, and they’ve done hundreds. That alarm does go off a lot; it might be nothing again.', cost: 1, effect: function (s, a) { s.flags.selaDismissed = true; s.flags.selaReply = 'dismissed'; a.trust('sela', -10); }, next: 'hub' }
         ]
       },
 
@@ -215,12 +215,12 @@
         },
         ask: 'Lena owns the decision, and onshore want a yes.',
         choices: [
-          { say: 'I don’t think the test passed. Drill pipe pressure built back to 1,400 after both bleeds while the kill line read zero; the plan says a pass is no build-up. The pits gained 15 barrels with nothing pumping, and the flow mismatch alarm fired twice. I shelved that alarm last week and it’s back on now. Can we hold, repeat the test properly, and get onshore to look before we displace?',
+          { say: 'I don’t think it passed. Drill pipe built back to 1,400 after both bleeds; the pits gained 15 barrels with nothing pumping; the alarm I shelved fired twice. It’s back on. Can we repeat the test before we displace?',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTest && s.flags.sawAlarm && s.flags.sawPits; },
             effect: function (s, a) { s.flags.lenaEvidence = true; s.flags.owned = true; a.trust('lena', s.flags.selaWith ? 6 : 2); }, next: 'lenaYes' },
-          { say: 'I’m not sure the test passed. The readings don’t look right to me. Can I have a few more minutes?', cost: 1,
+          { say: 'I’m not sure the test passed. The readings don’t look right to me, but I can’t say why yet. Can I have a few more minutes?', cost: 1,
             show: function (s) { return s.flags.sawTest || s.flags.sawAlarm || s.flags.sawPits; }, effect: function (s) { s.flags.lenaPartial = true; }, next: toHub },
-          { say: 'All clear, as far as I can see.', effect: function (s) { s.flags.lenaAllGood = true; }, next: toHub }
+          { say: 'All clear, as far as I can see. The crew are happy with the test, and the pressures settled where they’d expect.', effect: function (s) { s.flags.lenaAllGood = true; }, next: toHub }
         ]
       },
       lenaYes: {
@@ -248,16 +248,16 @@
         ask: 'Hiro owns the well plan.',
         call: { from: 'hiro', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'It didn’t pass by the plan’s definition. Drill pipe built back to 1,400 after both bleeds; the kill line read zero, and they should agree. The pits gained 15 barrels with nothing pumping, and the flow mismatch alarm fired twice. I’d shelved that alarm with no expiry; it’s back on. We’d like to repeat the test on the kill line, with you watching, before any displacement.',
+          { say: 'It didn’t pass by the plan’s definition. Drill pipe built back to 1,400 while the kill line read zero, the pits gained 15 barrels, and the alarm I’d shelved fired twice. We’d like to repeat it with you watching.',
             tag: 'hiro', show: function (s) { return s.flags.lenaEvidence; },
             effect: function (s) { s.flags.held = true; s.flags.hiroEvidence = true; s.flags.ownedHiro = true; }, next: route },
           { say: 'I don’t think it passed. Drill pipe built back to 1,400 after both bleeds while the kill line read zero. They should match. I’d repeat it before we displace.',
             show: function (s) { return s.flags.sawTest && !s.flags.lenaEvidence; },
             effect: function (s) { s.flags.held = true; s.flags.hiroEvidence = true; s.flags.lateStop = true; }, next: route },
-          { say: 'Something doesn’t feel right. Could we wait?',
+          { say: 'Something doesn’t feel right about the test, and I’d rather lose an hour than be wrong. Could we wait before displacing?',
             show: function (s) { return !s.flags.sawTest && !s.flags.lenaEvidence; },
             effect: function (s) { s.flags.hiroVague = true; }, next: route },
-          { say: 'The crew agreed it passed. We’re ready.',
+          { say: 'The crew agreed it passed, Bram signed it off, and the alarm’s back on as a precaution. We’re ready to displace.',
             show: function (s) { return !s.flags.lenaEvidence; },
             effect: function (s) { s.flags.agreedPass = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Someone else answers Hiro.',
@@ -314,11 +314,11 @@
         ],
         ask: 'Lena is writing it down.',
         choices: [
-          { say: 'Every shelved alarm has a named owner, a reason and an expiry, and comes back on its own. Alarms that protect a well operation are unshelved for it, like an inflow test or displacement. And any alarm that fires while shelved gets reviewed that shift, by someone other than whoever shelved it.',
+          { say: 'Every shelved alarm has an owner, a reason and an expiry. Alarms that protect an operation are unshelved for it. And one that fires while shelved is reviewed that shift, by someone else.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('lena', 4); a.trust('sela', 4); }, next: 'END' },
-          { say: 'Ban shelving. Every alarm sounds, always.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'Let the toolpusher decide which alarms are nuisance.', effect: function (s, a) { s.flags.crewRule = true; a.trust('sela', -4); }, next: 'END' },
-          { say: 'Widen the alarm limits so it fires less.', effect: function (s) { s.flags.widenRule = true; }, next: 'END' }
+          { say: 'Ban shelving. Every alarm sounds, always. If an alarm is a nuisance, we fix the alarm, not silence it.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'Let the toolpusher decide which alarms are nuisance. They know the rig and the crew best, and they’re on the floor.', effect: function (s, a) { s.flags.crewRule = true; a.trust('sela', -4); }, next: 'END' },
+          { say: 'Widen the alarm limits so it fires less during transfers. Fewer false alarms means people take the real ones seriously.', effect: function (s) { s.flags.widenRule = true; }, next: 'END' }
         ]
       }
     },

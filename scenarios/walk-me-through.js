@@ -131,7 +131,7 @@
         choices: [
           { say: 'Then let’s find those bits together. Walk me through it decision by decision, and we’ll write down anything neither of us can defend.',
             cost: 2, tag: 'collab', effect: function (s, a) { s.flags.paired = true; a.trust('leo', 8); }, next: 'leoWalk' },
-          { say: 'Did you actually read what it wrote?',
+          { say: 'Did you actually read what it wrote? I need to know how much of it you understand before Monday.',
             effect: function (s, a) { s.flags.paired = true; s.flags.accused = true; a.trust('leo', -10); }, next: 'leoHurt' }
         ]
       },
@@ -189,15 +189,15 @@
         },
         ask: 'Imani is playing Ruth.',
         choices: [
-          { say: 'Until today it recorded that month as $0, which raised a “revenue gap” flag. In our 40 sample applications, 9 of 12 phone-photo uploads were flagged and none of the PDFs. Now the month is marked unreadable and the officer asks for that page. Here’s the before and after.',
+          { say: 'It recorded that month as $0, raising a false “revenue gap”: 9 of 12 phone-photo uploads in our sample, no PDFs. Now it’s marked unreadable and the officer asks for the page. Here’s before and after.',
             tag: 'defend', show: function (s) { return s.flags.fixed && s.flags.sawData; }, effect: function (s, a) { s.flags.explained = true; a.trust('imani', 10); }, next: 'dryrun2' },
           { say: 'Until today it recorded that month as $0, which could raise a false “revenue gap” flag. Now the month is marked unreadable and the officer asks for that page.',
             tag: 'defend', show: function (s) { return s.flags.fixed && !s.flags.sawData; }, effect: function (s, a) { s.flags.explained = true; a.trust('imani', 6); }, next: 'dryrun2' },
           { say: 'Right now it records that month as $0, which can raise a false “revenue gap” flag. That’s wrong, and we’ll change it before Monday.',
             show: function (s) { return knows(s) && !s.flags.fixed; }, effect: function (s, a) { s.flags.admitted = true; a.trust('imani', 3); }, next: 'dryrun2' },
-          { say: 'It handles missing pages gracefully, with a sensible default.',
+          { say: 'It handles missing pages gracefully, with a sensible default, so the job never fails on a bad upload.',
             show: function (s) { return !knows(s); }, effect: function (s, a) { s.flags.bluffed = true; a.trust('imani', -6); }, next: 'dryrun2' },
-          { say: 'Leo should take that one. It’s his code.',
+          { say: 'Leo should take that one. It’s his code, and he’ll explain it better than I can.',
             effect: function (s, a) { s.flags.pushedToLeo = true; a.trust('leo', -10); a.trust('imani', -4); }, next: 'dryrun2' }
         ]
       },
@@ -215,12 +215,12 @@
         },
         ask: 'Imani is suggesting the answer for question 3.',
         choices: [
-          { say: 'I’d rather say it plainly. Leo wrote most of it with an AI assistant, and I approved it after a skim, which wasn’t enough. Since then we’ve walked through every decision together and changed the one we couldn’t defend. That’s a better answer than “standard review”.',
+          { say: 'I’d rather say it plainly. Leo wrote most of it with AI, and I approved it after a skim. Since then we’ve walked through every decision and changed the one we couldn’t defend.',
             tag: 'honest', show: function (s) { return s.flags.paired && !s.flags.accused; }, effect: function (s, a) { s.flags.honest = true; a.trust('imani', 4); a.trust('leo', 6); }, next: route },
           { say: 'I’d rather say it plainly. Most of it was written with an AI assistant, and I approved it after a skim, which wasn’t enough. Before Monday we’ll go through every decision in it and be able to explain each one.',
             tag: 'honest', show: function (s) { return !s.flags.paired || s.flags.accused; }, effect: function (s, a) { s.flags.honest = true; a.trust('imani', 2); }, next: route },
-          { say: 'Okay. Standard code review.', effect: function (s) { s.flags.hid = true; }, next: route },
-          { say: 'We should say Leo used AI to write it, and I just approved it.', effect: function (s, a) { s.flags.blamedLeo = true; a.trust('leo', -15); a.trust('imani', -4); }, next: route }
+          { say: 'Okay. Standard code review: the tests passed, a senior engineer approved it, and it went through like any other change.', effect: function (s) { s.flags.hid = true; }, next: route },
+          { say: 'We should say Leo used AI to write it, and I just approved it. That’s the honest answer, and Ruth will respect it.', effect: function (s, a) { s.flags.blamedLeo = true; a.trust('leo', -15); a.trust('imani', -4); }, next: route }
         ]
       },
 
@@ -276,8 +276,8 @@
         choices: [
           { say: 'Yes, with a rule we didn’t have: whoever merges code can explain every decision in it, and anything that affects applicants is tested across upload types before it ships.',
             tag: 'rule', effect: function (s, a) { s.flags.rule = true; a.trust('ruth', 6); a.trust('imani', 4); }, next: 'END' },
-          { say: 'No. We’ve stopped using them on this project.', effect: function (s) { s.flags.banned = true; }, next: 'END' },
-          { say: 'Yes, the same way. It’s much faster, and the tests passed.', effect: function (s, a) { s.flags.same = true; a.trust('ruth', -6); }, next: 'END' },
+          { say: 'No. We’ve stopped using them on this project until we’re sure we can review what they write.', effect: function (s) { s.flags.banned = true; }, next: 'END' },
+          { say: 'Yes, the same way. It’s much faster, the tests passed, and we fixed the one thing we found.', effect: function (s, a) { s.flags.same = true; a.trust('ruth', -6); }, next: 'END' },
           { timeout: true, does: 'Freeze', line: 'You take too long. Ruth writes something down: “I’ll put that down as not sure.”', effect: function (s, a) { s.flags.froze = true; a.trust('ruth', -4); }, next: 'END' }
         ]
       }

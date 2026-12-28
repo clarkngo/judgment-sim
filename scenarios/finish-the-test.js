@@ -178,8 +178,8 @@
             show: function (s) { return s.flags.sawTrend; }, effect: function (s, a) { s.flags.anaWith = true; s.flags.anaReply = 'with'; a.trust('ana', 10); }, next: 'hub' },
           { say: 'Thank you. I’ll pull the trend now. If it shows that, will you come with me to Dimitri?', cost: 2, tag: 'collab',
             show: function (s) { return !s.flags.sawTrend; }, effect: function (s, a) { s.flags.anaWith = true; s.flags.anaReply = 'with'; a.trust('ana', 8); }, next: 'hub' },
-          { say: 'Could you tell him yourself?', cost: 1, effect: function (s, a) { s.flags.anaAlone = true; s.flags.anaReply = 'alone'; a.trust('ana', -3); }, next: 'hub' },
-          { say: 'Dimitri’s run this a dozen times. I’m sure it’s fine.', cost: 1, effect: function (s, a) { s.flags.anaDismissed = true; s.flags.anaReply = 'dismissed'; a.trust('ana', -10); }, next: 'hub' }
+          { say: 'Could you tell him yourself? You’ve twelve years on this plant, and he’ll listen to you more than to me.', cost: 1, effect: function (s, a) { s.flags.anaAlone = true; s.flags.anaReply = 'alone'; a.trust('ana', -3); }, next: 'hub' },
+          { say: 'Dimitri’s run this a dozen times on paper, and power usually settles. I’m sure it’s fine, but keep watching it.', cost: 1, effect: function (s, a) { s.flags.anaDismissed = true; s.flags.anaReply = 'dismissed'; a.trust('ana', -10); }, next: 'hub' }
         ]
       },
 
@@ -193,12 +193,12 @@
         },
         ask: 'Dimitri’s manager asked him personally to finish this tonight.',
         choices: [
-          { say: 'Not tonight, I think. Power drifted below the test level during the delays and it’s wandering; here’s the trend. The procedure assumes steady power at the test level, and the checklist box was ticked at 2:10. There’s no approved change for the bypass, and that’s the duty manager’s call, not ours. Part of this is on me: I meant to add a hold point for power and didn’t. Let’s ring the duty manager and run it next week with the hold point in.',
+          { say: 'Not tonight. Power has drifted below the test level; here’s the trend. The bypass has no approved change, and that’s the duty manager’s call. And I meant to add a hold point for power and didn’t. Let’s ring her.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTrend && s.flags.sawMoc; },
             effect: function (s, a) { s.flags.dimEvidence = true; s.flags.owned = true; a.trust('dimitri', s.flags.anaWith ? 4 : -2); }, next: 'dimitriYes' },
-          { say: 'I’m not happy about the bypass yet. Give me a few more minutes.', cost: 1, show: function (s) { return s.flags.sawTrend || s.flags.sawMoc || s.flags.sawProc; },
+          { say: 'I’m not happy about the bypass yet, and I can’t put my finger on why. Give me a few more minutes before we go.', cost: 1, show: function (s) { return s.flags.sawTrend || s.flags.sawMoc || s.flags.sawProc; },
             effect: function (s) { s.flags.dimPartial = true; }, next: toHub },
-          { say: 'Nearly there.', effect: function (s) { s.flags.dimAllGood = true; }, next: toHub }
+          { say: 'Nearly there. I’m going through the plant conditions and the bypass paperwork, and I’ll have an answer before 10:30.', effect: function (s) { s.flags.dimAllGood = true; }, next: toHub }
         ]
       },
       dimitriYes: {
@@ -228,13 +228,13 @@
           { say: 'Not set, and I don’t think we should go tonight. There’s no approved change for the bypass, and the plant is outside what the test assumes. Let’s get the duty manager now and propose next week, with a hold point for power.',
             show: function (s) { return s.flags.sawTrend && !s.flags.dimEvidence; }, effect: function (s) { s.flags.goDuty = true; }, next: 'duty' },
           { does: 'Make the case to Colm', show: function (s) { return s.flags.dimEvidence; }, effect: function (s) { s.flags.goDuty = true; }, next: 'duty' },
-          { say: 'Something doesn’t feel right. Can we ask the duty manager?',
+          { say: 'Something doesn’t feel right about tonight. Can we ask the duty manager before we go any further?',
             show: function (s) { return !s.flags.sawTrend; }, effect: function (s) { s.flags.goDutyWeak = true; }, next: 'duty' },
-          { say: 'No. I’m not setting it.', show: function (s) { return !s.flags.dimEvidence; },
+          { say: 'No. I’m not setting it. A bypass on a reactor trip isn’t something I’ll do on a verbal ask.', show: function (s) { return !s.flags.dimEvidence; },
             effect: function (s, a) { s.flags.refused = true; a.trust('dimitri', -8); }, next: 'endRefused' },
-          { say: 'Let’s get the duty manager to approve the bypass so we can go.', show: function (s) { return !s.flags.dimEvidence; },
+          { say: 'Let’s get the duty manager to approve the bypass properly, so it’s on record and we can go tonight.', show: function (s) { return !s.flags.dimEvidence; },
             effect: function (s) { s.flags.askApprove = true; }, next: 'duty' },
-          { say: 'It’s set. We’ll watch the screen closely.', show: function (s) { return !s.flags.dimEvidence; },
+          { say: 'It’s set. We’ll watch the screen closely, and if anything moves we take it off and trip manually.', show: function (s) { return !s.flags.dimEvidence; },
             effect: function (s, a) { s.flags.quiet = true; a.trust('dimitri', 4); }, next: 'endQuiet' }
         ]
       },
@@ -250,16 +250,16 @@
         ask: 'Colm owns this decision.',
         call: { from: 'colm', kind: 'voice', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
-          { say: 'Power drifted below the test level during the delays and hasn’t settled, so the plant is outside what the procedure assumes. There’s no approved change for the bypass. And the procedure has no hold point for power: I helped write it, I meant to add one, and I didn’t. We’d like to run it next week with the hold point in. It’s your call.',
+          { say: 'Power has drifted below the test level, so the plant is outside the procedure’s assumptions, and the bypass has no approved change. I meant to add a power hold point and didn’t. We’d like next week. Your call.',
             tag: 'duty', show: function (s) { return s.flags.sawTrend && !s.flags.askApprove; },
             effect: function (s) { s.flags.dutyEvidence = true; s.flags.ownedHold = true; s.flags.owned = true; }, next: 'endResched' },
           { say: 'Power is below what the procedure assumes, and the bypass has no approved change. We’d like to reschedule.',
             show: function (s) { return s.flags.sawTrend && !s.flags.askApprove; },
             effect: function (s) { s.flags.dutyEvidence = true; }, next: 'endResched' },
-          { say: 'It just doesn’t feel right. Could we postpone?',
+          { say: 'It just doesn’t feel right tonight. We’ve had delays and we’re tired. Could we postpone to next week?',
             show: function (s) { return !s.flags.sawTrend && !s.flags.askApprove; },
             effect: function (s) { s.flags.dutyVague = true; }, next: 'endRefused' },
-          { say: 'Yes. Dimitri says it’s routine, and the window closes at 11.',
+          { say: 'Yes. Dimitri says it’s routine, he’s run it many times, and the window closes at 11. We’d like to go.',
             show: function (s) { return !!s.flags.askApprove; }, effect: function (s) { s.flags.approvedBlind = true; }, next: 'endBlind' },
           { say: 'Actually, before you answer: power is below what the procedure assumes, and there’s no approved change. I don’t think we should bypass it tonight.',
             show: function (s) { return s.flags.askApprove && s.flags.sawTrend; },
@@ -327,11 +327,11 @@
         ],
         ask: 'Dimitri is writing it down.',
         choices: [
-          { say: 'A hold point for each condition the test assumes, checked and signed right before the step that depends on it. No bypass of a protective trip without an approved change and the duty manager’s sign-off. And anyone on shift can stop the test if the plant is outside its assumptions.',
+          { say: 'A signed hold point for each condition the test assumes. No trip bypass without an approved change and the duty manager. And anyone on shift can stop the test if the plant is outside its assumptions.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('dimitri', 4); a.trust('ana', 4); }, next: 'END' },
-          { say: 'No bypasses of anything, ever.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'Only run tests on the day shift.', effect: function (s) { s.flags.dayRule = true; }, next: 'END' },
-          { say: 'Leave it to the shift supervisor’s experience.', effect: function (s, a) { s.flags.trustRule = true; a.trust('ana', -4); }, next: 'END' }
+          { say: 'No bypasses of anything, ever. Protection is there for a reason, and the safest rule is the simplest one.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'Only run tests on the day shift, when people are fresh and the engineers are on site.', effect: function (s) { s.flags.dayRule = true; }, next: 'END' },
+          { say: 'Leave it to the shift supervisor’s experience. They know the plant best, and a checklist can’t cover everything.', effect: function (s, a) { s.flags.trustRule = true; a.trust('ana', -4); }, next: 'END' }
         ]
       }
     },
