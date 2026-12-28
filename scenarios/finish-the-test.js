@@ -178,8 +178,8 @@
             show: function (s) { return s.flags.sawTrend; }, effect: function (s, a) { s.flags.anaWith = true; s.flags.anaReply = 'with'; a.trust('ana', 10); }, next: 'hub' },
           { say: 'Thank you. I’ll pull the trend now. If it shows that, will you come with me to Dimitri?', cost: 2, tag: 'collab',
             show: function (s) { return !s.flags.sawTrend; }, effect: function (s, a) { s.flags.anaWith = true; s.flags.anaReply = 'with'; a.trust('ana', 8); }, next: 'hub' },
-          { say: 'Could you tell him yourself? You’ve twelve years on this plant, and he’ll listen to you more than to me.', cost: 1, effect: function (s, a) { s.flags.anaAlone = true; s.flags.anaReply = 'alone'; a.trust('ana', -3); }, next: 'hub' },
-          { say: 'Dimitri’s run this a dozen times on paper, and power usually settles. I’m sure it’s fine, but keep watching it.', cost: 1, effect: function (s, a) { s.flags.anaDismissed = true; s.flags.anaReply = 'dismissed'; a.trust('ana', -10); }, next: 'hub' }
+          { say: 'Could you tell him yourself? You’ve twelve years on this plant, and he’ll listen to you more than to me.', cost: 2, effect: function (s, a) { s.flags.anaAlone = true; s.flags.anaReply = 'alone'; a.trust('ana', -3); }, next: 'hub' },
+          { say: 'Dimitri’s run this a dozen times on paper, and power usually settles. I’m sure it’s fine, but keep watching it.', cost: 2, effect: function (s, a) { s.flags.anaDismissed = true; s.flags.anaReply = 'dismissed'; a.trust('ana', -10); }, next: 'hub' }
         ]
       },
 
@@ -196,9 +196,9 @@
           { say: 'Not tonight. Power has drifted below the test level; here’s the trend. The bypass has no approved change, and that’s the duty manager’s call. And I meant to add a hold point for power and didn’t. Let’s ring her.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTrend && s.flags.sawMoc; },
             effect: function (s, a) { s.flags.dimEvidence = true; s.flags.owned = true; a.trust('dimitri', s.flags.anaWith ? 4 : -2); }, next: 'dimitriYes' },
-          { say: 'I’m not happy about the bypass yet, and I can’t put my finger on why. Give me a few more minutes before we go.', cost: 1, show: function (s) { return s.flags.sawTrend || s.flags.sawMoc || s.flags.sawProc; },
+          { say: 'I’m not happy about the bypass yet, and I can’t put my finger on why. Give me a few more minutes before we go.', cost: 3, show: function (s) { return s.flags.sawTrend || s.flags.sawMoc || s.flags.sawProc; },
             effect: function (s) { s.flags.dimPartial = true; }, next: toHub },
-          { say: 'Nearly there. I’m going through the plant conditions and the bypass paperwork, and I’ll have an answer before 10:30.', effect: function (s) { s.flags.dimAllGood = true; }, next: toHub }
+          { say: 'Nearly there. I’m going through the plant conditions and the bypass paperwork, and I’ll have an answer before 10:30.', cost: 3, effect: function (s) { s.flags.dimAllGood = true; }, next: toHub }
         ]
       },
       dimitriYes: {

@@ -178,8 +178,8 @@
         choices: [
           { say: 'Right now, sadly, yes, and that’s my mistake: I only ever tested on my own paid account. Can you help me check the free path works on the school workspace, and tell those six we’re fixing it?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('lucia', 10); }, next: 'luciaReport' },
-          { say: 'Could you raise it with Patrick? You’ve heard from the students directly; it’ll mean more from you than from me.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('lucia', -3); }, next: 'hub' },
-          { say: 'It’s only $35, less than a textbook. Most of them will manage, and the labs are worth it for the skills.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('lucia', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Patrick? You’ve heard from the students directly; it’ll mean more from you than from me.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('lucia', -3); }, next: 'hub' },
+          { say: 'It’s only $35, less than a textbook. Most of them will manage, and the labs are worth it for the skills.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('lucia', -8); }, next: 'hub' }
         ]
       },
       luciaReport: {
@@ -204,9 +204,9 @@
           { say: 'Monday can hold, not as it was. The labs need a $35 paid key, the listing says no costs, and 20 students can’t pay. I only tested on my account. Labs 1–6 are free now, and I’ve asked for a capped key.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCost && s.flags.sawSurvey && s.flags.sawFree && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('patrick', s.flags.mateWith ? 6 : 3); }, next: 'patrickYes' },
-          { say: 'There might be a cost problem for some students. Can I check it properly before the dean calls at 2:37?', cost: 1,
+          { say: 'There might be a cost problem for some students. Can I check it properly before the dean calls at 2:37?', cost: 3,
             show: function (s) { return s.flags.sawCost || s.flags.sawSurvey || s.flags.sawFree; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'All good for Monday. Every lab runs start to finish, I’ve tested them all, and the materials are ready.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'All good for Monday. Every lab runs start to finish, I’ve tested them all, and the materials are ready.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       patrickYes: {

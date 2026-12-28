@@ -181,8 +181,8 @@
         choices: [
           { say: 'Yes: the renewal list, addresses and notes. It started with me; I showed that trick without saying what’s safe. What do we do about the paste, and can you help me redo it safely?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('dominic', 10); }, next: 'dominicReport' },
-          { say: 'Could you raise it with Priya? You’re the expert on data rules, and she’ll take it more seriously from IT than from a colleague.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('dominic', -3); }, next: 'hub' },
-          { say: 'It’s fine. The tool’s settings say it doesn’t keep anything, it was only names and addresses, and the letters are already done.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('dominic', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Priya? You’re the expert on data rules, and she’ll take it more seriously from IT than from a colleague.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('dominic', -3); }, next: 'hub' },
+          { say: 'It’s fine. The tool’s settings say it doesn’t keep anything, it was only names and addresses, and the letters are already done.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('dominic', -8); }, next: 'hub' }
         ]
       },
       dominicReport: {
@@ -207,9 +207,9 @@
           { say: 'It can still go today, but not that way. Lily pasted 412 clients’ details, illnesses included, into a free tool that stores chats. IT must hear within 24 hours. I taught the trick unsafely. I’ve redone it safely.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawPaste && s.flags.sawTerms && s.flags.sawPolicy && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('priya', s.flags.mateWith ? 6 : 3); }, next: 'priyaYes' },
-          { say: 'I think Lily might have pasted something she shouldn’t into the free tool. Can I check before the letters go?', cost: 1,
+          { say: 'I think Lily might have pasted something she shouldn’t into the free tool. Can I check before the letters go?', cost: 3,
             show: function (s) { return s.flags.sawPaste || s.flags.sawTerms || s.flags.sawPolicy; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'All fine. The tool says it doesn’t keep anything, the letters read beautifully, and it saved us a whole day. Good to send.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'All fine. The tool says it doesn’t keep anything, the letters read beautifully, and it saved us a whole day. Good to send.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       priyaYes: {

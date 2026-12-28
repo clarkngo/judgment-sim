@@ -186,8 +186,8 @@
         choices: [
           { say: 'Can you take a handheld reading by the battery racks and at B3’s outlet, and stay in there? If it passes 40, open the room’s emergency vent and tell me. Don’t touch the controllers.',
             cost: 6, tag: 'collab', effect: function (s, a) { s.flags.adeWith = true; a.trust('ade', 10); }, next: 'adeReport' },
-          { say: 'Can you keep an eye on the room for me while I look at the system? Let me know if anything changes.', cost: 1, effect: function (s, a) { s.flags.adeWatch = true; s.flags.adeReply = 'watch'; a.trust('ade', -2); }, next: 'hub' },
-          { say: 'The screen says all four units are running at full. It’s probably a sensor reading high; the room should settle.', cost: 1, effect: function (s, a) { s.flags.adeDismissed = true; s.flags.adeReply = 'dismissed'; a.trust('ade', -8); }, next: 'hub' }
+          { say: 'Can you keep an eye on the room for me while I look at the system? Let me know if anything changes.', cost: 6, effect: function (s, a) { s.flags.adeWatch = true; s.flags.adeReply = 'watch'; a.trust('ade', -2); }, next: 'hub' },
+          { say: 'The screen says all four units are running at full. It’s probably a sensor reading high; the room should settle.', cost: 6, effect: function (s, a) { s.flags.adeDismissed = true; s.flags.adeReply = 'dismissed'; a.trust('ade', -8); }, next: 'hub' }
         ]
       },
       adeReport: {
@@ -208,9 +208,9 @@
           { say: 'No reset. An unknown account raised the alarm limit and inverted B3’s fans last Tuesday. I’ve restored those settings and disabled it; it’s cooling. A reset wipes the logs. And I archived that change email. Call security.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawHistory && s.flags.sawDiff && s.flags.sawEmail && s.flags.restored; },
             effect: function (s, a) { s.flags.freyaEvidence = true; s.flags.owned = true; a.trust('freya', 6); }, next: 'freyaYes' },
-          { say: 'I don’t think a reset is right. Some settings changed that shouldn’t have, and I don’t know why yet. Give me a few more minutes.', cost: 1,
+          { say: 'I don’t think a reset is right. Some settings changed that shouldn’t have, and I don’t know why yet. Give me a few more minutes.', cost: 3,
             show: function (s) { return s.flags.sawHistory || s.flags.sawDiff || s.flags.sawEmail; }, effect: function (s) { s.flags.freyaPartial = true; }, next: toHub },
-          { say: 'Looks like a controller glitch. A reset to factory settings should clear it, and we’ll have cooling back in ten minutes.', effect: function (s) { s.flags.freyaAllGood = true; }, next: toHub }
+          { say: 'Looks like a controller glitch. A reset to factory settings should clear it, and we’ll have cooling back in ten minutes.', cost: 3, effect: function (s) { s.flags.freyaAllGood = true; }, next: toHub }
         ]
       },
       freyaYes: {

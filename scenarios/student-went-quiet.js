@@ -178,8 +178,8 @@
         choices: [
           { say: 'No, and I should have said sooner. They lost their job and stopped submitting; I only said “keep me posted”. Six weeks at A−. Can you help me offer an incomplete and find aid?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('ben', 10); }, next: 'benReport' },
-          { say: 'Could you raise it with Carmen? You know the options for students far better than I do, and she’ll listen to advising.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('ben', -3); }, next: 'hub' },
-          { say: 'They log in regularly, so they’re probably keeping up as best they can. I don’t want to pry into their personal life.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('ben', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Carmen? You know the options for students far better than I do, and she’ll listen to advising.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('ben', -3); }, next: 'hub' },
+          { say: 'They log in regularly, so they’re probably keeping up as best they can. I don’t want to pry into their personal life.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('ben', -8); }, next: 'hub' }
         ]
       },
       benReport: {
@@ -204,9 +204,9 @@
           { say: 'One student the dashboard can’t see. Jesse was A− for six weeks, lost their job, and hasn’t submitted in three. They told me and I only said “keep me posted”. They qualify for an incomplete; can you approve it?',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawSubs && s.flags.sawEmail && s.flags.sawPolicy && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('carmen', s.flags.mateWith ? 6 : 3); }, next: 'carmenYes' },
-          { say: 'I think one student might be struggling, though the dashboard says otherwise. Can I look into it and come back before five?', cost: 1,
+          { say: 'I think one student might be struggling, though the dashboard says otherwise. Can I look into it and come back before five?', cost: 3,
             show: function (s) { return s.flags.sawSubs || s.flags.sawEmail || s.flags.sawPolicy; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'No one at risk. Everyone’s logging in regularly, and nobody has asked me about withdrawing this term.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'No one at risk. Everyone’s logging in regularly, and nobody has asked me about withdrawing this term.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       carmenYes: {

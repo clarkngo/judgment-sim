@@ -178,8 +178,8 @@
         choices: [
           { say: 'My alert did: it fires the first time any metric hits 0.05, and product stopped it. Can you check whether we can resume it at 50/50 to day 14, and look at mobile with me?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('leo', 10); }, next: 'leoReport' },
-          { say: 'Could you raise it with Nadia? You designed the test, so she’ll take it more seriously from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('leo', -3); }, next: 'hub' },
-          { say: 'It came up significant at 0.04, and the sample was large. I think it’s a real win.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('leo', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Nadia? You designed the test, so she’ll take it more seriously from you.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('leo', -3); }, next: 'hub' },
+          { say: 'It came up significant at 0.04, and the sample was large. I think it’s a real win.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('leo', -8); }, next: 'hub' }
         ]
       },
       leoReport: {
@@ -204,9 +204,9 @@
           { say: 'Not a win yet. It was planned for 14 days on bookings and stopped on day 4, with no clear difference. The 0.04 is one of eleven metrics, caught by my alert. Mobile may be down. It resumes to Tuesday.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawPlan && s.flags.sawMetrics && s.flags.sawPeek && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('nadia', s.flags.mateWith ? 6 : 3); }, next: 'nadiaYes' },
-          { say: 'I’m not sure it’s really significant. I’d like a bit longer to check the numbers before Marcus rolls it out to everyone.', cost: 1,
+          { say: 'I’m not sure it’s really significant. I’d like a bit longer to check the numbers before Marcus rolls it out to everyone.', cost: 3,
             show: function (s) { return s.flags.sawPlan || s.flags.sawMetrics || s.flags.sawPeek; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s a clear win. p = 0.04 on a large sample, and the alert caught it the day it crossed, so we didn’t waste traffic.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s a clear win. p = 0.04 on a large sample, and the alert caught it the day it crossed, so we didn’t waste traffic.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       nadiaYes: {

@@ -185,8 +185,8 @@
         choices: [
           { say: 'You were right, and it’s not your fault: I’m the one who takes that laptop to the office. Can you write down when you copied it and what you touched, and come to Morag with me?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.wrenWith = true; a.trust('wren', 10); }, next: 'wrenReport' },
-          { say: 'Could you mention it to Morag? You spotted it, and it’s better she hears it first-hand from you than second-hand from me.', cost: 1, effect: function (s, a) { s.flags.wrenAlone = true; s.flags.wrenReply = 'alone'; a.trust('wren', -3); }, next: 'hub' },
-          { say: 'If Lars says it’s a typo, it’s probably a typo. He’s the vendor’s engineer, and websites get these wrong all the time.', cost: 1, effect: function (s, a) { s.flags.wrenDismissed = true; s.flags.wrenReply = 'dismissed'; a.trust('wren', -8); }, next: 'hub' }
+          { say: 'Could you mention it to Morag? You spotted it, and it’s better she hears it first-hand from you than second-hand from me.', cost: 4, effect: function (s, a) { s.flags.wrenAlone = true; s.flags.wrenReply = 'alone'; a.trust('wren', -3); }, next: 'hub' },
+          { say: 'If Lars says it’s a typo, it’s probably a typo. He’s the vendor’s engineer, and websites get these wrong all the time.', cost: 4, effect: function (s, a) { s.flags.wrenDismissed = true; s.flags.wrenReply = 'dismissed'; a.trust('wren', -8); }, next: 'hub' }
         ]
       },
       wrenReport: {
@@ -211,9 +211,9 @@
           { say: 'We can’t load it. The vendor’s security team says they never sent it. And we’re not air-gapped: I plug the maintenance laptop into the office every Friday, and the file went onto it today. Both are quarantined.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawHash && s.flags.sawLaptop && s.flags.sawPortal; },
             effect: function (s, a) { s.flags.moragEvidence = true; s.flags.owned = true; a.trust('morag', s.flags.wrenWith ? 6 : 3); }, next: 'moragYes' },
-          { say: 'I don’t think we should load it yet. The checksum doesn’t match the vendor’s site, and I’d like to know why before anything touches the controllers.', cost: 1,
+          { say: 'I don’t think we should load it yet. The checksum doesn’t match the vendor’s site, and I’d like to know why before anything touches the controllers.', cost: 3,
             show: function (s) { return s.flags.sawHash || s.flags.sawLaptop || s.flags.sawPortal; }, effect: function (s) { s.flags.moragPartial = true; }, next: toHub },
-          { say: 'Nearly ready to load. The controllers are prepared, the procedure’s printed, and Lars has explained the checksum. We’ll be done this afternoon.', effect: function (s) { s.flags.moragAllGood = true; }, next: toHub }
+          { say: 'Nearly ready to load. The controllers are prepared, the procedure’s printed, and Lars has explained the checksum. We’ll be done this afternoon.', cost: 3, effect: function (s) { s.flags.moragAllGood = true; }, next: toHub }
         ]
       },
       moragYes: {

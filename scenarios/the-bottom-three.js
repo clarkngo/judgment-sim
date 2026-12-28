@@ -182,8 +182,8 @@
         choices: [
           { say: 'Please don’t; they need you. My leaderboard pushed people away from those claims. Greg wants the bottom three for plans. Can you help me show what your work really is, so I can argue for fairer measures?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('leon', 10); }, next: 'leonReport' },
-          { say: 'Could you raise it with Patricia? You know your claims best, and it’ll sound better from you than from me.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('leon', -3); }, next: 'hub' },
-          { say: 'Maybe try the AI assistant more, and mix in some quick claims. It would lift your numbers a lot, and Greg watches them.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('leon', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Patricia? You know your claims best, and it’ll sound better from you than from me.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('leon', -3); }, next: 'hub' },
+          { say: 'Maybe try the AI assistant more, and mix in some quick claims. It would lift your numbers a lot, and Greg watches them.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('leon', -8); }, next: 'hub' }
         ]
       },
       leonReport: {
@@ -208,9 +208,9 @@
           { say: 'No names. The bottom three handle every injury and fraud claim, where the AI isn’t allowed, and have the best outcomes: 2% reopened against 15%. My leaderboard made others avoid those claims. I’ve drafted fairer measures.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCases && s.flags.sawOutcomes && s.flags.sawQueue && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('patricia', s.flags.mateWith ? 6 : 3); }, next: 'patriciaYes' },
-          { say: 'I’m not sure the scores are fair to them. Can I look a bit closer at what they handle before Greg calls?', cost: 1,
+          { say: 'I’m not sure the scores are fair to them. Can I look a bit closer at what they handle before Greg calls?', cost: 3,
             show: function (s) { return s.flags.sawCases || s.flags.sawOutcomes || s.flags.sawQueue; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'Leon, Sara and Joel. They’ve been at the bottom of the board for weeks, and the tool scores everyone the same way.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'Leon, Sara and Joel. They’ve been at the bottom of the board for weeks, and the tool scores everyone the same way.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       patriciaYes: {

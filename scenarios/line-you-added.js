@@ -154,10 +154,10 @@
             cost: 2, tag: 'back', show: function (s) { return rowanReady(s); },
             effect: function (s, a) { s.flags.backedRowan = true; s.flags.ownedToRowan = s.flags.sawHistory || s.flags.ownedToRowan; s.flags.fixReady = s.t <= T(10, 55) ? 'tested' : 'untested'; a.trust('rowan', 10); }, next: 'rowanFix' },
           { say: 'Good work, really. Let’s keep the detail for after the review, though; Owen is pitching the phone lines to his board.',
-            cost: 1, show: function (s) { return rowanReady(s); },
+            cost: 2, show: function (s) { return rowanReady(s); },
             effect: function (s, a) { s.flags.minimised = true; s.flags.fixReady = 'untested'; a.trust('rowan', -8); }, next: 'hub' },
           { say: 'How did a placeholder end up live for three weeks? That line was in your first draft. We need to look at how things ship.',
-            cost: 1, show: function (s) { return rowanReady(s); },
+            cost: 2, show: function (s) { return rowanReady(s); },
             effect: function (s, a) { s.flags.blamedRowan = true; s.flags.fixReady = 'untested'; a.trust('rowan', -15); }, next: 'hub' },
           { say: 'Can you search three weeks of traces for the same pattern? It might not be a one-off. Tell me as soon as you have numbers.',
             cost: 1, show: function (s) { return !rowanReady(s) && !s.flags.askedProperly && !s.flags.rowanLate; },
@@ -198,8 +198,8 @@
           { say: 'It isn’t a one-off. Nine guests were told a refund was confirmed when it was waiting for your duty manager, and four were declined. Rowan has the booking numbers for your team to call. We’re fixing it now.',
             cost: 2, tag: 'client', show: function (s) { return s.flags.rowanFull; },
             effect: function (s, a) { s.flags.owenEvidence = true; a.trust('owen', 8); }, next: 'owenYes' },
-          { say: 'We’re looking into it properly. I’ll have the full picture at 11:30, rather than give you half an answer now.', effect: function (s) { s.flags.owenVague = true; }, next: 'hub' },
-          { say: 'It looks like a one-off, and the wait times are better than ever. The phone-line plan is on track for Thursday.', effect: function (s, a) { s.flags.owenOneOff = true; a.trust('owen', -3); }, next: 'hub' }
+          { say: 'We’re looking into it properly. I’ll have the full picture at 11:30, rather than give you half an answer now.', cost: 2, effect: function (s) { s.flags.owenVague = true; }, next: 'hub' },
+          { say: 'It looks like a one-off, and the wait times are better than ever. The phone-line plan is on track for Thursday.', cost: 2, effect: function (s, a) { s.flags.owenOneOff = true; a.trust('owen', -3); }, next: 'hub' }
         ]
       },
       owenYes: {

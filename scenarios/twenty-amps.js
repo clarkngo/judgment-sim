@@ -185,8 +185,8 @@
         choices: [
           { say: 'They’re not, and that’s my mistake. Can you switch them to manual restart, clamp them when we bring them on, and stay by the clean room panel during the restart? Shout if anything climbs.',
             cost: 5, tag: 'collab', effect: function (s, a) { s.flags.obiWith = true; a.trust('obi', 10); }, next: 'obiReport' },
-          { say: 'Can you stand by in case we need you during the restart? I’ll call you on the radio if anything looks off.', cost: 1, effect: function (s, a) { s.flags.obiWait = true; s.flags.obiReply = 'wait'; a.trust('obi', -2); }, next: 'hub' },
-          { say: 'The procedure covers it. Every load’s on the list, and the budget has margin, so we should be fine. Thanks for checking.', cost: 1, effect: function (s, a) { s.flags.obiDismissed = true; s.flags.obiReply = 'dismissed'; a.trust('obi', -8); }, next: 'hub' }
+          { say: 'Can you stand by in case we need you during the restart? I’ll call you on the radio if anything looks off.', cost: 5, effect: function (s, a) { s.flags.obiWait = true; s.flags.obiReply = 'wait'; a.trust('obi', -2); }, next: 'hub' },
+          { say: 'The procedure covers it. Every load’s on the list, and the budget has margin, so we should be fine. Thanks for checking.', cost: 5, effect: function (s, a) { s.flags.obiDismissed = true; s.flags.obiReply = 'dismissed'; a.trust('obi', -8); }, next: 'hub' }
         ]
       },
       obiReport: {
@@ -207,9 +207,9 @@
           { say: 'We can’t skip step 4. My load list missed the new air handlers, about 70 A, so the real margin is 20 A, not 90. Skipping it trips the inverter. I’ve re-sequenced with Obi, and we still make first light.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawBudget && s.flags.sawLoads && s.flags.sawSkip && s.flags.resequenced; },
             effect: function (s, a) { s.flags.celesteEvidence = true; s.flags.owned = true; a.trust('celeste', 6); }, next: 'celesteYes' },
-          { say: 'I don’t think we should skip step 4. The budget’s tighter than it looks, and I want to be sure before we try.', cost: 1,
+          { say: 'I don’t think we should skip step 4. The budget’s tighter than it looks, and I want to be sure before we try.', cost: 3,
             show: function (s) { return s.flags.sawBudget || s.flags.sawLoads || s.flags.sawSkip; }, effect: function (s) { s.flags.celestePartial = true; }, next: toHub },
-          { say: 'Budget looks fine. The heaters are small, the procedure shows ninety amps of margin, and we’d save twenty-five minutes.', effect: function (s) { s.flags.celesteAllGood = true; }, next: toHub }
+          { say: 'Budget looks fine. The heaters are small, the procedure shows ninety amps of margin, and we’d save twenty-five minutes.', cost: 3, effect: function (s) { s.flags.celesteAllGood = true; }, next: toHub }
         ]
       },
       celesteYes: {

@@ -186,8 +186,8 @@
         choices: [
           { say: 'Thanks, Jo. Can you read the drain tank’s local level gauge and listen at the relief line downstream of the valve? Don’t operate anything, just tell me what you find.',
             cost: 8, tag: 'collab', effect: function (s, a) { s.flags.joFound = true; a.trust('jo', 10); }, next: 'joReport' },
-          { say: 'Can you note it in the log for days? They can check the valve properly in daylight, with the right people.', cost: 1, effect: function (s, a) { s.flags.joLogged = true; s.flags.joReply = 'logged'; a.trust('jo', -3); }, next: 'hub' },
-          { say: 'The panel says the valve’s closed, and that sensor’s known to drift. Thanks for checking; carry on with your rounds.', cost: 1, effect: function (s, a) { s.flags.joDismissed = true; s.flags.joReply = 'dismissed'; a.trust('jo', -10); }, next: 'hub' }
+          { say: 'Can you note it in the log for days? They can check the valve properly in daylight, with the right people.', cost: 8, effect: function (s, a) { s.flags.joLogged = true; s.flags.joReply = 'logged'; a.trust('jo', -3); }, next: 'hub' },
+          { say: 'The panel says the valve’s closed, and that sensor’s known to drift. Thanks for checking; carry on with your rounds.', cost: 8, effect: function (s, a) { s.flags.joDismissed = true; s.flags.joReply = 'dismissed'; a.trust('jo', -10); }, next: 'hub' }
         ]
       },
       joReport: {
@@ -218,7 +218,7 @@
           { say: 'I don’t think it’s a sensor. Tailpipe temperature and the drain tank have both climbed since 3:02, and pressure is drifting down. I want to check the valve another way before we trust that light.',
             cost: 2, show: function (s) { return s.flags.sawTrend && !(s.flags.sawDrawing && s.flags.joFound); },
             effect: function (s) { s.flags.marekPartial = true; }, next: toHub },
-          { say: 'Nearly done. I’m pulling the trends and the alarm history now, and I’ll have an answer for you in a minute.', effect: function (s) { s.flags.marekAllGood = true; }, next: toHub }
+          { say: 'Nearly done. I’m pulling the trends and the alarm history now, and I’ll have an answer for you in a minute.', cost: 3, effect: function (s) { s.flags.marekAllGood = true; }, next: toHub }
         ]
       },
       marekYes: {

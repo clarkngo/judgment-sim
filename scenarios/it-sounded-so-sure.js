@@ -173,8 +173,8 @@
         choices: [
           { say: 'It came from the assistant, and it’s on me: I sent it to two clinics as final without checking. I think the section it cites doesn’t exist. Can you look at the board guidance with me, so we get the rule right before Dr Ito calls?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.patWith = true; a.trust('pat', 10); }, next: 'patReport' },
-          { say: 'Could you raise it with Grace? You know the rules better than anyone, and she’ll take it seriously from compliance.', cost: 1, effect: function (s, a) { s.flags.patAlone = true; s.flags.patReply = 'alone'; a.trust('pat', -3); }, next: 'hub' },
-          { say: 'The assistant was really confident about that part, and it quoted the exact section number. I think it’s probably right; it usually is.', cost: 1, effect: function (s, a) { s.flags.patDismissed = true; s.flags.patReply = 'dismissed'; a.trust('pat', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Grace? You know the rules better than anyone, and she’ll take it seriously from compliance.', cost: 4, effect: function (s, a) { s.flags.patAlone = true; s.flags.patReply = 'alone'; a.trust('pat', -3); }, next: 'hub' },
+          { say: 'The assistant was really confident about that part, and it quoted the exact section number. I think it’s probably right; it usually is.', cost: 4, effect: function (s, a) { s.flags.patDismissed = true; s.flags.patReply = 'dismissed'; a.trust('pat', -8); }, next: 'hub' }
         ]
       },
       patReport: {
@@ -199,9 +199,9 @@
           { say: 'Not that version. The section it cites doesn’t exist, and the board guidance says the opposite. Search was off, so it never checked. I sent it to two clinics as final; my mistake. I’ve rewritten it from the guidance.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawAct && s.flags.sawBoard && s.flags.sawHelp && s.flags.fixed; },
             effect: function (s, a) { s.flags.graceEvidence = true; s.flags.owned = true; a.trust('grace', s.flags.patWith ? 6 : 3); }, next: 'graceYes' },
-          { say: 'I’m not sure about one of the legal bits. Can I have a bit longer before it goes to the printer? I’d rather be sure than fast.', cost: 1,
+          { say: 'I’m not sure about one of the legal bits. Can I have a bit longer before it goes to the printer? I’d rather be sure than fast.', cost: 3,
             show: function (s) { return s.flags.sawAct || s.flags.sawBoard || s.flags.sawHelp; }, effect: function (s) { s.flags.gracePartial = true; }, next: toHub },
-          { say: 'I asked it to check its sources again, and it’s sure. It even quoted the section and explained the rule. We’re good to print.', effect: function (s) { s.flags.graceAllGood = true; }, next: toHub }
+          { say: 'I asked it to check its sources again, and it’s sure. It even quoted the section and explained the rule. We’re good to print.', cost: 3, effect: function (s) { s.flags.graceAllGood = true; }, next: toHub }
         ]
       },
       graceYes: {

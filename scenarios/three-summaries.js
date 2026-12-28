@@ -154,7 +154,7 @@
         choices: [
           { say: 'Which details would cost you most if they were wrong? And do you have a few contracts where you already know the right answers, so I can check against them?',
             cost: 1, tag: 'collab', effect: function (s, a) { s.flags.hannahCollab = true; s.flags.haveKnown = true; a.trust('hannah', 8); }, next: 'hannahYes' },
-          { say: 'Nothing much, just checking you’re okay for tomorrow. Anything you need from me before the demo?', effect: function (s) { s.flags.hannahVague = true; }, next: 'hub' }
+          { say: 'Nothing much, just checking you’re okay for tomorrow. Anything you need from me before the demo?', cost: 1, effect: function (s) { s.flags.hannahVague = true; }, next: 'hub' }
         ]
       },
       hannahYes: {
@@ -228,7 +228,7 @@
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.fixed && s.flags.compared; }, effect: function (s, a) { s.flags.desmondEvidence = true; s.flags.ownedTemp = true; a.trust('desmond', 6); }, next: 'desmondYes' },
           { say: 'The temperature was too high. I set it to 1.0 last week; I’m fixing it now. I don’t think we need a bigger model.',
             show: function (s) { return s.flags.sawSettings && !(s.flags.fixed && s.flags.compared); }, effect: function (s, a) { s.flags.desmondPartial = true; s.flags.ownedTemp = true; a.trust('desmond', 2); }, next: 'hub' },
-          { say: 'Sure, I’ll switch to the biggest model. It’s the most capable we have, so it should give one consistent answer.', effect: function (s) { s.flags.desmondAgree = true; }, next: 'hub' }
+          { say: 'Sure, I’ll switch to the biggest model. It’s the most capable we have, so it should give one consistent answer.', cost: 2, effect: function (s) { s.flags.desmondAgree = true; }, next: 'hub' }
         ]
       },
       desmondYes: {

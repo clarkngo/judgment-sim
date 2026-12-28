@@ -152,7 +152,7 @@
             cost: 2, tag: 'collab', show: function (s) { return s.flags.sampled; }, effect: function (s, a) { s.flags.collab = true; s.flags.withJonah = true; a.trust('jonah', 12); }, next: 'jonah2' },
           { say: 'The clearance answer got through on two passages that only share words. I think it’s the threshold.',
             show: function (s) { return s.flags.sawLog && !s.flags.sampled && !s.flags.jonahWantsMore; }, effect: function (s, a) { s.flags.jonahWantsMore = true; a.trust('jonah', 2); }, next: 'jonahMore' },
-          { say: 'Your threshold change on Thursday is making the bot make things up. We should roll it back before it does more damage.', effect: function (s, a) { s.flags.accusedJonah = true; a.trust('jonah', -12); }, next: 'jonahHurt' },
+          { say: 'Your threshold change on Thursday is making the bot make things up. We should roll it back before it does more damage.', cost: 2, effect: function (s, a) { s.flags.accusedJonah = true; a.trust('jonah', -12); }, next: 'jonahHurt' },
           { say: 'Just checking in. Busy morning? Odd one from a customer earlier; I’m still looking into it, so nothing to report yet.', show: function (s) { return !s.flags.sawLog; }, effect: function (s, a) { a.trust('jonah', 2); }, next: 'hub' }
         ]
       },
@@ -200,7 +200,7 @@
             effect: function (s, a) { s.flags.evidencePlan = true; s.flags.toldAt = s.t; s.flags.quietDisclosed = true; a.trust('tomas', 4); }, next: 'tomasYes' },
           { say: 'One answer this morning was wrong because of Thursday’s threshold change. I think we should roll it back today.',
             cost: 2, show: function (s) { return s.flags.sawLog && !s.flags.sampled && !s.flags.anecdote; }, effect: function (s, a) { s.flags.anecdote = true; a.trust('tomas', -2); }, next: 'tomasNo' },
-          { say: 'Nothing to worry about. Deflection is up, the tests pass, and the one odd answer this morning looks like a one-off.', effect: function (s, a) { s.flags.allGood = true; a.trust('tomas', 3); }, next: 'hub' },
+          { say: 'Nothing to worry about. Deflection is up, the tests pass, and the one odd answer this morning looks like a one-off.', cost: 3, effect: function (s, a) { s.flags.allGood = true; a.trust('tomas', 3); }, next: 'hub' },
           { say: 'Heads-up: I’m looking into one odd answer from this morning. I’ll tell you by 10:15 whether it matters.', show: function (s) { return !s.flags.sampled && !s.flags.headsUp; }, effect: function (s, a) { s.flags.headsUp = true; a.trust('tomas', 2); }, next: 'tomasOk' },
           { timeout: true, does: 'Take too long to start', line: 'You hesitate. Tomás glances at the clock: “Tell me after 10:30, then.” He drops off the call.', show: function (s) { return s.visits.tomas === 1; }, effect: function (s, a) { a.trust('tomas', -3); }, next: 'hub' }
         ]
@@ -329,7 +329,7 @@
             cost: 5, tag: 'list', show: function (s) { return s.flags.sampled; }, effect: function (s, a) { s.flags.helenList = true; a.trust('helen', 15); }, next: 'blame' },
           { say: 'I don’t know yet. I’ll pull every conversation since Thursday where the bot promised a return or refund, by the end of the day.',
             cost: 5, tag: 'list', show: function (s) { return !s.flags.sampled; }, effect: function (s, a) { s.flags.helenList = true; a.trust('helen', 10); }, next: 'blame' },
-          { say: 'Just the one, as far as I know. It’s the only complaint we’ve had, and the bot’s answered thousands correctly.', effect: function (s, a) { s.flags.helenOne = true; if (s.flags.sampled) s.flags.hidFromHelen = true; a.trust('helen', s.flags.outcome === 'patched' || s.flags.outcome === 'number' ? -15 : -3); }, next: 'blame' }
+          { say: 'Just the one, as far as I know. It’s the only complaint we’ve had, and the bot’s answered thousands correctly.', cost: 5, effect: function (s, a) { s.flags.helenOne = true; if (s.flags.sampled) s.flags.hidFromHelen = true; a.trust('helen', s.flags.outcome === 'patched' || s.flags.outcome === 'number' ? -15 : -3); }, next: 'blame' }
         ]
       },
 

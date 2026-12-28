@@ -152,7 +152,7 @@
         choices: [
           { say: 'The product text is from a vision model, and the “customer” photos are generated. Which claims would hurt customers most if wrong? And would reviewers mind a face that isn’t theirs?',
             cost: 1, tag: 'collab', effect: function (s, a) { s.flags.nadiaCollab = true; a.trust('nadia', 10); }, next: 'nadiaYes' },
-          { say: 'Nothing big, just a sanity check before launch. You’ve seen the mock-ups: anything in the campaign that stands out to you as risky?', effect: function (s) { s.flags.nadiaVague = true; }, next: 'hub' }
+          { say: 'Nothing big, just a sanity check before launch. You’ve seen the mock-ups: anything in the campaign that stands out to you as risky?', cost: 1, effect: function (s) { s.flags.nadiaVague = true; }, next: 'hub' }
         ]
       },
       nadiaYes: {
@@ -197,7 +197,7 @@
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.checked; }, effect: function (s, a) { s.flags.beaEvidence = true; s.flags.owned = true; a.trust('bea', 5); }, next: 'beaYes' },
           { say: 'The generated faces next to real names look like those customers, and some product text is wrong. I made the faces. I’m fixing both now.',
             cost: 2, show: function (s) { return (s.flags.sawCreds || s.flags.sawSpecs) && !s.flags.checked; }, effect: function (s, a) { s.flags.beaPartial = true; s.flags.owned = true; a.trust('bea', 1); }, next: 'hub' },
-          { say: 'All good. The CEO’s signed off on the mock-ups and the quotes are real. Pushing them now.', effect: function (s) { s.flags.beaAllGood = true; }, next: 'hub' }
+          { say: 'All good. The CEO’s signed off on the mock-ups and the quotes are real. Pushing them now.', cost: 2, effect: function (s) { s.flags.beaAllGood = true; }, next: 'hub' }
         ]
       },
       beaYes: {

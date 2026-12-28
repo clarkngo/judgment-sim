@@ -182,8 +182,8 @@
         choices: [
           { say: 'Because I set it to show Tom only the top ten, and it ranked her 47th; that’s on me. It scores likeness to past hires’ CVs, not ability. Can you help me read the rest against the real job tonight?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('rachel', 10); }, next: 'rachelReport' },
-          { say: 'Could you raise it with Valeria? You spotted Marisol, and she’ll take it better from HR than from the person who set up the tool.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('rachel', -3); }, next: 'hub' },
-          { say: 'The tool ranks everyone against the job description, and her score was low. That’s what we bought it for, and it’s been consistent.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('rachel', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Valeria? You spotted Marisol, and she’ll take it better from HR than from the person who set up the tool.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('rachel', -3); }, next: 'hub' },
+          { say: 'The tool ranks everyone against the job description, and her score was low. That’s what we bought it for, and it’s been consistent.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('rachel', -8); }, next: 'hub' }
         ]
       },
       rachelReport: {
@@ -208,9 +208,9 @@
           { say: 'Not yet. Marisol meets every requirement but ranked 47th: it scores likeness to past CVs, mostly one agency’s template. Its own guide says don’t use a cut-off; I set one at ten. Three more qualify. Hold the emails.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCV && s.flags.sawGuide && s.flags.sawPast && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('valeria', s.flags.mateWith ? 6 : 3); }, next: 'valeriaYes' },
-          { say: 'I think the tool might have missed someone good. Can I look again before the not-shortlisted emails go out?', cost: 1,
+          { say: 'I think the tool might have missed someone good. Can I look again before the not-shortlisted emails go out?', cost: 3,
             show: function (s) { return s.flags.sawCV || s.flags.sawGuide || s.flags.sawPast; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'Final. The tool ranked her low, Tom’s picked six strong people from the top ten, and the emails are ready to go.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'Final. The tool ranked her low, Tom’s picked six strong people from the top ten, and the emails are ready to go.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       valeriaYes: {

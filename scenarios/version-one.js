@@ -149,7 +149,7 @@
         choices: [
           { say: 'The push says “approved” whenever the job completes, but my photo check completes jobs that need an adjuster too. I never told you “complete” could mean that. Can we fix it together: one message per outcome?',
             cost: 2, tag: 'collab', show: knows, effect: function (s, a) { s.flags.collab = true; a.trust('theo', 10); }, next: 'theoYes' },
-          { say: 'Your notification is telling people they’re approved when they’re not. We need it fixed before the newsletter.',
+          { say: 'Your notification is telling people they’re approved when they’re not. We need it fixed before the newsletter.', cost: 2,
             show: knows, effect: function (s, a) { s.flags.accused = true; a.trust('theo', -12); }, next: 'theoHurt' },
           { say: 'A member says the app told her she was approved when she wasn’t. Any idea what’s happening?',
             show: function (s) { return !knows(s) && !s.flags.theoVague; }, effect: function (s) { s.flags.theoVague = true; }, next: 'theoShrug' }

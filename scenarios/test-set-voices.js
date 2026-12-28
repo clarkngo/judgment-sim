@@ -122,7 +122,7 @@
         ask: 'Kwame is curious, and a little wary.',
         choices: [
           { say: 'Our test calls are all us: four people under forty in a quiet room. Your callers don’t sound like us. I’d rather find out now than on Monday.', cost: 1, tag: 'collab', effect: function (s, a) { s.flags.kwameCollab = true; a.trust('kwame', 10); }, next: 'kwameIdea' },
-          { say: 'Nothing really, just a final check before launch. Anything about your callers you think we should know?', effect: function (s) { s.flags.kwameVague = true; }, next: 'hub' }
+          { say: 'Nothing really, just a final check before launch. Anything about your callers you think we should know?', cost: 1, effect: function (s) { s.flags.kwameVague = true; }, next: 'hub' }
         ]
       },
       kwameIdea: {
@@ -198,7 +198,7 @@
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.sawReal; }, effect: function (s, a) { s.flags.toldMarisol = true; s.flags.toldNumbers = true; s.flags.toldAt = s.t; a.trust('marisol', 6); }, next: 'marisolYes' },
           { say: 'I think the 96% might not hold for real callers. I’m still checking a sample, and I’ll know more by the meeting at 4.',
             show: function (s) { return !s.flags.sawReal; }, effect: function (s, a) { s.flags.toldMarisol = true; s.flags.toldVague = true; a.trust('marisol', 1); }, next: 'hub' },
-          { say: 'All good. 96% on 200 test calls, and it handled every refill request we tried. See you at 4.', effect: function (s) { s.flags.toldMarisol = true; s.flags.allGood = true; }, next: 'hub' }
+          { say: 'All good. 96% on 200 test calls, and it handled every refill request we tried. See you at 4.', cost: 2, effect: function (s) { s.flags.toldMarisol = true; s.flags.allGood = true; }, next: 'hub' }
         ]
       },
       marisolYes: {

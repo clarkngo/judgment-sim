@@ -178,8 +178,8 @@
         choices: [
           { say: 'It didn’t, and that’s partly me: I dropped the no-car variable to make the model run. Can you go through who rides those four routes with me, and what they’d do instead?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('grace', 10); }, next: 'graceReport' },
-          { say: 'Could you raise it with Amir? You know the riders far better than I do, and he’ll listen to planning.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('grace', -3); }, next: 'hub' },
-          { say: 'The model fits at 0.81, which is strong for this kind of data. I’m fairly confident in what it says about Zone C.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('grace', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Amir? You know the riders far better than I do, and he’ll listen to planning.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('grace', -3); }, next: 'hub' },
+          { say: 'The model fits at 0.81, which is strong for this kind of data. I’m fairly confident in what it says about Zone C.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('grace', -8); }, next: 'hub' }
         ]
       },
       graceReport: {
@@ -204,9 +204,9 @@
           { say: 'It doesn’t stand. I dropped the no-car variable; with it back, the Zone C effect shrinks 80%. Those four are the hospital night buses. Retiming daytime routes and merging two night ones saves $1.9M instead.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawDropped && s.flags.sawRiders && s.flags.sawCost && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('amir', s.flags.mateWith ? 6 : 3); }, next: 'amirYes' },
-          { say: 'I’m not sure the model’s right about Zone C. Something about it bothers me, and I’d like more time before the board votes on it.', cost: 1,
+          { say: 'I’m not sure the model’s right about Zone C. Something about it bothers me, and I’d like more time before the board votes on it.', cost: 3,
             show: function (s) { return s.flags.sawDropped || s.flags.sawRiders || s.flags.sawCost; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s solid. The fit is strong, the diagnostics are clean, and Zone C stands out whichever way you look. Victor can present it with confidence.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s solid. The fit is strong, the diagnostics are clean, and Zone C stands out whichever way you look. Victor can present it with confidence.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       amirYes: {

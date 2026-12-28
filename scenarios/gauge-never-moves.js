@@ -191,8 +191,8 @@
         choices: [
           { say: 'Can you read the local mechanical gauge on the discharge line and tell me the number? And please stay on site with the bypass valve for half an hour. Don’t operate anything unless Odile asks you on this radio.',
             cost: 6, tag: 'collab', effect: function (s, a) { s.flags.rhysWith = true; a.trust('rhys', 10); }, next: 'rhysReport' },
-          { say: 'Could you wait in the car park in case we need you? I’d rather you weren’t near the equipment until we know more.', cost: 1, effect: function (s, a) { s.flags.rhysWait = true; s.flags.rhysReply = 'wait'; a.trust('rhys', -2); }, next: 'hub' },
-          { say: 'The screen says 1,012, which is normal for this time. It looks fine from here, so head home, and thanks.', cost: 1, effect: function (s, a) { s.flags.rhysDismissed = true; s.flags.rhysReply = 'dismissed'; a.trust('rhys', -8); }, next: 'hub' }
+          { say: 'Could you wait in the car park in case we need you? I’d rather you weren’t near the equipment until we know more.', cost: 6, effect: function (s, a) { s.flags.rhysWait = true; s.flags.rhysReply = 'wait'; a.trust('rhys', -2); }, next: 'hub' },
+          { say: 'The screen says 1,012, which is normal for this time. It looks fine from here, so head home, and thanks.', cost: 6, effect: function (s, a) { s.flags.rhysDismissed = true; s.flags.rhysReply = 'dismissed'; a.trust('rhys', -8); }, next: 'hub' }
         ]
       },
       rhysReport: {
@@ -213,9 +213,9 @@
           { say: 'Don’t open it. Brackenridge has read exactly 1,012 since 2:10; the vendor account I left on logged in just before, from a strange address. I’ve disabled it. The real Gareth hasn’t called anyone. Call security.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTrend && s.flags.sawAccess && s.flags.calledBack; },
             effect: function (s, a) { s.flags.odileEvidence = true; s.flags.owned = true; a.trust('odile', 6); }, next: 'odileYes' },
-          { say: 'I don’t trust the reading or the call. Brackenridge hasn’t moved in hours, and that’s odd. Can we hold off until I know more?', cost: 1,
+          { say: 'I don’t trust the reading or the call. Brackenridge hasn’t moved in hours, and that’s odd. Can we hold off until I know more?', cost: 3,
             show: function (s) { return s.flags.sawTrend || s.flags.sawAccess || s.flags.calledBack; }, effect: function (s) { s.flags.odilePartial = true; }, next: toHub },
-          { say: 'The transmitter looks fine. It was calibrated three weeks ago, it’s reporting, and 1,012 is right where it should be at this time.', effect: function (s) { s.flags.odileAllGood = true; }, next: toHub }
+          { say: 'The transmitter looks fine. It was calibrated three weeks ago, it’s reporting, and 1,012 is right where it should be at this time.', cost: 3, effect: function (s) { s.flags.odileAllGood = true; }, next: toHub }
         ]
       },
       odileYes: {

@@ -200,8 +200,8 @@
         choices: [
           { say: 'You’re not wrong. The alarm fired twice in the same window, and I’d shelved it. Will you come to Lena with me, with your printout? The pits gaining is the clearest thing we have.', cost: 2, tag: 'collab',
             effect: function (s, a) { s.flags.selaWith = true; s.flags.sawPits = true; a.trust('sela', 10); }, next: 'hub' },
-          { say: 'Could you tell Lena yourself? It’s your printout and your reading, and she’ll take it more seriously from the mud logger.', cost: 1, effect: function (s, a) { s.flags.selaAlone = true; s.flags.sawPits = true; s.flags.selaReply = 'alone'; a.trust('sela', -3); }, next: 'hub' },
-          { say: 'The crew say the test passed, and they’ve done hundreds. That alarm does go off a lot; it might be nothing again.', cost: 1, effect: function (s, a) { s.flags.selaDismissed = true; s.flags.selaReply = 'dismissed'; a.trust('sela', -10); }, next: 'hub' }
+          { say: 'Could you tell Lena yourself? It’s your printout and your reading, and she’ll take it more seriously from the mud logger.', cost: 2, effect: function (s, a) { s.flags.selaAlone = true; s.flags.sawPits = true; s.flags.selaReply = 'alone'; a.trust('sela', -3); }, next: 'hub' },
+          { say: 'The crew say the test passed, and they’ve done hundreds. That alarm does go off a lot; it might be nothing again.', cost: 2, effect: function (s, a) { s.flags.selaDismissed = true; s.flags.selaReply = 'dismissed'; a.trust('sela', -10); }, next: 'hub' }
         ]
       },
 
@@ -218,9 +218,9 @@
           { say: 'I don’t think it passed. Drill pipe built back to 1,400 after both bleeds; the pits gained 15 barrels with nothing pumping; the alarm I shelved fired twice. It’s back on. Can we repeat the test before we displace?',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTest && s.flags.sawAlarm && s.flags.sawPits; },
             effect: function (s, a) { s.flags.lenaEvidence = true; s.flags.owned = true; a.trust('lena', s.flags.selaWith ? 6 : 2); }, next: 'lenaYes' },
-          { say: 'I’m not sure the test passed. The readings don’t look right to me, but I can’t say why yet. Can I have a few more minutes?', cost: 1,
+          { say: 'I’m not sure the test passed. The readings don’t look right to me, but I can’t say why yet. Can I have a few more minutes?', cost: 3,
             show: function (s) { return s.flags.sawTest || s.flags.sawAlarm || s.flags.sawPits; }, effect: function (s) { s.flags.lenaPartial = true; }, next: toHub },
-          { say: 'All clear, as far as I can see. The crew are happy with the test, and the pressures settled where they’d expect.', effect: function (s) { s.flags.lenaAllGood = true; }, next: toHub }
+          { say: 'All clear, as far as I can see. The crew are happy with the test, and the pressures settled where they’d expect.', cost: 3, effect: function (s) { s.flags.lenaAllGood = true; }, next: toHub }
         ]
       },
       lenaYes: {
