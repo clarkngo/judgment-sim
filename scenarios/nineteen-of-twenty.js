@@ -169,8 +169,8 @@
         choices: [
           { say: 'Retries won’t catch it: the call succeeds, and “$1,850 per month” breaks later, in the parse, saved as $0. Can we check the output, and mark it “needs review” instead of zero?',
             cost: 2, tag: 'guard', show: function (s) { return s.flags.readCode; }, effect: function (s, a) { s.flags.planGuard = true; a.trust('marcus', 6); }, next: 'marcus3' },
-          { say: 'Before we add anything, can we look at where it actually fails? I’d rather understand the failure than guess at a fix.', cost: 10, show: function (s) { return !s.flags.readCode; }, effect: function (s) { s.flags.readCode = true; }, next: 'codeTogether' },
-          { say: 'Retries sound good. If a call fails, we try again, and it’s a well-known pattern; that should catch most of it. Go for it.', cost: 10, effect: function (s) { s.flags.retryFix = true; }, next: 'retried' },
+          { say: 'Before we add anything, can we look at where it actually fails? I’d rather understand the failure than guess at a fix.', cost: 2, show: function (s) { return !s.flags.readCode; }, effect: function (s) { s.t += 8; s.flags.readCode = true; }, next: 'codeTogether' },
+          { say: 'Retries sound good. If a call fails, we try again, and it’s a well-known pattern; that should catch most of it. Go for it.', cost: 2, effect: function (s) { s.t += 8; s.flags.retryFix = true; }, next: 'retried' },
           { say: 'Let’s not change code on a Friday afternoon; that’s how things break. I’ll ask Nadia to hold until Monday.', cost: 2, effect: function (s) { s.flags.planSlip = true; }, next: 'hub' }
         ]
       },

@@ -181,7 +181,7 @@
             cost: 2, tag: 'mitigate', show: function (s) { return !s.flags.killed; },
             effect: function (s, a) { s.flags.avAnswered = true; s.flags.coachedKill = true; s.flags.killed = true; s.flags.killedAt = when(s.t); a.trust('avery', 8); }, next: 'avKill' },
           { say: 'No. The kill switch is on, so riders are safe. We fix the index at 9, with review and a second pair of eyes.',
-            cost: 1, tag: 'mitigate', show: function (s) { return s.flags.killed; },
+            cost: 2, tag: 'mitigate', show: function (s) { return s.flags.killed; },
             effect: function (s, a) { s.flags.avAnswered = true; s.flags.coachedKill = true; a.trust('avery', 4); }, next: 'hub' },
           { say: 'Yes, go for it. You know the index, and the sooner it’s rebuilt the sooner riders get the right times.', cost: 2,
             effect: function (s) { s.flags.avAnswered = true; s.flags.reindexed = true; }, next: 'hub' },
