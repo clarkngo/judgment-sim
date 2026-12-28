@@ -71,11 +71,11 @@
         ],
         ask: 'You forward it to Rowan. What do you write?',
         choices: [
-          { say: 'Rowan, can you pull the trace of this conversation, then search three weeks of traces for the same thing? Don’t assume it’s a one-off. Back to me by 10:30. I’ll look at what changed in the instructions.',
+          { say: 'Rowan, can you pull this trace and search three weeks for the same thing? Don’t assume it’s a one-off. I’ll look at what changed in the instructions.',
             cost: 1, tag: 'frame', effect: function (s, a) { s.flags.askedProperly = true; s.flags.askedEarly = true; a.trust('rowan', 6); }, next: 'hub' },
-          { say: 'Owen forwarded this. Probably a one-off. Can you look before 11:30?',
+          { say: 'Owen forwarded this. It’s probably a one-off, given how good the numbers are. Can you take a look before 11:30?',
             cost: 1, effect: function (s) { s.flags.askedOneOff = true; }, next: 'hub' },
-          { say: 'Can you write this guest a warm apology? We need today’s review to go well.',
+          { say: 'Can you write this guest a warm, personal apology today? The wait-time numbers are great, and one bad review shouldn’t be what Owen remembers at 11:30.',
             cost: 1, effect: function (s, a) { s.flags.apologyOnly = true; a.trust('rowan', -2); }, next: 'hub' }
         ]
       },

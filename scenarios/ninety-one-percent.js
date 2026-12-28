@@ -72,9 +72,9 @@
         ],
         ask: 'Gregor is waiting.',
         choices: [
-          { say: 'I’ll check before the run and tell you by 2:30. I should say: last week I set it to pass every field to payments whatever its confidence. 91% is an average, so I want to see the uncertain ones.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('gregor', 3); }, next: 'hub' },
-          { say: 'Yes. 91% is good. I’ll push the rest through.', cost: 1, effect: function (s, a) { s.flags.pushPromise = true; a.trust('gregor', 2); }, next: 'hub' },
-          { say: 'I’ll have a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
+          { say: 'I’ll tell you by 2:30. Last week I set it to pass every field to payments regardless of confidence, and 91% is only an average.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('gregor', 3); }, next: 'hub' },
+          { say: 'Yes. 91% confidence across 3,620 invoices is good, and the suppliers can’t wait. I’ll push the rest through for the 3:00 run.', cost: 1, effect: function (s, a) { s.flags.pushPromise = true; a.trust('gregor', 2); }, next: 'hub' },
+          { say: 'I’ll look at the remaining 380 before the run and make sure they’ll go through cleanly at 3:00.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
         ]
       },
 

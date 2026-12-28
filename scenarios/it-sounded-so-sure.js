@@ -71,10 +71,10 @@
         ],
         ask: 'Grace is waiting.',
         choices: [
-          { say: 'Almost. Before Dr Ito calls I want to check the law it cites against the actual source. And I should say: I sent it to two clinics yesterday as final, and I hadn’t checked it then.',
+          { say: 'Almost. I want to check the law it cites against the source. And I sent it to two clinics yesterday as final without checking.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('grace', -2); }, next: toHub },
-          { say: 'Yes, it reads really well. The assistant’s great at these.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('grace', 3); }, next: toHub },
-          { say: 'I’ll give it one more look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Yes. It reads really well, it cites the law it’s based on, and two clinics have already had it without a single question. Dr Ito should be happy.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('grace', 3); }, next: toHub },
+          { say: 'I’ll give it one more careful read before Dr Ito calls: wording, dates, clinic names. Then it’s ready for the printer.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

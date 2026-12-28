@@ -66,8 +66,8 @@
         ask: 'Dee is on the line.',
         choices: [
           { say: 'Please ask her not to start repairs yet: the adjuster’s review stands. I’ll find out how many members got that message and call you back by 10.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; a.trust('dee', 6); }, next: 'hub' },
-          { say: 'If the app says approved, it’s approved. The adjuster’s system must be behind.', cost: 1, effect: function (s, a) { s.flags.trustedApp = true; a.trust('dee', -8); }, next: 'hub' },
-          { say: 'Probably a glitch. I’ll look into it.', cost: 1, effect: function (s, a) { s.flags.vague = true; a.trust('dee', -3); }, next: 'hub' }
+          { say: 'If the app says approved, it’s approved. It reads the claims system directly, so the adjuster’s view is probably just behind.', cost: 1, effect: function (s, a) { s.flags.trustedApp = true; a.trust('dee', -8); }, next: 'hub' },
+          { say: 'Probably a glitch in the notifications. I’ll look into it and get back to you.', cost: 1, effect: function (s, a) { s.flags.vague = true; a.trust('dee', -3); }, next: 'hub' }
         ]
       },
 

@@ -68,10 +68,10 @@
         ],
         ask: 'Tomasz is waiting.',
         choices: [
-          { say: 'I’ll reconcile Q3 to the finance ledger before she calls. And I should say: six weeks ago I added a join to the promotions table in that model, and I didn’t compare totals before and after. That’s the first thing I’ll check.',
+          { say: 'I’ll reconcile Q3 to the ledger first. Six weeks ago I added a promotions join to that model and never compared totals before and after.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('tomasz', -2); }, next: toHub },
-          { say: 'It refreshed fine overnight. Should be good.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('tomasz', 3); }, next: toHub },
-          { say: 'I’ll take a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'It refreshed fine overnight with no errors, and the model hasn’t thrown a warning in months. Should be good.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('tomasz', 3); }, next: toHub },
+          { say: 'I’ll run through the Q3 numbers on the dashboard once more before she calls and make sure nothing looks odd.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

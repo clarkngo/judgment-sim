@@ -65,8 +65,8 @@
         ask: 'Leo is in the channel too.',
         choices: [
           { say: 'Yes, with Leo. It’s his module and I approved it, so we should both be able to explain it. We’ll prepare it together.', cost: 1, tag: 'fair', effect: function (s, a) { s.flags.withLeo = true; a.trust('leo', 6); a.trust('imani', 4); }, next: 'hub' },
-          { say: 'Sure. I’ll take it from here.', cost: 1, effect: function (s, a) { s.flags.tookOver = true; a.trust('leo', -6); }, next: 'hub' },
-          { say: 'Leo should present it. It’s his code.', cost: 1, effect: function (s, a) { s.flags.leftLeo = true; a.trust('imani', -4); }, next: 'hub' }
+          { say: 'Sure. I approved it, so it’s on me. I’ll take it from here and prepare it myself.', cost: 1, effect: function (s, a) { s.flags.tookOver = true; a.trust('leo', -6); }, next: 'hub' },
+          { say: 'Leo should present it. It’s his code, and explaining it to Ruth is how he’ll learn it.', cost: 1, effect: function (s, a) { s.flags.leftLeo = true; a.trust('imani', -4); }, next: 'hub' }
         ]
       },
 

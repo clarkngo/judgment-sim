@@ -68,10 +68,10 @@
         ],
         ask: 'Ines is waiting.',
         choices: [
-          { say: 'I’ll check what the detector can actually tell us before anything goes to the dean. And I should say: I reused that assignment without testing it against a chatbot, and my syllabus never says what AI use is allowed. Some of this is mine.',
+          { say: 'I’ll check what the detector can tell us first. I reused that assignment without testing it on a chatbot, and my syllabus has no AI policy.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('ines', -2); }, next: toHub },
-          { say: 'Fourteen is a lot. I’ll get the reports done.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('ines', 3); }, next: toHub },
-          { say: 'I’ll look at it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Fourteen flagged out of forty is a lot, and the work really is suspiciously polished. I’ll write the reports up so they’re with the dean by five.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('ines', 3); }, next: toHub },
+          { say: 'I’ll go through all fourteen submissions myself before anything goes to the dean, so the reports are solid when she calls.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

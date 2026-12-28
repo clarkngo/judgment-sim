@@ -80,10 +80,10 @@
         ],
         ask: 'Valeria is waiting.',
         choices: [
-          { say: 'I want to check something first. Rachel flagged someone ranked 47th. And I should say: I set the tool to show Tom only the top ten, so nobody has looked at the other forty-two.',
+          { say: 'Not yet. Rachel flagged someone ranked 47th, and I set the tool to show Tom only the top ten. Nobody has seen the other forty-two.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('valeria', -2); }, next: toHub },
-          { say: 'All good. The tool’s done the sifting.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('valeria', 3); }, next: toHub },
-          { say: 'Just checking a couple of things.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'All good. The tool scored all fifty-two against the job description, Tom picked six strong ones, and the emails are ready.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('valeria', 3); }, next: toHub },
+          { say: 'Just checking a couple of things: the interview times and the email wording. I’ll have it all set before Tom calls.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

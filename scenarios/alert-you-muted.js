@@ -64,7 +64,7 @@
             cost: 1, tag: 'coach', effect: function (s, a) { s.flags.coached = true; s.flags.askedStill = true; a.trust('avery', 8); }, next: 'hub' },
           { say: 'One wrong answer? Faithfulness is 0.94, all green. Pull a trace, and ping me if it’s real.',
             cost: 1, effect: function (s, a) { s.flags.shrugged = true; a.trust('avery', -6); }, next: 'shrugged' },
-          { say: 'Go back to bed. I’ve got it from here.',
+          { say: 'You’ve done the right thing calling me. Go back to bed: I’m opening my laptop and I’ll take it from here, so you’re fresh for the morning.',
             cost: 1, effect: function (s, a) { s.flags.tookOver = true; a.trust('avery', -4); }, next: 'hub' }
         ]
       },

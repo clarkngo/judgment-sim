@@ -76,10 +76,10 @@
         ],
         ask: 'Patrick is waiting.',
         choices: [
-          { say: 'I want to check the labs as a student would first. And I should say: I built and tested every lab on my own paid account. I’ve never run one on the free tier, and I don’t know what it costs a student.',
+          { say: 'I want to run the labs as a student would. I built every one on my paid account, and never tried the free tier.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('patrick', -2); }, next: toHub },
-          { say: 'All set. Every lab works.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('patrick', 3); }, next: toHub },
-          { say: 'Nearly.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'All set. I’ve run every lab start to finish, and they all work. The dean can feature it.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('patrick', 3); }, next: toHub },
+          { say: 'Nearly. I’m doing a last pass on the lab instructions so they’re clear, then it’s ready for Monday.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

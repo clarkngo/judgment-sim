@@ -76,10 +76,10 @@
         ],
         ask: 'Ellen is waiting.',
         choices: [
-          { say: 'I’ll check what the grant needs and what our agreement covers before he calls. And I should say: last month I sent the Trust a file with more personal data than they needed, on a link anyone can open, and it’s still open.',
+          { say: 'I’ll check what the grant needs first. Last month I sent the Trust more personal data than they needed, on an open link that’s still live.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('ellen', -2); }, next: toHub },
-          { say: 'Sure, I’ll send it now.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('ellen', 3); }, next: toHub },
-          { say: 'I’ll look into it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Sure. It’s for the grant, he’s expecting it, and their email’s down. I’ll send it to his Gmail now.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('ellen', 3); }, next: toHub },
+          { say: 'I’ll look into the quickest way to get him the file today, and I’ll have it sorted before he calls at 4:37.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

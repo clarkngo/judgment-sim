@@ -65,8 +65,8 @@
         ask: 'Grant is waiting.',
         choices: [
           { say: 'I’m on it. I’ll call you back within 20 minutes with what’s happening and what we’re doing.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; a.trust('grant', 5); }, next: 'hub' },
-          { say: 'Looking now.', cost: 1, effect: function (s) { s.flags.vagueAck = true; }, next: 'hub' },
-          { say: 'It’s probably a one-off answer. We’ll look at it in the morning.', cost: 1, effect: function (s, a) { s.flags.dismissed = true; a.trust('grant', -15); }, next: 'hub' }
+          { say: 'I’m looking at it now. Give me a few minutes to work out what happened.', cost: 1, effect: function (s) { s.flags.vagueAck = true; }, next: 'hub' },
+          { say: 'It’s probably a one-off answer, and our monitoring is all green. We’ll dig into it properly first thing in the morning.', cost: 1, effect: function (s, a) { s.flags.dismissed = true; a.trust('grant', -15); }, next: 'hub' }
         ]
       },
 

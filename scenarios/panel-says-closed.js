@@ -87,10 +87,10 @@
         ],
         ask: 'Marek is waiting.',
         choices: [
-          { say: 'Before we take anything off, I’ll check what that “closed” light is actually showing, and pull the trends. And I should say: I’m the one who called that sensor drift in the review, without checking it in the field. I may have been wrong.',
+          { say: 'Before we take anything off, I’ll check what that “closed” light shows. I called that sensor drift without checking it in the field.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('marek', -2); }, next: toHub },
-          { say: 'Sure, I’ll take them off and raise the work order.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('marek', 3); }, next: toHub },
-          { say: 'I’ll look into it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Sure. That sensor drifts high after every lift, it’s in the review, and the panel says the valve’s closed. I’ll take them off and raise the work order.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('marek', 3); }, next: toHub },
+          { say: 'I’ll look through the alarm history for that sensor and the drain tank, and tell you before we touch the overview trend.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

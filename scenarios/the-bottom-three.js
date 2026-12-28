@@ -80,10 +80,10 @@
         ],
         ask: 'Patricia is waiting.',
         choices: [
-          { say: 'Those are the names the tool gives, but I want to check what it’s measuring before anyone goes on a plan. And I should say: I’ve posted that leaderboard every Friday, so I may have made the numbers worse myself.',
+          { say: 'That’s what the tool says, but I want to check what it measures. I’ve posted that leaderboard every Friday, which may have skewed it.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('patricia', -2); }, next: toHub },
-          { say: 'Yes. The scores are clear.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('patricia', 3); }, next: toHub },
-          { say: 'Probably. Let me finish up.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Yes. The scores are clear, and it’s been the same three at the bottom for weeks. The tool’s scoring everyone the same way.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('patricia', 3); }, next: toHub },
+          { say: 'Probably. Let me finish going through the scores and I’ll confirm before Greg calls.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

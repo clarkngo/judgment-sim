@@ -76,10 +76,10 @@
         ],
         ask: 'Dimitri is waiting.',
         choices: [
-          { say: 'I’ll look at the plant conditions first. A bypass on a reactor trip needs an approved change and the duty manager’s sign-off, so I can’t just set it. And I should say: when we wrote the procedure, I meant to add a hold point for reactor power, and didn’t.', cost: 1, tag: 'ack',
+          { say: 'A trip bypass needs an approved change, so I can’t just set it. I’ll check plant conditions. And I meant to add a power hold point, and didn’t.', cost: 1, tag: 'ack',
             effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('dimitri', -2); }, next: toHub },
-          { say: 'Sure, I’ll get it set up.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('dimitri', 3); }, next: toHub },
-          { say: 'I’ll look into it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Sure. We’ve run this test on paper a dozen times, and losing the unit for a third night costs more than the risk. I’ll get the bypass set up.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('dimitri', 3); }, next: toHub },
+          { say: 'I’ll look into what a bypass on that trip would take, and check the plant’s ready, so we can decide before 10:30.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

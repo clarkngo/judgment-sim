@@ -65,8 +65,8 @@
         ask: 'Marisol is waiting.',
         choices: [
           { say: 'I’ll check and tell you by 3:30. One worry: all 200 test calls are our own voices, recorded in a quiet room. I want to try it on real callers.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.raisedEarly = true; a.trust('marisol', 3); }, next: 'hub' },
-          { say: 'Yes, we’re good. 96% on 200 calls.', cost: 1, effect: function (s, a) { s.flags.saidGood = true; a.trust('marisol', 2); }, next: 'hub' },
-          { say: 'I’ll check.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
+          { say: 'Yes, we’re good. 96% on 200 test calls, and it handled every refill request we threw at it.', cost: 1, effect: function (s, a) { s.flags.saidGood = true; a.trust('marisol', 2); }, next: 'hub' },
+          { say: 'I’ll rerun all 200 test calls on the release build and check the numbers still hold. You’ll have it before 4.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
         ]
       },
 

@@ -76,10 +76,10 @@
         ],
         ask: 'Simon is waiting.',
         choices: [
-          { say: 'I’d like to check before I say. Jake’s the one I see most, and I should be honest: I’ve cancelled most of my one-to-ones with Beatriz, so I may not know her work as well as I should.',
+          { say: 'I’d like to check first. Jake’s who I see most, and I’ve cancelled most of my one-to-ones with Beatriz, so I may not know her work.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('simon', -2); }, next: toHub },
-          { say: 'Jake. Top of the board.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('simon', 3); }, next: toHub },
-          { say: 'Probably. Finishing the write-up.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Jake. He closes the most tickets on the team, he’s great in meetings, and I see the quality of his work every day.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('simon', 3); }, next: toHub },
+          { say: 'Probably. I’m finishing the write-up now, and I’ll make sure the case is solid before the panel.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

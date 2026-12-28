@@ -75,9 +75,9 @@
         ],
         ask: 'Priya is waiting.',
         choices: [
-          { say: 'I’ll look at the trace of that conversation and get back to you by 11. It might not be a one-off: the agent introduces itself as Sam, and that line is in the instructions I wrote.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('priya', 3); }, next: 'hub' },
-          { say: 'Sounds like a one-off. I’ll write the guest a reply.', cost: 1, effect: function (s, a) { s.flags.oneOff = true; a.trust('priya', 1); }, next: 'hub' },
-          { say: 'I’ll take a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
+          { say: 'I’ll look at the trace and get back to you by 11. It might not be a one-off: the “Sam” line is in the instructions I wrote.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('priya', 3); }, next: 'hub' },
+          { say: 'It looks like a one-off: thousands of calls and this is the first complaint. I’ll write the guest a warm reply now so it doesn’t grow, then look at the trace.', cost: 1, effect: function (s, a) { s.flags.oneOff = true; a.trust('priya', 1); }, next: 'hub' },
+          { say: 'I’ll pull the trace of that conversation and go through it properly before 11:30, so we know what the agent actually said before Owen asks.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
         ]
       },
 

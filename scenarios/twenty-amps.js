@@ -83,10 +83,10 @@
         ],
         ask: 'Celeste is waiting.',
         choices: [
-          { say: 'Let me do the sums before we skip anything. And I should say: the load list I wrote doesn’t include the clean room’s new air handlers. The budget might be tighter than the procedure thinks.',
+          { say: 'Let me do the sums before we skip anything. My load list doesn’t include the clean room’s new air handlers.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('celeste', -2); }, next: toHub },
-          { say: 'Should be fine. The heaters are small.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('celeste', 3); }, next: toHub },
-          { say: 'I’ll check.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Should be fine. The heaters are small, the load list has twenty amps to spare, and skipping step 4 saves twenty-five minutes.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('celeste', 3); }, next: toHub },
+          { say: 'I’ll go through the procedure’s power budget step by step and confirm before the restart at 4:37.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

@@ -76,10 +76,10 @@
         ],
         ask: 'Amir is waiting.',
         choices: [
-          { say: 'I’ll check what’s really driving the Zone C cost before he calls. And I should say: to make the model run I dropped the variable for riders without a car, and the slide doesn’t mention it. That could change the answer.',
+          { say: 'I’ll check what’s really driving Zone C. To get the model to run I dropped the no-car variable, and the slide doesn’t say so.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('amir', -2); }, next: toHub },
-          { say: 'The model fits well. It’s solid.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('amir', 3); }, next: toHub },
-          { say: 'I’ll have a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'It’s solid. The model fits well, the diagnostics are clean, and Zone C stands out clearly on cost per rider.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('amir', 3); }, next: toHub },
+          { say: 'I’ll rerun the model and check the numbers on the slide match before he calls, so Victor isn’t caught out by a typo.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

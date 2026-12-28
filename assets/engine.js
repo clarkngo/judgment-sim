@@ -402,6 +402,13 @@
   function choices(nid, node) {
     var box = $('#choices');
     var list = (node.choices || []).filter(function (c) { return !c.timeout && (!c.show || c.show(st)); });
+    // Shuffle what you could say, so the order never hints at the answer. Actions ("Check the
+    // logs", "Back to your desk") keep their places, so the scenes you return to stay familiar.
+    // pick() records the choice's index in the scenario, so rewind and saved runs are unaffected.
+    var slots = [], says = [];
+    list.forEach(function (c, i) { if (c.say) { slots.push(i); says.push(c); } });
+    for (var j = says.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), x = says[j]; says[j] = says[r]; says[r] = x; }
+    slots.forEach(function (i, k) { list[i] = says[k]; });
     // A live call: if the scene has a call and its timeout choice is available, the options sit inside a
     // call with a countdown. Run out of time and the timeout choice happens for you.
     var tc = node.call && timedOn() && (node.choices || []).filter(function (c) { return c.timeout && (!c.show || c.show(st)); })[0];
