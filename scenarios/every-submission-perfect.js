@@ -168,10 +168,10 @@
         },
         ask: 'Daniel runs the integrity process.',
         choices: [
-          { say: 'Honestly, not much yet, and part of it is mine: the assignment can be done by a chatbot in seconds and I never said what AI use was allowed. Most of them have days of drafts. Can you help me set up a fair process instead of fourteen reports?',
+          { say: 'Not much yet, and part of it is mine: a chatbot does the assignment in seconds and I never set an AI policy. Most have days of drafts. Can you help me set up a fair process instead?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('daniel', 10); }, next: 'danielReport' },
-          { say: 'Could you raise it with Ines?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('daniel', -3); }, next: 'hub' },
-          { say: 'The detector flagged them, so that’s the evidence.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('daniel', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Ines? You see more of these cases than anyone, and she’ll listen to the integrity office more than to one instructor.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('daniel', -3); }, next: 'hub' },
+          { say: 'The detector flagged them, and the work is far more polished than their in-class work. That’s the evidence we have.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('daniel', -8); }, next: 'hub' }
         ]
       },
       danielReport: {
@@ -193,12 +193,12 @@
         },
         ask: 'Ines needs something to tell the dean.',
         choices: [
-          { say: 'Not fourteen reports. The detector’s own guidance says its scores aren’t proof and misfire on non-native writers, and nine of the fourteen are international students. Eleven have days of drafts with fixes. And part of this is mine: a chatbot does the assignment in 40 seconds and I never said what AI use was allowed. I’ve set up ten-minute conversations next week, the three single-paste submissions first, and added an AI policy to every assignment.',
+          { say: 'Not fourteen reports. The detector says its scores aren’t proof and misfire on non-native writers: nine of the fourteen. Eleven have days of drafts. And my assignment had no AI policy. I’ve set up conversations instead.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTool && s.flags.sawTask && s.flags.sawDrafts && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('ines', s.flags.mateWith ? 6 : 3); }, next: 'inesYes' },
-          { say: 'I’m not sure all fourteen cheated.', cost: 1,
+          { say: 'I’m not sure all fourteen cheated. Some of them are strong students, and I’d like more time before anything goes to the dean.', cost: 1,
             show: function (s) { return s.flags.sawTool || s.flags.sawTask || s.flags.sawDrafts; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'The reports are ready.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'The reports are ready. The detector scores are attached, and the dean will have them by five as she asked.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       inesYes: {
@@ -223,16 +223,16 @@
         ask: 'The dean is waiting.',
         call: { from: 'margaret', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Not today. The detector says its scores can’t be the only evidence, and it misfires on non-native writers, which nine of these students are. Eleven show days of drafts. Daniel and I are talking to each student about their code next week, and any who can’t explain it will become proper cases. And I’ve fixed my part: the assignment and the missing AI policy.',
+          { say: 'Not today. The detector says it can’t be the only evidence, and nine are non-native writers. Eleven show days of drafts. We’re talking to each student next week. And I’ve fixed my part: the assignment and policy.',
             tag: 'fair', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.fair = true; }, next: route },
-          { say: 'I’d like to talk to each student before reporting anyone. That’s set up for next week.',
+          { say: 'I’d like to talk to each student about their work before reporting anyone. That’s set up for next week, and I’ll tell you what comes of it.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.fair = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could we hold the reports for now? I’m not sure about them.',
+          { say: 'Could we hold the reports for now? I’m not sure about them, and a report is hard to take back once it’s filed.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawTool || s.flags.sawTask || s.flags.sawDrafts); },
             effect: function (s) { s.flags.held = true; }, next: route },
-          { say: 'Yes, all fourteen by five.',
+          { say: 'Yes, all fourteen by five. The detector results are clear, the work is far beyond their class work, and the dean wanted a firm line this term.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.filed = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Ines answers the dean.',
@@ -284,11 +284,11 @@
         ],
         ask: 'Ines is writing it down.',
         choices: [
-          { say: 'A detector score never decides a case on its own; it can only start a conversation. We look at drafts and talk to the student about their work before anything is reported. Every assignment says what AI use is allowed. And we test take-home work against a chatbot before setting it, mine first.',
+          { say: 'A detector score only starts a conversation. We look at drafts and talk to the student before reporting anything. Every assignment says what AI use is allowed, and we test take-homes on a chatbot, mine first.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('ines', 4); a.trust('daniel', 4); }, next: 'END' },
-          { say: 'Only report students the detector scores above 90%.', effect: function (s) { s.flags.thresholdRule = true; }, next: 'END' },
-          { say: 'Move every assessment to in-class exams.', effect: function (s) { s.flags.examRule = true; }, next: 'END' },
-          { say: 'Report everyone the detector flags.', effect: function (s, a) { s.flags.reportRule = true; a.trust('daniel', -4); }, next: 'END' }
+          { say: 'Only report students the detector scores above 90%. A high bar means we only act when we’re really sure.', effect: function (s) { s.flags.thresholdRule = true; }, next: 'END' },
+          { say: 'Move every assessment to in-class exams. If we can see them working, there’s nothing to argue about.', effect: function (s) { s.flags.examRule = true; }, next: 'END' },
+          { say: 'Report everyone the detector flags, and let the integrity process sort it out. It’s fairer if nobody gets special treatment.', effect: function (s, a) { s.flags.reportRule = true; a.trust('daniel', -4); }, next: 'END' }
         ]
       }
     },

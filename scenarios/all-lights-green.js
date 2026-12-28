@@ -187,8 +187,8 @@
         choices: [
           { say: 'I don’t think they’re exaggerating. Can you put your Kingsway bus speeds on the big screen, and keep two drivers reporting every five minutes? Then come to Hollis with me: your map is the only true picture of Kingsway we have.',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.amaraWith = true; a.trust('amara', 10); }, next: 'amaraReport' },
-          { say: 'Could you tell Hollis?', cost: 1, effect: function (s, a) { s.flags.amaraAlone = true; s.flags.amaraReply = 'alone'; a.trust('amara', -3); }, next: 'hub' },
-          { say: 'Detectors say it’s flowing. Probably a breakdown.', cost: 1, effect: function (s, a) { s.flags.amaraDismissed = true; s.flags.amaraReply = 'dismissed'; a.trust('amara', -8); }, next: 'hub' }
+          { say: 'Could you tell Hollis? You’ve got the bus data and the drivers on the radio; it’ll carry more weight coming from you.', cost: 1, effect: function (s, a) { s.flags.amaraAlone = true; s.flags.amaraReply = 'alone'; a.trust('amara', -3); }, next: 'hub' },
+          { say: 'The detectors say Kingsway is flowing normally. It’s probably a breakdown or a bus stuck at a stop, and drivers always exaggerate. It should clear.', cost: 1, effect: function (s, a) { s.flags.amaraDismissed = true; s.flags.amaraReply = 'dismissed'; a.trust('amara', -8); }, next: 'hub' }
         ]
       },
       amaraReport: {
@@ -210,12 +210,12 @@
         },
         ask: 'Hollis promised the stadium a citywide plan.',
         choices: [
-          { say: 'Not all 300. Kingsway’s detectors have been replaying last Tuesday since 4:10, so the map is wrong; bus GPS shows 4 km/h. At 4:12 those controllers took a timing change that didn’t come from us. I’ve put Kingsway on local fixed-time, Rui is going there, and security have it. My plan was tuned on those detectors, so it’s wrong for Kingsway too. Let’s push it to the 40 stadium intersections first, check them against bus GPS, then the rest.',
+          { say: 'Not all 300. Kingsway’s detectors are replaying last Tuesday; buses show 4 km/h, and a timing change hit them that wasn’t ours. It’s on local fixed-time and security have it. My plan trusted those detectors. Stadium 40 first.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCounts && s.flags.sawGps && s.flags.sawCmds && s.flags.corridorSafe; },
             effect: function (s, a) { s.flags.hollisEvidence = true; s.flags.owned = true; a.trust('hollis', s.flags.amaraWith ? 6 : 3); }, next: 'hollisYes' },
-          { say: 'I’m not sure the detectors are right. Kingsway looks wrong to me. Can we hold off on all 300?', cost: 1,
+          { say: 'I’m not sure the detectors are right. Kingsway looks wrong to me, but I haven’t pinned it down. Can we hold off on all 300?', cost: 1,
             show: function (s) { return s.flags.sawCounts || s.flags.sawGps || s.flags.sawCmds; }, effect: function (s) { s.flags.hollisPartial = true; }, next: toHub },
-          { say: 'All good for seven.', effect: function (s) { s.flags.hollisAllGood = true; }, next: toHub }
+          { say: 'All good for seven. The network’s green, the plan loaded cleanly, and I’ll keep an eye on it from here.', effect: function (s) { s.flags.hollisAllGood = true; }, next: toHub }
         ]
       },
       hollisYes: {
@@ -242,13 +242,13 @@
         ask: 'Hollis needs an answer for the stadium.',
         call: { from: 'hollis', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'The 40 stadium intersections are on the new plan, and bus GPS shows them moving well. Kingsway stays on local fixed-time, with Rui at the cabinets, until security know where those commands came from. We push the rest at 7:30 if the stadium group still looks right. Tell them we’re good for eight.',
+          { say: 'The 40 stadium intersections are on the new plan and buses are moving well. Kingsway stays on local fixed-time, with Rui there, until security know the source. The rest go at 7:30. We’re good for eight.',
             tag: 'staged', show: function (s) { return s.flags.hollisEvidence; },
             effect: function (s) { s.flags.staged = true; }, next: route },
-          { say: 'Let’s not do all 300 at once. Push to the stadium intersections first and watch the buses.',
+          { say: 'Let’s not do all 300 at once. Push to the 40 stadium intersections first, watch the buses, then do the rest.',
             show: function (s) { return !s.flags.hollisEvidence; },
             effect: function (s) { s.flags.staged = true; s.flags.lateStage = true; }, next: route },
-          { say: 'Push it to all 300.',
+          { say: 'Push it to all 300 at seven. The plan’s ready, the network’s green, and staging it would leave half the city on the old timings.',
             show: function (s) { return !s.flags.hollisEvidence; },
             effect: function (s) { s.flags.pushAll = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Hollis decides.',
@@ -301,11 +301,11 @@
         ],
         ask: 'Hollis is writing it down.',
         choices: [
-          { say: 'Big changes go out in stages, with a field check between each. Detector data is checked against an independent source like bus GPS, and a stale or repeating detector raises an alarm. Controllers only accept commands from the central system, and anything else is logged and alarmed. Every corridor has a local fallback. And plans are tuned on data someone has checked on the street, mine included.',
+          { say: 'Big changes go out in stages, with field checks. Detectors are checked against bus GPS, and a stale one alarms. Controllers only take commands from central. And plans are tuned on data checked on the street, mine included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('hollis', 4); a.trust('amara', 4); }, next: 'END' },
-          { say: 'Replace every old controller.', effect: function (s) { s.flags.replaceRule = true; }, next: 'END' },
-          { say: 'Only change timing plans outside event days.', effect: function (s) { s.flags.eventRule = true; }, next: 'END' },
-          { say: 'Trust the detectors; that’s what they’re for.', effect: function (s, a) { s.flags.detRule = true; a.trust('amara', -4); }, next: 'END' }
+          { say: 'Replace every old controller. They’re where the trouble started, and newer ones have better security built in.', effect: function (s) { s.flags.replaceRule = true; }, next: 'END' },
+          { say: 'Only change timing plans outside event days. Event days are when a mistake hurts most, so that’s when we hold steady.', effect: function (s) { s.flags.eventRule = true; }, next: 'END' },
+          { say: 'Trust the detectors; that’s what they’re for. We paid for 300 of them, and second-guessing them defeats the point.', effect: function (s, a) { s.flags.detRule = true; a.trust('amara', -4); }, next: 'END' }
         ]
       }
     },

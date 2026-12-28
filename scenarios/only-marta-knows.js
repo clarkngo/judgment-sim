@@ -178,8 +178,8 @@
         choices: [
           { say: 'Yes, please. Can your officers check every door in Elm, Rowan, Birch, Ash and Holly, lock the outer doors by key, and radio me what’s still open? That tells us what the system really did.',
             cost: 6, tag: 'collab', effect: function (s, a) { s.flags.cillaWith = true; a.trust('cilla', 10); }, next: 'cillaReport' },
-          { say: 'Could you keep an eye on those halls?', cost: 1, effect: function (s, a) { s.flags.cillaWatch = true; s.flags.cillaReply = 'watch'; a.trust('cilla', -2); }, next: 'hub' },
-          { say: 'The system says the restart is complete. It’ll catch up.', cost: 1, effect: function (s, a) { s.flags.cillaDismissed = true; s.flags.cillaReply = 'dismissed'; a.trust('cilla', -8); }, next: 'hub' }
+          { say: 'Could you keep an eye on those halls while I work on the system? Let me know if anything looks wrong.', cost: 1, effect: function (s, a) { s.flags.cillaWatch = true; s.flags.cillaReply = 'watch'; a.trust('cilla', -2); }, next: 'hub' },
+          { say: 'The system says the restart is complete. Doors sometimes lag behind; it’ll catch up in a few minutes.', cost: 1, effect: function (s, a) { s.flags.cillaDismissed = true; s.flags.cillaReply = 'dismissed'; a.trust('cilla', -8); }, next: 'hub' }
         ]
       },
       cillaReport: {
@@ -197,12 +197,12 @@
         msgs: function (s) { return [{ from: 'wendell', text: s.flags.wendellPinged ? 'So, do we let Marta in?' : 'What have you got?' }]; },
         ask: 'Wendell just wants it fixed.',
         choices: [
-          { say: 'Not on her account, no. 212 doors are still unlocked, in the five halls her script doesn’t list. The script logs in as her personal admin account, which is still live two days after she left. And my notes stop at step 4; she told me the rest are done by hand and I didn’t write it down. Can you approve a named admin account for me tonight? I’ll run it while Marta talks me through it on video, and write every step down. Then her account gets disabled.',
+          { say: 'Not on her account. 212 doors are open in halls her script skips, and it runs on her admin account, still live. My notes stop at step 4. Approve a named account for me, and Marta can talk me through it.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawDoors && s.flags.sawScript && s.flags.sawNotes; },
             effect: function (s, a) { s.flags.wendellEvidence = true; s.flags.owned = true; a.trust('wendell', 6); }, next: 'wendellYes' },
           { say: 'I don’t think we should just let Marta log in. The doors aren’t all locked, and I don’t fully understand the script yet.', cost: 1,
             show: function (s) { return s.flags.sawDoors || s.flags.sawScript || s.flags.sawNotes; }, effect: function (s) { s.flags.wendellPartial = true; }, next: toHub },
-          { say: 'It’s under control.', effect: function (s) { s.flags.wendellAllGood = true; }, next: toHub }
+          { say: 'It’s under control. I’ve got my notes from shadowing Marta, and Marta will be on video at quarter to ten.', effect: function (s) { s.flags.wendellAllGood = true; }, next: toHub }
         ]
       },
       wendellYes: {
@@ -226,16 +226,16 @@
         ask: 'Marta is smiling and waiting.',
         call: { from: 'marta', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Thanks, Marta, really. Not on your account, though. Wendell has approved a named account for me tonight. Can you walk me through the five halls the script doesn’t list, step by step, while I run it? I’m writing everything down as we go.',
+          { say: 'Thanks, Marta, really. Not on your account, though; Wendell approved one for me. Can you walk me through the five missing halls while I run it? I’m writing it all down.',
             tag: 'guided', show: function (s) { return s.flags.wendellEvidence; },
             effect: function (s) { s.flags.guided = true; }, next: route },
-          { say: 'Could you talk me through it instead, and I’ll run it?',
+          { say: 'Could you talk me through it instead, and I’ll run it myself? I’d like to learn it properly while you’re still around.',
             show: function (s) { return !s.flags.wendellEvidence && s.flags.sawScript; },
             effect: function (s) { s.flags.guided = true; s.flags.lateGuided = true; }, next: route },
-          { say: 'Let’s not run anything tonight. Security can hold the halls by hand.',
+          { say: 'Let’s not run anything tonight. Security can hold the halls by hand, and we’ll sort the script in daylight with fresh eyes.',
             show: function (s) { return s.flags.cillaWith && !s.flags.wendellEvidence; },
             effect: function (s) { s.flags.manualOnly = true; }, next: route },
-          { say: 'Sure. I’ll turn your VPN on.',
+          { say: 'Sure. You know this system better than anyone, it’ll be quickest, and students are waiting. I’ll turn your VPN on.',
             show: function (s) { return !s.flags.wendellEvidence; },
             effect: function (s) { s.flags.martaIn = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Wendell leans into the camera.',
@@ -287,11 +287,11 @@
         ],
         ask: 'Wendell is writing it down.',
         choices: [
-          { say: 'Every critical procedure is written down and carried out by someone other than its author before we rely on it. No personal or hard-coded admin accounts in the script or anywhere else. Contractor access ends on their last day. And at least two people can do each one.',
+          { say: 'Every critical procedure is written down and run by someone other than its author. No personal or hard-coded admin accounts. Contractor access ends on their last day. And two people can do each one.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('wendell', 4); a.trust('cilla', 4); }, next: 'END' },
-          { say: 'Keep Marta on a retainer for emergencies.', effect: function (s) { s.flags.retainRule = true; }, next: 'END' },
-          { say: 'Ask contractors to leave good notes.', effect: function (s) { s.flags.notesRule = true; }, next: 'END' },
-          { say: 'It worked out. No change needed.', effect: function (s, a) { s.flags.noRule = true; a.trust('cilla', -4); }, next: 'END' }
+          { say: 'Keep Marta on a retainer for emergencies. She built it, she knows it, and it’s cheaper than a night like this.', effect: function (s) { s.flags.retainRule = true; }, next: 'END' },
+          { say: 'Ask contractors to leave good notes before they go, and make it part of their final invoice.', effect: function (s) { s.flags.notesRule = true; }, next: 'END' },
+          { say: 'It worked out: the doors are locked and nobody got in. No change needed beyond finishing my notes.', effect: function (s, a) { s.flags.noRule = true; a.trust('cilla', -4); }, next: 'END' }
         ]
       }
     },

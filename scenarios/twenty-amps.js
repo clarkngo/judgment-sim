@@ -185,8 +185,8 @@
         choices: [
           { say: 'They’re not, and that’s my mistake. Can you switch them to manual restart, clamp them when we bring them on, and stay by the clean room panel during the restart? Shout if anything climbs.',
             cost: 5, tag: 'collab', effect: function (s, a) { s.flags.obiWith = true; a.trust('obi', 10); }, next: 'obiReport' },
-          { say: 'Can you stand by in case we need you?', cost: 1, effect: function (s, a) { s.flags.obiWait = true; s.flags.obiReply = 'wait'; a.trust('obi', -2); }, next: 'hub' },
-          { say: 'The procedure covers it. Thanks.', cost: 1, effect: function (s, a) { s.flags.obiDismissed = true; s.flags.obiReply = 'dismissed'; a.trust('obi', -8); }, next: 'hub' }
+          { say: 'Can you stand by in case we need you during the restart? I’ll call you on the radio if anything looks off.', cost: 1, effect: function (s, a) { s.flags.obiWait = true; s.flags.obiReply = 'wait'; a.trust('obi', -2); }, next: 'hub' },
+          { say: 'The procedure covers it. Every load’s on the list, and the budget has margin, so we should be fine. Thanks for checking.', cost: 1, effect: function (s, a) { s.flags.obiDismissed = true; s.flags.obiReply = 'dismissed'; a.trust('obi', -8); }, next: 'hub' }
         ]
       },
       obiReport: {
@@ -204,12 +204,12 @@
         msgs: function (s) { return [{ from: 'celeste', text: s.flags.celestePinged ? 'So, skipping it?' : 'Well? Budget?' }]; },
         ask: 'Celeste has a customer waiting for first light.',
         choices: [
-          { say: 'We can’t skip step 4. The procedure has 90 A of margin, but my load list missed the clean room’s new air handlers, about 70 A; that’s my mistake. Real margin is 20 A. Skipping step 4 puts us 40 A over the inverter limit, and it would trip. I’ve re-sequenced: keep step 4, bring the air handlers on after it, one at a time with Obi. Twenty-five minutes, and we still make first light.',
+          { say: 'We can’t skip step 4. My load list missed the new air handlers, about 70 A, so the real margin is 20 A, not 90. Skipping it trips the inverter. I’ve re-sequenced with Obi, and we still make first light.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawBudget && s.flags.sawLoads && s.flags.sawSkip && s.flags.resequenced; },
             effect: function (s, a) { s.flags.celesteEvidence = true; s.flags.owned = true; a.trust('celeste', 6); }, next: 'celesteYes' },
-          { say: 'I don’t think we should skip step 4. The budget’s tighter than it looks.', cost: 1,
+          { say: 'I don’t think we should skip step 4. The budget’s tighter than it looks, and I want to be sure before we try.', cost: 1,
             show: function (s) { return s.flags.sawBudget || s.flags.sawLoads || s.flags.sawSkip; }, effect: function (s) { s.flags.celestePartial = true; }, next: toHub },
-          { say: 'Budget looks fine.', effect: function (s) { s.flags.celesteAllGood = true; }, next: toHub }
+          { say: 'Budget looks fine. The heaters are small, the procedure shows ninety amps of margin, and we’d save twenty-five minutes.', effect: function (s) { s.flags.celesteAllGood = true; }, next: toHub }
         ]
       },
       celesteYes: {
@@ -231,13 +231,13 @@
         ask: 'Ilse’s payload is in the clean room.',
         call: { from: 'ilse', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Yes. We keep the load-shedding step, then bring your clean room’s air handlers on one at a time, after the heaters are off, with Obi at the panel. That keeps us 20 amps inside the inverter’s limit. Clean air by about 5:30; first light at 6:40 still works.',
+          { say: 'Yes. We keep load-shedding, then bring your air handlers on one at a time with Obi at the panel, inside the inverter’s limit. Clean air by about 5:30; first light still works.',
             tag: 'plan', show: function (s) { return s.flags.celesteEvidence; },
             effect: function (s) { s.flags.procedure = true; }, next: route },
-          { say: 'We’re following the procedure as written. No skipped steps.',
+          { say: 'We’re following the procedure as written. No skipped steps, so it takes a little longer, but it’s safe.',
             show: function (s) { return !s.flags.celesteEvidence; },
             effect: function (s) { s.flags.procedure = true; s.flags.asWritten = true; }, next: route },
-          { say: 'We’re skipping a slow step, so you’ll have air sooner.',
+          { say: 'We’re skipping a slow step, so you’ll have air sooner, and we still make first light with time to spare.',
             show: function (s) { return !s.flags.celesteEvidence; },
             effect: function (s) { s.flags.skipped = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Celeste answers Ilse.',
@@ -290,11 +290,11 @@
         ],
         ask: 'Celeste is writing it down.',
         choices: [
-          { say: 'The load list is checked against the panel schedules before every campaign, and every equipment change updates it. Any change to the sequence, including a skipped step, is worked against the budget first. The margin is written in the procedure so everyone can see it. And anything with auto-restart is listed, with how to stop it.',
+          { say: 'The load list is checked against panels each campaign and updated with every change. Any change to the sequence is worked against the budget first. The margin is in the procedure, and auto-restarts are listed.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('celeste', 4); a.trust('obi', 4); }, next: 'END' },
-          { say: 'Never skip a step, whatever happens.', effect: function (s) { s.flags.neverRule = true; }, next: 'END' },
-          { say: 'Buy a bigger inverter.', effect: function (s) { s.flags.biggerRule = true; }, next: 'END' },
-          { say: 'Leave it to the test director’s judgement.', effect: function (s, a) { s.flags.judgeRule = true; a.trust('obi', -4); }, next: 'END' }
+          { say: 'Never skip a step, whatever happens. The procedure is there so nobody has to decide under pressure.', effect: function (s) { s.flags.neverRule = true; }, next: 'END' },
+          { say: 'Buy a bigger inverter. More headroom means a missed load can never trip us again, whatever gets added.', effect: function (s) { s.flags.biggerRule = true; }, next: 'END' },
+          { say: 'Leave it to the test director’s judgement. They know the mission, the timeline and the risks best.', effect: function (s, a) { s.flags.judgeRule = true; a.trust('obi', -4); }, next: 'END' }
         ]
       }
     },

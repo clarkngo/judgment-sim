@@ -178,8 +178,8 @@
         choices: [
           { say: 'Right now, sadly, yes, and that’s my mistake: I only ever tested on my own paid account. Can you help me check the free path works on the school workspace, and tell those six we’re fixing it?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('lucia', 10); }, next: 'luciaReport' },
-          { say: 'Could you raise it with Patrick?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('lucia', -3); }, next: 'hub' },
-          { say: 'It’s only $35. They’ll manage.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('lucia', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Patrick? You’ve heard from the students directly; it’ll mean more from you than from me.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('lucia', -3); }, next: 'hub' },
+          { say: 'It’s only $35, less than a textbook. Most of them will manage, and the labs are worth it for the skills.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('lucia', -8); }, next: 'hub' }
         ]
       },
       luciaReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Patrick wants Monday to hold.',
         choices: [
-          { say: 'Monday can hold, but not as it was. The labs need a paid key at about $35 a student, the listing says no extra costs, and 20 of 64 students told us they can’t pay. I only ever tested on my own account. I’ve moved labs 1–6 to the free tier and the school workspace, and requested a department key capped at $400 for labs 7–8. Nobody needs a card now.',
+          { say: 'Monday can hold, not as it was. The labs need a $35 paid key, the listing says no costs, and 20 students can’t pay. I only tested on my account. Labs 1–6 are free now, and I’ve asked for a capped key.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCost && s.flags.sawSurvey && s.flags.sawFree && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('patrick', s.flags.mateWith ? 6 : 3); }, next: 'patrickYes' },
-          { say: 'There might be a cost problem for some students.', cost: 1,
+          { say: 'There might be a cost problem for some students. Can I check it properly before the dean calls at 2:37?', cost: 1,
             show: function (s) { return s.flags.sawCost || s.flags.sawSurvey || s.flags.sawFree; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'All good for Monday.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'All good for Monday. Every lab runs start to finish, I’ve tested them all, and the materials are ready.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       patrickYes: {
@@ -231,16 +231,16 @@
         ask: 'The dean is waiting.',
         call: { from: 'ruth', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Yes, and “no extra costs” is true now, though it wasn’t this morning. The labs needed a paid key, and a third of the students said they couldn’t pay; I’d only tested on my own account. Labs 1–6 now run free on the school workspace, and Patrick has approved a capped department key for the last two. Every student can do every lab.',
+          { say: 'Yes, and “no extra costs” is true now; this morning it wasn’t. I’d only tested on my paid account, and a third couldn’t pay. Labs run free now, with a capped department key for the last two.',
             tag: 'free', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.freeLaunch = true; }, next: route },
-          { say: 'Yes. I’ve moved the labs to free access, so there are no extra costs.',
+          { say: 'Yes. I’ve moved the labs to free access this afternoon, so “no extra costs” is true now.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.freeLaunch = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could we delay it two weeks? There’s a cost issue.',
+          { say: 'Could we delay it two weeks? There’s a cost issue for students, and I want to fix it properly first.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawCost || s.flags.sawSurvey || s.flags.sawFree); },
             effect: function (s) { s.flags.delayed = true; }, next: route },
-          { say: 'Yes, it opens Monday.',
+          { say: 'Yes, it opens Monday. Every lab works, and it’s ready for the newsletter feature.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.paidLaunch = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Patrick answers the dean.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Patrick is writing it down.',
         choices: [
-          { say: 'Every required lab runs on a free tier or school-provided access; paid tools are optional extras. Labs are tested on a new student account, on library computers, before a course opens, mine included. Any cost is in the course listing before enrolment. And we survey students about cost early, and read the answers.',
+          { say: 'Required labs run free or on school access. Labs are tested on a new student account before opening, mine included. Any cost is listed before enrolment. And we ask students about cost early.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('patrick', 4); a.trust('lucia', 4); }, next: 'END' },
-          { say: 'Courses with paid tools need the dean’s approval.', effect: function (s) { s.flags.approvalRule = true; }, next: 'END' },
-          { say: 'No AI tools in required labs.', effect: function (s) { s.flags.noToolRule = true; }, next: 'END' },
-          { say: 'Students are responsible for their own software.', effect: function (s, a) { s.flags.studentRule = true; a.trust('lucia', -4); }, next: 'END' }
+          { say: 'Courses with paid tools need the dean’s approval. It makes sure someone senior has thought about the cost.', effect: function (s) { s.flags.approvalRule = true; }, next: 'END' },
+          { say: 'No AI tools in required labs. Then there’s no cost and no account to set up.', effect: function (s) { s.flags.noToolRule = true; }, next: 'END' },
+          { say: 'Students are responsible for their own software, like textbooks. We list it, and they decide.', effect: function (s, a) { s.flags.studentRule = true; a.trust('lucia', -4); }, next: 'END' }
         ]
       }
     },

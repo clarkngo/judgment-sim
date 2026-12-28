@@ -181,8 +181,8 @@
         choices: [
           { say: 'The assistant has been doing them, and I stopped checking two weeks ago; that’s on me. Today’s are wrong too: it missed eleven people and got some hours short. Can you check my spreadsheet totals, and fix Marco’s from last time?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('nia', 10); }, next: 'niaReport' },
-          { say: 'Could you raise it with Hollis?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('nia', -3); }, next: 'hub' },
-          { say: 'The assistant’s really accurate. Marco must have it wrong.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('nia', -8); }, next: 'hub' }
+          { say: 'You know payroll better than I do, and Hollis listens to you. Could you raise it with him? It’ll land better coming from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('nia', -3); }, next: 'hub' },
+          { say: 'The assistant’s been really accurate for weeks. Marco must have it wrong; people often misremember their own hours.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('nia', -8); }, next: 'hub' }
         ]
       },
       niaReport: {
@@ -204,12 +204,12 @@
         },
         ask: 'Hollis likes the hour it saves.',
         choices: [
-          { say: 'Not the assistant’s totals. It left out eleven people, because the paste was cut off, and got hours wrong for others: Marco has 14, not 6. Its own help page says it isn’t reliable for long arithmetic. I stopped checking it two weeks ago, which was my mistake. I’ve redone the totals in a spreadsheet: 163 hours. Those are the ones to approve.',
+          { say: 'Not the assistant’s totals. The paste was cut off, so it missed eleven people, and Marco has 14 hours, not 6. I stopped checking it two weeks ago; my mistake. I’ve redone them in a spreadsheet: 163 hours.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawHand && s.flags.sawPaste && s.flags.sawHelp && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('hollis', s.flags.mateWith ? 6 : 3); }, next: 'hollisYes' },
-          { say: 'I think some of the numbers might be off.', cost: 1,
+          { say: 'I think some of the numbers might be off. I don’t want to hold Frank up over a hunch, but I’d like a bit longer to look.', cost: 1,
             show: function (s) { return s.flags.sawHand || s.flags.sawPaste || s.flags.sawHelp; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'I asked it to double-check. They’re right.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'I asked it to go back through and double-check every line, and it confirmed them. They’re right, so we can approve.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       hollisYes: {
@@ -233,16 +233,16 @@
         ],
         ask: 'Frank is waiting.',
         choices: [
-          { say: 'Please approve 163 hours, not the 118 you may have seen. The assistant’s totals left out eleven people and got some hours short; I’ve redone them in a spreadsheet and Nia has checked them. Last fortnight was short too, for Marco at least; Nia is fixing that in this run.',
+          { say: 'Please approve 163 hours, not 118. The assistant missed eleven people and got hours short; I redid them in a spreadsheet and Nia checked them. Last fortnight was short for Marco too; Nia’s fixing it.',
             tag: 'correct', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.corrected = true; }, next: route },
-          { say: 'Please approve 163 hours. I found a problem this morning and fixed it.',
+          { say: 'Please approve 163 hours, not 118. I found a problem with the totals this morning and I’ve fixed it in a spreadsheet.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.corrected = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could we hold payroll? I think the overtime’s wrong.',
+          { say: 'Could we hold payroll for a day? I think the overtime’s wrong, and I’d rather pay people late than pay them wrong.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawHand || s.flags.sawPaste || s.flags.sawHelp); },
             effect: function (s) { s.flags.held = true; }, next: route },
-          { say: 'Yes, they’re ready to approve.',
+          { say: 'Yes, they’re ready to approve. They’re in line with last fortnight, and Nia will process them as soon as you say.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.paid = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Hollis answers Frank.',
@@ -295,11 +295,11 @@
         ],
         ask: 'Hollis is writing it down.',
         choices: [
-          { say: 'We trust it job by job, not overall. It’s great at notes and wording, so it keeps those. For any new kind of job we check a sample by hand before we stop checking. Anything that pays people or bills customers is worked out in a spreadsheet or the payroll system, and whoever sends it checks it, me included.',
+          { say: 'Trust it job by job. It keeps notes and wording. Any new kind of job gets a sample checked by hand first. Pay and billing are done in a spreadsheet or payroll, and whoever sends them checks, me included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('hollis', 4); a.trust('nia', 4); }, next: 'END' },
-          { say: 'Nia double-checks every total it does.', effect: function (s) { s.flags.niaRule = true; }, next: 'END' },
-          { say: 'Stop using it for anything with numbers.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'Always ask it to double-check.', effect: function (s, a) { s.flags.askRule = true; a.trust('nia', -4); }, next: 'END' }
+          { say: 'Nia double-checks every total it does before payroll. She’s careful, she owns payroll, and it keeps the time saving.', effect: function (s) { s.flags.niaRule = true; }, next: 'END' },
+          { say: 'Stop using it for anything with numbers. Words are its strength; anything with a figure in it goes back to being done by hand.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'Always ask it to double-check its own work before we use it. It catches a lot when you ask it to look again.', effect: function (s, a) { s.flags.askRule = true; a.trust('nia', -4); }, next: 'END' }
         ]
       }
     },

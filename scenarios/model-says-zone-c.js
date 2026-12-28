@@ -178,8 +178,8 @@
         choices: [
           { say: 'It didn’t, and that’s partly me: I dropped the no-car variable to make the model run. Can you go through who rides those four routes with me, and what they’d do instead?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('grace', 10); }, next: 'graceReport' },
-          { say: 'Could you raise it with Amir?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('grace', -3); }, next: 'hub' },
-          { say: 'The model fits at 0.81.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('grace', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Amir? You know the riders far better than I do, and he’ll listen to planning.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('grace', -3); }, next: 'hub' },
+          { say: 'The model fits at 0.81, which is strong for this kind of data. I’m fairly confident in what it says about Zone C.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('grace', -8); }, next: 'hub' }
         ]
       },
       graceReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Amir needs savings the board will accept.',
         choices: [
-          { say: 'It doesn’t stand. I dropped the no-car variable to make the model run; with it back, the Zone C effect shrinks 80%. The cost is long routes and night running, and the four routes on the list are the hospital night buses, where most riders have no car and no alternative. Retiming six daytime routes saves $1.4M with no night cuts, and merging two overlapping night routes adds $0.5M.',
+          { say: 'It doesn’t stand. I dropped the no-car variable; with it back, the Zone C effect shrinks 80%. Those four are the hospital night buses. Retiming daytime routes and merging two night ones saves $1.9M instead.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawDropped && s.flags.sawRiders && s.flags.sawCost && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('amir', s.flags.mateWith ? 6 : 3); }, next: 'amirYes' },
-          { say: 'I’m not sure the model’s right about Zone C.', cost: 1,
+          { say: 'I’m not sure the model’s right about Zone C. Something about it bothers me, and I’d like more time before the board votes on it.', cost: 1,
             show: function (s) { return s.flags.sawDropped || s.flags.sawRiders || s.flags.sawCost; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s solid.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s solid. The fit is strong, the diagnostics are clean, and Zone C stands out whichever way you look. Victor can present it with confidence.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       amirYes: {
@@ -231,16 +231,16 @@
         ask: 'Victor is waiting.',
         call: { from: 'victor', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Not as it stands. I left out car ownership to make the model run; with it in, Zone C itself explains little. Those four routes are the hospital night buses, and most riders have no other way to get there. Retiming six daytime routes and merging two overlapping night routes saves $1.9M, and nobody loses their bus. I’ll send both model runs now.',
+          { say: 'Not as it stands. I left out car ownership; with it in, Zone C explains little. Those are the hospital night buses. Retiming and merging other routes saves $1.9M, and nobody loses their bus.',
             tag: 'alt', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.alt = true; }, next: route },
-          { say: 'There’s a better option: retiming daytime routes saves $1.4M without cutting Zone C.',
+          { say: 'There’s a better option than cutting: retiming daytime routes saves $1.4M without cutting any Zone C routes at all.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.alt = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could you hold the vote? I’m not sure about the model.',
+          { say: 'Could you hold the vote for a month? I’m not sure about the model, and cutting routes is hard to undo once riders have moved.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawDropped || s.flags.sawRiders || s.flags.sawCost); },
             effect: function (s) { s.flags.held = true; }, next: route },
-          { say: 'Yes, the model’s clear.',
+          { say: 'Yes, the model’s clear. It fits well, the diagnostics are clean, and Zone C is the most expensive area by a long way.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.cut = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Amir answers Victor.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Amir is writing it down.',
         choices: [
-          { say: 'Every model that goes to the board says what it leaves out and why, on the slide, mine included. We test what the decision assumes, not just how well the model fits. The planners who know the riders review it, with the survey data. And we bring options, with who each one affects, not a single answer.',
+          { say: 'Every board model says on the slide what it leaves out, mine included. We test the decision’s assumptions, not just fit. Planners who know the riders review it. And we bring options, not one answer.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('amir', 4); a.trust('grace', 4); }, next: 'END' },
-          { say: 'Grace signs off every model.', effect: function (s) { s.flags.signRule = true; }, next: 'END' },
-          { say: 'Never drop a variable from a model.', effect: function (s) { s.flags.neverRule = true; }, next: 'END' },
-          { say: 'Trust any model with an R² over 0.8.', effect: function (s, a) { s.flags.fitRule = true; a.trust('grace', -4); }, next: 'END' }
+          { say: 'Grace signs off every model before it goes to the board. She knows the network and the riders better than anyone.', effect: function (s) { s.flags.signRule = true; }, next: 'END' },
+          { say: 'Never drop a variable from a model. If it was worth collecting, it stays in, so nothing gets quietly lost.', effect: function (s) { s.flags.neverRule = true; }, next: 'END' },
+          { say: 'Trust any model with an R² over 0.8. That’s a strong fit, and it gives us a clear, objective bar.', effect: function (s, a) { s.flags.fitRule = true; a.trust('grace', -4); }, next: 'END' }
         ]
       }
     },

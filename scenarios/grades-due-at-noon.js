@@ -178,8 +178,8 @@
         choices: [
           { say: 'You didn’t get it wrong; my rubric didn’t say, and that’s mine. Can you go through your section B marks with me against a clear standard, so we can fix it before noon?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('oksana', 10); }, next: 'oksanaReport' },
-          { say: 'Could you raise it with Beatrice?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('oksana', -3); }, next: 'hub' },
-          { say: 'You’ll have to defend your marks if anyone appeals.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('oksana', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Beatrice? You marked section B, so you can explain it better than I can.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('oksana', -3); }, next: 'hub' },
+          { say: 'You marked to the rubric as you saw it, and that’s fine. You’ll just have to defend your marks if anyone appeals.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('oksana', -8); }, next: 'hub' }
         ]
       },
       oksanaReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Beatrice wants the grades in, and no more appeals.',
         choices: [
-          { say: 'Section B is 20 points below the others on the same project, almost all on code quality. My rubric just said “good code quality”, so the graders read it differently; blind-regrading shows the code was much the same. I’ve written levels and re-marked that line for A and B: A goes to 82, B to 79. Every change is noted. They can go in before noon.',
+          { say: 'Section B is 20 points lower, almost all on code quality. My rubric just said “good code quality”, so graders read it differently. I’ve written levels and re-marked that line; every change is noted. Ready by noon.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawSections && s.flags.sawRubric && s.flags.sawRegrade && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('beatrice', s.flags.mateWith ? 6 : 3); }, next: 'beatriceYes' },
-          { say: 'I think section B might have been marked too hard.', cost: 1,
+          { say: 'I think section B might have been marked too hard compared with the others. I’d like a little more time to look before they lock.', cost: 1,
             show: function (s) { return s.flags.sawSections || s.flags.sawRubric || s.flags.sawRegrade; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'They’re fine. Going in now.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'They’re fine. Every grader used the same rubric, so they’re consistent, and section B is just a weaker group. Going in now.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       beatriceYes: {
@@ -231,16 +231,16 @@
         ask: 'Felipe is waiting.',
         call: { from: 'felipe', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'No. Section B was marked against an unclear line in my rubric. I’ve re-marked code quality for two sections with a written standard, and her project is now 81, so her GPA is 3.2. The changes are documented, the chair has agreed, and the grades go in before noon.',
+          { say: 'No. Section B was marked against an unclear line in my rubric. I’ve re-marked it with a written standard: her project is now 81, so her GPA is 3.2. The chair has agreed, and it goes in before noon.',
             tag: 'consistent', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.consistent = true; }, next: route },
-          { say: 'Her grade’s changing; I re-marked part of the project. It’ll be 81.',
+          { say: 'Her grade’s changing; I re-marked part of the project this morning. It’ll be 81, so she keeps her scholarship.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.consistent = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could you wait? I might ask for an extension on section B.',
+          { say: 'Could you wait? I might ask for an extension on section B; I want the grade to be right, not just on time.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawSections || s.flags.sawRubric || s.flags.sawRegrade); },
             effect: function (s) { s.flags.delayed = true; }, next: route },
-          { say: 'Yes, it’s final.',
+          { say: 'Yes, it’s final. It went through the rubric like everyone else’s, and I don’t want to change grades at the last minute.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.locked = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Beatrice, listening in, answers Felipe.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Beatrice is writing it down.',
         choices: [
-          { say: 'Every rubric line describes each level, with an example. Graders mark the same three samples together before they start and compare. We compare sections and graders before grades lock and fix gaps then. And instructors fix their own rubrics first, mine included.',
+          { say: 'Every rubric line describes each level, with an example. Graders calibrate on the same samples first. We compare sections before grades lock. And instructors fix their own rubrics first, mine included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('beatrice', 4); a.trust('oksana', 4); }, next: 'END' },
-          { say: 'Instructors mark everything themselves.', effect: function (s) { s.flags.selfRule = true; }, next: 'END' },
-          { say: 'Scale every section to the same average.', effect: function (s) { s.flags.scaleRule = true; }, next: 'END' },
-          { say: 'Graders’ marks are final.', effect: function (s, a) { s.flags.finalRule = true; a.trust('oksana', -4); }, next: 'END' }
+          { say: 'Instructors mark everything themselves. Then there’s only one reading of the rubric, and no gaps between graders.', effect: function (s) { s.flags.selfRule = true; }, next: 'END' },
+          { say: 'Scale every section to the same average. It evens out harsh and generous graders without re-marking anything.', effect: function (s) { s.flags.scaleRule = true; }, next: 'END' },
+          { say: 'Graders’ marks are final. Second-guessing them undermines the graders and invites endless appeals.', effect: function (s, a) { s.flags.finalRule = true; a.trust('oksana', -4); }, next: 'END' }
         ]
       }
     },

@@ -153,8 +153,8 @@
         ask: 'Ama runs security and privacy.',
         choices: [
           { say: 'The call pipeline saves full transcripts to finance-shared storage. I set that up for debugging, and 37 of them have a full card number and security code. What should happen to them, and what should we keep instead?', cost: 1, tag: 'collab', show: function (s) { return s.flags.sawCalls; }, effect: function (s, a) { s.flags.amaCollab = true; a.trust('ama', 10); }, next: 'amaYes' },
-          { say: 'Is it okay to keep call transcripts for debugging?', show: function (s) { return !s.flags.sawCalls; }, effect: function (s) { s.flags.amaVague = true; }, next: 'amaGeneral' },
-          { say: 'Nothing, sorry. Wrong channel.', effect: function (s) { s.flags.amaVague = true; }, next: 'hub' }
+          { say: 'Is it okay to keep call transcripts for debugging? We’ve been saving them, and I want to make sure we’re doing it the right way.', show: function (s) { return !s.flags.sawCalls; }, effect: function (s) { s.flags.amaVague = true; }, next: 'amaGeneral' },
+          { say: 'Nothing, sorry. Wrong channel; I meant to message the finance team about the payment run. Hope your afternoon’s quieter than mine.', effect: function (s) { s.flags.amaVague = true; }, next: 'hub' }
         ]
       },
       amaYes: {
@@ -198,11 +198,11 @@
         msgs: function (s) { return [{ from: 'gregor', text: s.flags.gregorPinged ? 'So, are we good for 3:00?' : 'Where are we?' }]; },
         ask: 'Gregor owns the run, and the suppliers are calling him.',
         choices: [
-          { say: 'We can run at 3, with two changes. My rule from last week sent 212 low-confidence invoices straight to payment. Six have a bank account that doesn’t match the supplier’s record, including £48,200 to a new account from a “change of bank details” letter. Those six are held for a call to each supplier; anything under 0.8 now goes to a review queue, 39 of the last 380. And the call pipeline was saving card numbers; those transcripts are deleted.',
+          { say: 'We can run at 3, with changes. My rule sent 212 low-confidence invoices to payment; six have mismatched bank details, one for £48,200. Those are held, low scores go to review, and the card-number transcripts are deleted.',
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.gregorEvidence = true; s.flags.owned = true; a.trust('gregor', 6); }, next: 'gregorYes' },
           { say: 'We have a problem: my rule from last week sent 212 low-confidence invoices straight to payment, and six have bank details that don’t match the supplier’s record. I’m fixing it now.',
             cost: 2, show: function (s) { return s.flags.sawLow && !(s.flags.fixed && s.flags.checked); }, effect: function (s, a) { s.flags.gregorPartial = true; s.flags.owned = true; a.trust('gregor', 2); }, next: 'hub' },
-          { say: 'All good for 3:00.', effect: function (s) { s.flags.gregorAllGood = true; }, next: 'hub' }
+          { say: 'All good for 3:00. 91% confidence across the batch, and the suppliers will finally get paid.', effect: function (s) { s.flags.gregorAllGood = true; }, next: 'hub' }
         ]
       },
       gregorYes: {
@@ -223,15 +223,15 @@
         ask: 'Your call.',
         call: { from: 'gregor', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
-          { say: 'Yes. Everything above 0.8 with matching bank details goes now. The 39 low-confidence invoices go to the review queue with the source highlighted, the six bank changes are held for a call, and the call pipeline keeps three fields and no transcripts.',
+          { say: 'Yes. Everything above 0.8 with matching bank details goes now. The 39 low-confidence ones go to review, the six bank changes are held for a call, and no transcripts are kept.',
             tag: 'safe', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.goSafe = true; a.trust('ama', 6); a.trust('gregor', 3); }, next: route },
-          { say: 'Yes, with a review queue for low-confidence fields and the bank changes held.',
+          { say: 'Yes, with a review queue for low-confidence fields and the bank detail changes held for a call. The rest goes at 3.',
             show: function (s) { return s.flags.fixed && !s.flags.checked; }, effect: function (s) { s.flags.goUnchecked = true; }, next: route },
-          { say: 'Yes, everything. The storage is locked now.',
+          { say: 'Yes, everything. The storage is locked down now, so the data problem’s fixed, and the suppliers have waited long enough.',
             show: function (s) { return s.flags.locked && !s.flags.fixed; }, effect: function (s) { s.flags.goLocked = true; }, next: route },
-          { say: 'Yes, everything. 91% confidence.',
+          { say: 'Yes, everything. 91% average confidence is good for this kind of data, and the suppliers can’t wait any longer.',
             show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
-          { say: 'No. Pause all payments until we’ve checked every invoice by hand.',
+          { say: 'No. Pause all payments until we’ve checked every invoice by hand. Late is better than wrong, and suppliers will understand.',
             effect: function (s, a) { s.flags.paused = true; a.trust('gregor', -8); }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Gregor: “Then it runs.” He presses the button.', effect: function (s) { if (s.flags.fixed) s.flags.goUnchecked = true; else if (s.flags.locked) s.flags.goLocked = true; else s.flags.goAsIs = true; }, next: route }
         ]
@@ -291,11 +291,11 @@
         ],
         ask: 'Ama is writing them down.',
         choices: [
-          { say: 'Extract only the fields we need, and don’t keep the source text or recordings beyond the job. Turn on per-field confidence and grounding, and send anything under the threshold, or anything that changes who gets paid, to a person with the source shown. Lock storage to the people who need it, and check it for personal data before we keep anything.',
+          { say: 'Extract only the fields we need and keep no source text. Anything low-confidence, or that changes who gets paid, goes to a person with the source shown. Lock storage, and check for personal data before keeping anything.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('ama', 4); a.trust('gregor', 4); }, next: 'END' },
-          { say: 'Raise the confidence threshold to 0.95 and it’ll be fine.', effect: function (s) { s.flags.thresholdOnly = true; }, next: 'END' },
-          { say: 'Encrypt the storage.', effect: function (s) { s.flags.encryptOnly = true; }, next: 'END' },
-          { say: 'Same as invoices. It works now.', effect: function (s, a) { s.flags.sameRule = true; a.trust('ama', -6); }, next: 'END' }
+          { say: 'Raise the confidence threshold to 0.95 and it’ll be fine. Only the fields it’s very sure about go straight through.', effect: function (s) { s.flags.thresholdOnly = true; }, next: 'END' },
+          { say: 'Encrypt the storage end to end. Then even if transcripts are kept for debugging, nobody who shouldn’t can read them.', effect: function (s) { s.flags.encryptOnly = true; }, next: 'END' },
+          { say: 'Same as invoices. It works now, it’s fast, and we’ve fixed the one problem we found. No need to slow it down.', effect: function (s, a) { s.flags.sameRule = true; a.trust('ama', -6); }, next: 'END' }
         ]
       }
     },

@@ -176,10 +176,10 @@
         },
         ask: 'Kwame is the data protection officer.',
         choices: [
-          { say: 'They’ve asked for names and debts to a personal email, and I don’t think the grant needs that. And there’s something else: last month I shared a file with 3,200 customers’ personal details on an open link. It’s been opened from nine devices. Can you help me deal with both?',
+          { say: 'They want names and debts sent to a Gmail, and I don’t think the grant needs that. And last month I shared 3,200 customers’ details on an open link, opened from nine devices. Can you help with both?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('kwame', 10); }, next: 'kwameReport' },
-          { say: 'Could you raise it with Ellen?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('kwame', -3); }, next: 'hub' },
-          { say: 'It’s fine, there’s a signed agreement.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('kwame', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Ellen? You’re the data protection lead, and she’ll take it better from you than from me.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('kwame', -3); }, next: 'hub' },
+          { say: 'It’s fine, there’s a signed agreement with the Trust, and Gareth is on the project. He’s allowed to have it.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('kwame', -8); }, next: 'hub' }
         ]
       },
       kwameReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Ellen wants the Trust to get their grant.',
         choices: [
-          { say: 'The grant only asks for counts and average debt by district, and says not to identify anyone. Our agreement only allows that, through the portal. So I’ve built that table and uploaded it; Gareth has what he needs, no names. And last month I shared 3,200 customers’ details on an open link. I’ve closed it and it’s with Kwame.',
+          { say: 'The grant only asks for counts by district, with nobody identified. I’ve put that table on the portal, so Gareth has it. And last month I shared 3,200 customers’ details on an open link; it’s closed and with Kwame.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawDSA && s.flags.sawGrant && s.flags.sawLink && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('ellen', s.flags.mateWith ? 6 : 3); }, next: 'ellenYes' },
-          { say: 'I’m not comfortable sending it.', cost: 1,
+          { say: 'I’m not comfortable sending customers’ details to a Gmail address. Can we find another way to get it to him before he calls?', cost: 1,
             show: function (s) { return s.flags.sawDSA || s.flags.sawGrant || s.flags.sawLink; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s all fine, I’ll send it.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s all fine. There’s a signed agreement, he needs it for the grant by five, and their email’s down. I’ll send it now.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       ellenYes: {
@@ -231,16 +231,16 @@
         ask: 'Gareth is waiting.',
         call: { from: 'gareth', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'You don’t need the full file: the form asks for counts and average debt by district, and says not to identify anyone. That table is on the partner portal now, all 46 districts. And last month’s link is closed; Kwame will be in touch about it.',
+          { say: 'You don’t need the full file: the form asks for counts by district, with nobody identified. That table is on the portal now. And last month’s open link is closed; Kwame will be in touch.',
             tag: 'minimal', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.minimal = true; }, next: route },
-          { say: 'I’ve put a table of district counts on the portal instead. That’s what the form asks for.',
+          { say: 'I’ve put a table of district counts on the partner portal instead of the full file. That’s what the grant form asks for.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.minimal = true; s.flags.lateFix = true; }, next: route },
-          { say: 'I’m sorry, I can’t send that.',
+          { say: 'I’m sorry, I can’t send that to a personal email. It’s customers’ personal data, and our rules don’t allow it, even for a grant.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawDSA || s.flags.sawGrant || s.flags.sawLink); },
             effect: function (s) { s.flags.refused = true; }, next: route },
-          { say: 'Sure, sending it to your Gmail now.',
+          { say: 'Sure. I know your work email’s down, the grant’s due at five, and there’s an agreement in place. Sending it to your Gmail now.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.sent = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Ellen answers Gareth.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Ellen is writing it down.',
         choices: [
-          { say: 'We share the least data that answers the question, usually counts, not people. Personal data goes to a partner only under an agreement that covers it, through the portal, never by personal email or open link. Shared links expire and are reviewed. And any over-sharing goes to Kwame the day it’s found, mine included.',
+          { say: 'Share the least that answers the question, usually counts. Personal data goes only under an agreement, via the portal. Links expire. And any over-sharing goes to Kwame the day it’s found, mine included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('ellen', 4); a.trust('kwame', 4); }, next: 'END' },
-          { say: 'Kwame approves every file before it goes out.', effect: function (s) { s.flags.dpoRule = true; }, next: 'END' },
-          { say: 'Stop sharing data with partners.', effect: function (s) { s.flags.stopRule = true; }, next: 'END' },
-          { say: 'If there’s a signed agreement, send what they ask for.', effect: function (s, a) { s.flags.askRule = true; a.trust('kwame', -4); }, next: 'END' }
+          { say: 'Kwame approves every file before it goes out. He’s the expert, and one sign-off point means nothing slips through.', effect: function (s) { s.flags.dpoRule = true; }, next: 'END' },
+          { say: 'Stop sharing data with partners. If we don’t send it, it can’t leak, and partners can work from public figures.', effect: function (s) { s.flags.stopRule = true; }, next: 'END' },
+          { say: 'If there’s a signed agreement, send what they ask for. That’s what the agreement is for, and it protects us.', effect: function (s, a) { s.flags.askRule = true; a.trust('kwame', -4); }, next: 'END' }
         ]
       }
     },

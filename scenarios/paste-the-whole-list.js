@@ -179,10 +179,10 @@
         },
         ask: 'Dominic owns data protection.',
         choices: [
-          { say: 'Yes: the renewal list, with addresses and notes. And it started with me; I showed the team that trick and never said what’s safe to paste. Can you tell me what we need to do about the paste, and help me do the mailing in the approved tool instead?',
+          { say: 'Yes: the renewal list, addresses and notes. It started with me; I showed that trick without saying what’s safe. What do we do about the paste, and can you help me redo it safely?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('dominic', 10); }, next: 'dominicReport' },
-          { say: 'Could you raise it with Priya?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('dominic', -3); }, next: 'hub' },
-          { say: 'It’s fine; the tool says it doesn’t keep anything.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('dominic', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Priya? You’re the expert on data rules, and she’ll take it more seriously from IT than from a colleague.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('dominic', -3); }, next: 'hub' },
+          { say: 'It’s fine. The tool’s settings say it doesn’t keep anything, it was only names and addresses, and the letters are already done.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('dominic', -8); }, next: 'hub' }
         ]
       },
       dominicReport: {
@@ -204,12 +204,12 @@
         },
         ask: 'Priya needs the renewals out.',
         choices: [
-          { say: 'The mailing can still go today, but not from what Lily did. She pasted all 412 clients, with addresses and notes about divorces and illness, into the free tool. Its terms say free chats are stored and may be read by their staff. Our policy says client data only goes in the approved tool, and IT must hear within 24 hours. I showed the team that trick without saying what’s safe; that’s on me. I’ve redone the letter in the approved tool with no client details, and the mail program fills in names as usual.',
+          { say: 'It can still go today, but not that way. Lily pasted 412 clients’ details, illnesses included, into a free tool that stores chats. IT must hear within 24 hours. I taught the trick unsafely. I’ve redone it safely.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawPaste && s.flags.sawTerms && s.flags.sawPolicy && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('priya', s.flags.mateWith ? 6 : 3); }, next: 'priyaYes' },
-          { say: 'I think Lily might have pasted something she shouldn’t.', cost: 1,
+          { say: 'I think Lily might have pasted something she shouldn’t into the free tool. Can I check before the letters go?', cost: 1,
             show: function (s) { return s.flags.sawPaste || s.flags.sawTerms || s.flags.sawPolicy; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'All fine. The tool says it doesn’t keep anything.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'All fine. The tool says it doesn’t keep anything, the letters read beautifully, and it saved us a whole day. Good to send.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       priyaYes: {
@@ -236,16 +236,16 @@
         ask: 'Lily is waiting.',
         call: { from: 'lily', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'Not those, and it’s not your fault: I showed you the trick without saying what’s safe. Please stop using the free tool, and don’t delete anything; Dominic is handling it. Use the letter I wrote in the approved assistant, and let the mail program fill in names and dates. It can still go out today.',
+          { say: 'Not those, and it’s not your fault: I never said what’s safe. Stop using the free tool, delete nothing; Dominic has it. Use my letter from the approved assistant, and the mail program adds names. Still today.',
             tag: 'safe', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.safe = true; }, next: route },
-          { say: 'Use the letter I’ve just sent you instead.',
+          { say: 'Use the letter I’ve just sent you instead. It’s done in the approved tool, and the mail program adds the names.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.safe = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Hold the mailing for now. I think there’s a problem.',
+          { say: 'Hold the mailing for now. I think there’s a problem with how the letters were made, and I want to check first.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawPaste || s.flags.sawTerms || s.flags.sawPolicy); },
             effect: function (s) { s.flags.held = true; }, next: route },
-          { say: 'Yes, go ahead and send.',
+          { say: 'Yes, go ahead and send. The letters are great, and you’ve saved us a whole day.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.sent = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Priya takes the phone.',
@@ -297,11 +297,11 @@
         ],
         ask: 'Priya is writing it down.',
         choices: [
-          { say: 'What you paste leaves the building. Client details only go into the approved assistant, and only what the task needs: for a letter, that’s no client details at all; the mail program fills them in. Free tools are for things you’d be happy to see on a noticeboard. If something goes in by mistake, tell Dominic the same day; nobody gets in trouble for telling. And when we show a trick, we show the safe way, me included.',
+          { say: 'What you paste leaves the building. Client details only go in the approved tool, and only what’s needed. Free tools get noticeboard material. Mistakes go to Dominic that day, no blame. Tricks get shown safely, by me too.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('priya', 4); a.trust('dominic', 4); }, next: 'END' },
-          { say: 'Dominic blocks the free tools.', effect: function (s) { s.flags.blockRule = true; }, next: 'END' },
-          { say: 'No AI tools at all.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'Ask the tool not to keep your data.', effect: function (s, a) { s.flags.askRule = true; a.trust('dominic', -4); }, next: 'END' }
+          { say: 'Dominic blocks the free tools on our network. If they can’t be reached, nobody can paste anything into them.', effect: function (s) { s.flags.blockRule = true; }, next: 'END' },
+          { say: 'No AI tools at all for client work. It’s simpler to explain, and there’s no way for anyone to get it wrong.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'Ask the tool not to keep your data, and turn off chat history in its settings every time you use it. Then it’s safe enough.', effect: function (s, a) { s.flags.askRule = true; a.trust('dominic', -4); }, next: 'END' }
         ]
       }
     },

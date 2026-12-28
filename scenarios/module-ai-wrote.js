@@ -178,8 +178,8 @@
         choices: [
           { say: 'From an AI assistant, and I only skimmed it; that’s on me. Can you help me rewrite lab 4 so nothing weakens their laptops, and test it on a clean machine before it opens?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('theo', 10); }, next: 'theoReport' },
-          { say: 'Could you raise it with Elena?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('theo', -3); }, next: 'hub' },
-          { say: 'It’s probably just different versions. It’ll be fine.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('theo', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Elena? You tested the lab, so you can explain the problem better than I can.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('theo', -3); }, next: 'hub' },
+          { say: 'It’s probably just different software versions on your machine. It’ll be fine on the students’ laptops.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('theo', -8); }, next: 'hub' }
         ]
       },
       theoReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Elena expects a yes.',
         choices: [
-          { say: 'Most of it can go live Monday, but not as it was. I drafted it with AI and only skimmed it. Six of the fourteen references don’t exist. Lab 4 tells students to turn off their firewall and never turn it back on, and its sample output was invented. I’ve removed the fake references, fixed the real ones, and pulled lab 4 until it’s rewritten and tested on Wednesday. The rest goes live Monday, marked as AI-drafted and checked.',
+          { say: 'Most of it, but not as it was. I only skimmed the AI draft: six references don’t exist, and lab 4 leaves firewalls off. I’ve fixed the references and pulled lab 4 until Wednesday. The rest goes live, marked as checked.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCites && s.flags.sawStep && s.flags.sawOutput && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('elena', s.flags.mateWith ? 6 : 3); }, next: 'elenaYes' },
-          { say: 'I think there might be some errors in it.', cost: 1,
+          { say: 'I think there might be some errors in it. I’d like a few more days to go through it properly before Joan shows it to the faculty.', cost: 1,
             show: function (s) { return s.flags.sawCites || s.flags.sawStep || s.flags.sawOutput; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s ready.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s ready. It’s complete, it reads well, it’s been through the quality checklist, and the references are all there.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       elenaYes: {
@@ -231,16 +231,16 @@
         ask: 'The associate dean is waiting.',
         call: { from: 'joan', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Mostly, but please tell the fuller story. The AI drafted it in an afternoon, and checking it found six references that don’t exist and a lab step that would have left students’ firewalls off. Readings and notes go live Monday, marked as AI-drafted and checked. The lab is being rewritten and tested for Wednesday. Drafting with AI was fast; checking is what made it safe.',
+          { say: 'Mostly, but tell the fuller story. AI drafted it fast; checking found six fake references and a lab that left firewalls off. Notes go live Monday, the lab Wednesday. Drafting was fast; checking made it safe.',
             tag: 'verified', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.verified = true; }, next: route },
-          { say: 'Yes, mostly. I’ve fixed some problems and the lab comes on Wednesday.',
+          { say: 'Yes, mostly. I’ve fixed some problems I found this week, and the lab comes on Wednesday once it’s tested.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.verified = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could we hold the whole module a week? I need to check it.',
+          { say: 'Could we hold the whole module a week? I need to check it properly before it goes in front of students.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawCites || s.flags.sawStep || s.flags.sawOutput); },
             effect: function (s) { s.flags.held = true; }, next: route },
-          { say: 'Yes, live Monday, built in an afternoon.',
+          { say: 'Yes, live Monday, built in an afternoon. It’s a great example of what AI can do for course design, and it frees time for teaching.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.published = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Elena answers the associate dean.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Elena is writing it down.',
         choices: [
-          { say: 'Check AI-drafted material like a colleague’s draft: open every reference, run every command in a clean environment, and use real output. A second person tests every lab, mine included. No lab step loosens security without a reason and a step that restores it. And we tell students what was AI-drafted and who checked it.',
+          { say: 'Check AI drafts like a colleague’s: open every reference, run every command on a clean machine. A second person tests every lab, mine included. Nothing loosens security unrestored. And students know who checked it.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('elena', 4); a.trust('theo', 4); }, next: 'END' },
-          { say: 'Theo tests every new lab.', effect: function (s) { s.flags.testRule = true; }, next: 'END' },
-          { say: 'No AI in course development.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'If it passes the quality checklist, it’s fine.', effect: function (s, a) { s.flags.checklistRule = true; a.trust('theo', -4); }, next: 'END' }
+          { say: 'Theo tests every new lab before it opens. He’s the expert, and one careful tester catches what the author misses.', effect: function (s) { s.flags.testRule = true; }, next: 'END' },
+          { say: 'No AI in course development. Faculty write their own materials, so we know every word is right.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'If it passes the quality checklist, it’s fine. That’s what the checklist is for, whoever wrote the material.', effect: function (s, a) { s.flags.checklistRule = true; a.trust('theo', -4); }, next: 'END' }
         ]
       }
     },

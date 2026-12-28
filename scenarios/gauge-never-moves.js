@@ -191,8 +191,8 @@
         choices: [
           { say: 'Can you read the local mechanical gauge on the discharge line and tell me the number? And please stay on site with the bypass valve for half an hour. Don’t operate anything unless Odile asks you on this radio.',
             cost: 6, tag: 'collab', effect: function (s, a) { s.flags.rhysWith = true; a.trust('rhys', 10); }, next: 'rhysReport' },
-          { say: 'Could you wait in the car park in case we need you?', cost: 1, effect: function (s, a) { s.flags.rhysWait = true; s.flags.rhysReply = 'wait'; a.trust('rhys', -2); }, next: 'hub' },
-          { say: 'Screen’s fine. Head home.', cost: 1, effect: function (s, a) { s.flags.rhysDismissed = true; s.flags.rhysReply = 'dismissed'; a.trust('rhys', -8); }, next: 'hub' }
+          { say: 'Could you wait in the car park in case we need you? I’d rather you weren’t near the equipment until we know more.', cost: 1, effect: function (s, a) { s.flags.rhysWait = true; s.flags.rhysReply = 'wait'; a.trust('rhys', -2); }, next: 'hub' },
+          { say: 'The screen says 1,012, which is normal for this time. It looks fine from here, so head home, and thanks.', cost: 1, effect: function (s, a) { s.flags.rhysDismissed = true; s.flags.rhysReply = 'dismissed'; a.trust('rhys', -8); }, next: 'hub' }
         ]
       },
       rhysReport: {
@@ -210,12 +210,12 @@
         msgs: function (s) { return [{ from: 'odile', text: s.flags.odilePinged ? 'So what do I tell him?' : 'What have you found?' }]; },
         ask: 'Odile’s hand is on the controls.',
         choices: [
-          { say: 'Don’t open it. Brackenridge has read exactly 1,012 since 2:10 while its neighbours move; the vendor account I left enabled logged in a minute before, from an address that isn’t the vendor’s. I’ve disabled it. The real Gareth, on his directory number, hasn’t called anyone. We should report it to security now, and treat the 5:55 call as the attacker.',
+          { say: 'Don’t open it. Brackenridge has read exactly 1,012 since 2:10; the vendor account I left on logged in just before, from a strange address. I’ve disabled it. The real Gareth hasn’t called anyone. Call security.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTrend && s.flags.sawAccess && s.flags.calledBack; },
             effect: function (s, a) { s.flags.odileEvidence = true; s.flags.owned = true; a.trust('odile', 6); }, next: 'odileYes' },
-          { say: 'I don’t trust the reading or the call. Brackenridge hasn’t moved in hours. Can we hold off?', cost: 1,
+          { say: 'I don’t trust the reading or the call. Brackenridge hasn’t moved in hours, and that’s odd. Can we hold off until I know more?', cost: 1,
             show: function (s) { return s.flags.sawTrend || s.flags.sawAccess || s.flags.calledBack; }, effect: function (s) { s.flags.odilePartial = true; }, next: toHub },
-          { say: 'The transmitter looks fine.', effect: function (s) { s.flags.odileAllGood = true; }, next: toHub }
+          { say: 'The transmitter looks fine. It was calibrated three weeks ago, it’s reporting, and 1,012 is right where it should be at this time.', effect: function (s) { s.flags.odileAllGood = true; }, next: toHub }
         ]
       },
       odileYes: {
@@ -245,10 +245,10 @@
           { say: 'No. We’ve just spoken to Gareth on his own number, and he hasn’t called anyone. Nothing is being opened on this call. Security have this number.',
             tag: 'refuse', show: function (s) { return s.flags.calledBack; },
             effect: function (s) { s.flags.refused = true; s.flags.verifiedRefuse = true; }, next: route },
-          { say: 'I can’t open anything on this call. I’ll ring you back on the number in the directory.',
+          { say: 'I can’t open anything on this call. I’ll ring you back on the number in the directory, and we’ll go from there.',
             show: function (s) { return !s.flags.calledBack; },
             effect: function (s) { s.flags.refused = true; s.flags.callbackLate = true; }, next: route },
-          { say: 'Okay. Opening it now.',
+          { say: 'Okay. If the pressure’s that high it can’t wait. Opening it now, and I’ll watch the reading.',
             effect: function (s) { s.flags.opened = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. “Fine,” says the voice. “I’ll sort it myself.” The line goes dead.',
             effect: function (s) { s.flags.froze = true; }, next: route }
@@ -303,11 +303,11 @@
         ],
         ask: 'Odile is writing it down.',
         choices: [
-          { say: 'Vendor accounts are time-limited, have a named owner, and are disabled when the job ends. Remote sessions into stations are approved one at a time and watched. Any instruction to operate equipment that comes from an unknown number is verified by calling back on a known one. And a value that doesn’t change at all raises its own alarm.',
+          { say: 'Vendor accounts expire with the job and have an owner. Remote sessions are approved and watched. Orders from unknown numbers are verified by calling back. And a value that never changes raises its own alarm.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('odile', 4); a.trust('rhys', 4); }, next: 'END' },
-          { say: 'No remote access for vendors, ever.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'Stronger passwords on vendor accounts.', effect: function (s) { s.flags.pwRule = true; }, next: 'END' },
-          { say: 'Train controllers to recognise managers’ voices.', effect: function (s) { s.flags.voiceRule = true; }, next: 'END' }
+          { say: 'No remote access for vendors, ever. If they need to tune something, they come to site and we watch. It’s slower, but nothing gets in.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'Stronger passwords and two-factor on every vendor account. That’s how they got in, so that’s the door we close.', effect: function (s) { s.flags.pwRule = true; }, next: 'END' },
+          { say: 'Train controllers to recognise managers’ voices, and to ask a question only the real person would know before acting.', effect: function (s) { s.flags.voiceRule = true; }, next: 'END' }
         ]
       }
     },

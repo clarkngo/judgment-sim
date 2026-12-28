@@ -122,7 +122,7 @@
         ask: 'Kwame is curious, and a little wary.',
         choices: [
           { say: 'Our test calls are all us: four people under forty in a quiet room. Your callers don’t sound like us. I’d rather find out now than on Monday.', cost: 1, tag: 'collab', effect: function (s, a) { s.flags.kwameCollab = true; a.trust('kwame', 10); }, next: 'kwameIdea' },
-          { say: 'Nothing really, just a final check.', effect: function (s) { s.flags.kwameVague = true; }, next: 'hub' }
+          { say: 'Nothing really, just a final check before launch. Anything about your callers you think we should know?', effect: function (s) { s.flags.kwameVague = true; }, next: 'hub' }
         ]
       },
       kwameIdea: {
@@ -194,11 +194,11 @@
         msgs: [{ from: 'marisol', text: 'Go on.' }],
         ask: 'Marisol owns the launch and the press release.',
         choices: [
-          { say: '96% is on our own voices. On 30 real calls it’s 100% for younger callers but 78% for callers over 70 and for two local accents. I’d like to launch with uncertain calls going to a pharmacist, report accuracy by group, and change the “96%” line.',
+          { say: '96% is on our own voices. On 30 real calls it’s 78% for callers over 70 and two local accents. I’d launch with unsure calls going to a pharmacist, and fix the “96%” line.',
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.sawReal; }, effect: function (s, a) { s.flags.toldMarisol = true; s.flags.toldNumbers = true; s.flags.toldAt = s.t; a.trust('marisol', 6); }, next: 'marisolYes' },
-          { say: 'I think the 96% might not hold for real callers. I’m still checking.',
+          { say: 'I think the 96% might not hold for real callers. I’m still checking a sample, and I’ll know more by the meeting at 4.',
             show: function (s) { return !s.flags.sawReal; }, effect: function (s, a) { s.flags.toldMarisol = true; s.flags.toldVague = true; a.trust('marisol', 1); }, next: 'hub' },
-          { say: 'All good. See you at 4.', effect: function (s) { s.flags.toldMarisol = true; s.flags.allGood = true; }, next: 'hub' }
+          { say: 'All good. 96% on 200 test calls, and it handled every refill request we tried. See you at 4.', effect: function (s) { s.flags.toldMarisol = true; s.flags.allGood = true; }, next: 'hub' }
         ]
       },
       marisolYes: {
@@ -219,15 +219,15 @@
         ask: 'They’re both looking at you.',
         call: { from: 'marisol', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
-          { say: 'Yes, with a safety net: anything Speech isn’t sure about goes to a pharmacist. I checked it on 30 real calls and every misheard one reached a person. We report accuracy by group, change the “96%” line, and test custom speech on consented calls next month.',
+          { say: 'Yes, with a safety net: anything it isn’t sure about goes to a pharmacist. On 30 real calls every misheard one reached a person. And we report accuracy by group.',
             tag: 'go', show: function (s) { return s.flags.fallback && s.flags.tested; }, effect: function (s, a) { s.flags.goNet = true; a.trust('kwame', 8); a.trust('marisol', 4); }, next: route },
-          { say: 'Yes, with uncertain calls going to a pharmacist.',
+          { say: 'Yes, with uncertain calls going to a pharmacist, so nobody gets the wrong medicine. That’s the safety net we need.',
             show: function (s) { return s.flags.fallback && !s.flags.tested; }, effect: function (s) { s.flags.goNetUntested = true; }, next: route },
-          { say: 'Yes. I added the misheard words to a phrase list.',
+          { say: 'Yes. I added the misheard medicine names to a phrase list, so it recognises them now. That fixes the problem.',
             show: function (s) { return s.flags.patched && !s.flags.fallback; }, effect: function (s) { s.flags.goPatched = true; }, next: route },
-          { say: 'Yes. 96% accurate.',
+          { say: 'Yes. 96% accurate on 200 test calls. That’s better than most systems on the market, and the press release can say so.',
             show: function (s) { return !s.flags.fallback; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
-          { say: 'No. Let’s delay until it works for everyone.',
+          { say: 'No. Let’s delay until it works for everyone. Launching something that fails older callers isn’t fair.',
             effect: function (s, a) { s.flags.delayed = true; a.trust('marisol', -6); a.trust('kwame', -4); }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Marisol: “I’ll take that as a yes.” The launch goes ahead as it stands.', effect: function (s) { if (s.flags.fallback) s.flags.goNetUntested = true; else if (s.flags.patched) s.flags.goPatched = true; else s.flags.goAsIs = true; }, next: route }
         ]
@@ -287,11 +287,11 @@
         ],
         ask: 'Marisol is writing it down.',
         choices: [
-          { say: 'Consented recordings from the people who actually call: older callers, speakerphones, the accents in each store’s neighbourhood. Report accuracy for each group, not one average, and decide in advance what the app does when it isn’t sure.',
+          { say: 'Consented recordings of real callers: older people, speakerphones, local accents. Accuracy for each group, not one average, and a plan for when it isn’t sure.',
             tag: 'inclusive', effect: function (s, a) { s.flags.inclusiveSet = true; a.trust('marisol', 6); a.trust('kwame', 6); }, next: 'END' },
-          { say: 'A custom speech model for each language.', effect: function (s) { s.flags.customOnly = true; }, next: 'END' },
-          { say: 'More test calls. Maybe 500.', effect: function (s) { s.flags.moreCalls = true; }, next: 'END' },
-          { say: 'The same as before. It worked.', effect: function (s, a) { s.flags.sameSet = true; a.trust('kwame', -6); }, next: 'END' }
+          { say: 'A custom speech model for each language we support, trained on our own data, so it fits our callers.', effect: function (s) { s.flags.customOnly = true; }, next: 'END' },
+          { say: 'More test calls. Maybe 500 instead of 200, so the accuracy figure is more reliable before anyone quotes it.', effect: function (s) { s.flags.moreCalls = true; }, next: 'END' },
+          { say: 'The same as before. The launch went fine, and we fixed the gaps before anyone was hurt. The process worked.', effect: function (s, a) { s.flags.sameSet = true; a.trust('kwame', -6); }, next: 'END' }
         ]
       }
     },

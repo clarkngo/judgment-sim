@@ -180,10 +180,10 @@
         },
         ask: 'Arjun runs customer replies.',
         choices: [
-          { say: 'It’s the night-time smart replies: they’re AI, sent unchecked, signed as the team. And I made it worse: the page I wrote calls the quiz AI and says nothing about the chat. Can you help me get the chat labelled, and a way to reach a person, before launch?',
+          { say: 'It’s the night-time replies: AI, unchecked, signed as the team. And my page calls the quiz AI and says nothing about the chat. Can you help me label it, with a way to a person?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('arjun', 10); }, next: 'arjunReport' },
-          { say: 'Could you raise it with Hattie?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('arjun', -3); }, next: 'hub' },
-          { say: 'Just honour the return. It’s one customer.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('arjun', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Hattie? You run the chat and know what it says, so she’ll take it more seriously from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('arjun', -3); }, next: 'hub' },
+          { say: 'Just honour the return. It’s one customer, it keeps her happy, and it’s cheaper than arguing about what the chat meant.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('arjun', -8); }, next: 'hub' }
         ]
       },
       arjunReport: {
@@ -205,12 +205,12 @@
         },
         ask: 'Hattie loves the headline.',
         choices: [
-          { say: 'We can launch tonight, but not with this page. The “AI-powered” matcher is 24 rules our designer wrote; it doesn’t learn anything. The night-time chat really is AI: it answers unchecked, signs as the team, and promised a customer free returns last night. Our own policy says tell customers when it’s AI and don’t call things AI that aren’t. I put “AI-powered” on because it sells; that’s on me. I’ve rewritten the page to say what each one is.',
+          { say: 'We can launch tonight, not with this page. The “AI” matcher is 24 written rules. The night chat really is AI, unlabelled, and promised free returns. I wrote “AI-powered” because it sells. I’ve rewritten the page.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawMatcher && s.flags.sawReplies && s.flags.sawPolicy && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('hattie', s.flags.mateWith ? 6 : 3); }, next: 'hattieYes' },
-          { say: 'I’m not sure about the AI wording.', cost: 1,
+          { say: 'I’m not sure about the AI wording on the page. I’d like to check it’s accurate before Callie sees it tonight.', cost: 1,
             show: function (s) { return s.flags.sawMatcher || s.flags.sawReplies || s.flags.sawPolicy; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s ready. AI sells.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s ready. The matcher suggests products the way AI would, and “AI-powered” is what customers respond to right now.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       hattieYes: {
@@ -235,16 +235,16 @@
         ask: 'Callie is waiting.',
         call: { from: 'callie', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Please publish the new version I’m sending. The matcher is fixed rules, so it’s “the Style Quiz” now, not AI-powered. The night chat really is AI, so the chat window says so, with a “person” button, and Arjun checks replies each morning. Our policy needs both. Same launch, tonight.',
+          { say: 'Please publish my new version. The matcher is fixed rules, so it’s “the Style Quiz” now. The night chat is AI, so it says so, with a “person” button, and Arjun checks replies daily. Same launch, tonight.',
             tag: 'honest', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.honest = true; }, next: route },
-          { say: 'Use the new version I’m sending instead.',
+          { say: 'Use the new version I’m sending instead. It says more accurately what each feature does, and the launch stays tonight.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.honest = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could you take out every mention of AI and hold the chat?',
+          { say: 'Could you take out every mention of AI and hold the chat until we’re sure? Better safe at launch than sorry after it.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawMatcher || s.flags.sawReplies || s.flags.sawPolicy); },
             effect: function (s) { s.flags.pulled = true; }, next: route },
-          { say: 'Yes, publish it as it is.',
+          { say: 'Yes, publish it as it is. The page is finished, the owner loves the headline, and launch is tonight.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.launched = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Hattie answers Callie.',
@@ -296,11 +296,11 @@
         ],
         ask: 'Hattie is writing it down.',
         choices: [
-          { say: 'Before we name a feature, find out what it is: rules someone wrote, or AI that writes its own output. Call rules what they are. Label anything AI writes for customers, where they see it, and always give them a way to reach a person. Someone checks what AI sends in our name. And nobody puts “AI” on something because it sells, me included.',
+          { say: 'Find out what a feature is before naming it, and call rules rules. Label what AI writes for customers, with a way to reach a person. Someone checks what it sends. Nobody says “AI” to sell, me included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('hattie', 4); a.trust('arjun', 4); }, next: 'END' },
-          { say: 'Arjun approves anything that mentions AI.', effect: function (s) { s.flags.arjunRule = true; }, next: 'END' },
-          { say: 'Never mention AI on the site.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'Put “AI-powered” on everything; customers love it.', effect: function (s, a) { s.flags.hypeRule = true; a.trust('arjun', -4); }, next: 'END' }
+          { say: 'Arjun approves anything that mentions AI before it goes live. He knows the tools, so one check covers it.', effect: function (s) { s.flags.arjunRule = true; }, next: 'END' },
+          { say: 'Never mention AI on the site. It only raises questions, and customers care about the products, not the tech.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'Put “AI-powered” on everything that uses any automation. Customers love it, and it’s close enough.', effect: function (s, a) { s.flags.hypeRule = true; a.trust('arjun', -4); }, next: 'END' }
         ]
       }
     },

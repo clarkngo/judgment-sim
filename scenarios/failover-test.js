@@ -183,10 +183,10 @@
         },
         ask: 'Hana knows who depends on what.',
         choices: [
-          { say: 'It’s booked, and I don’t think it should go ahead as it is. The transfer logic is untested, and last month I turned the gas alarm delay up to five minutes without asking you. Can you tell me exactly who depends on medical air and power this morning, and come to Graham with me?',
+          { say: 'I don’t think it should go ahead as it is. The transfer logic is untested, and I raised the gas alarm delay without asking you. Who depends on medical air this morning? Will you come to Graham with me?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.hanaWith = true; a.trust('hana', 10); }, next: 'hanaReport' },
-          { say: 'Could you raise it with Graham?', cost: 1, effect: function (s, a) { s.flags.hanaAlone = true; s.flags.hanaReply = 'alone'; a.trust('hana', -3); }, next: 'hub' },
-          { say: 'It’s all planned. Theatres have battery backup.', cost: 1, effect: function (s, a) { s.flags.hanaDismissed = true; s.flags.hanaReply = 'dismissed'; a.trust('hana', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Graham? You know what theatres need this morning, and he’ll take it seriously from the charge nurse.', cost: 1, effect: function (s, a) { s.flags.hanaAlone = true; s.flags.hanaReply = 'alone'; a.trust('hana', -3); }, next: 'hub' },
+          { say: 'It’s all planned and booked with the regulator. Theatres have battery backup, so they’ll ride through the transfer.', cost: 1, effect: function (s, a) { s.flags.hanaDismissed = true; s.flags.hanaReply = 'dismissed'; a.trust('hana', -8); }, next: 'hub' }
         ]
       },
       hanaReport: {
@@ -208,12 +208,12 @@
         },
         ask: 'Graham wants this done before the audit.',
         choices: [
-          { say: 'Not at six on live load. The transfer logic Lionel changed four weeks ago has never been tested, and his own note says a transfer could take 40 seconds, not 10. The medical air compressors have no battery. I’d raised the gas alarm delay to five minutes; it’s back to ten seconds now. Let’s test the new logic on the load bank this morning, and do the live failover tonight at 2 am, with theatres empty and recovery ready on cylinders.',
+          { say: 'Not at six. The new logic is untested; Lionel’s note says a transfer could take 40 seconds, and the air compressors have no battery. I’d raised the gas alarm delay; it’s back to 10 seconds. Load bank now, live at 2 am.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawLogic && s.flags.sawGas && s.flags.sawNote && s.flags.alarmRestored; },
             effect: function (s, a) { s.flags.grahamEvidence = true; s.flags.owned = true; a.trust('graham', s.flags.hanaWith ? 6 : 3); }, next: 'grahamYes' },
-          { say: 'I’m not sure about six. The new logic hasn’t been tested.', cost: 1,
+          { say: 'I’m not sure about six. The new transfer logic hasn’t been tested, and I’d like to understand it first. Could we give it another hour?', cost: 1,
             show: function (s) { return s.flags.sawLogic || s.flags.sawGas || s.flags.sawNote; }, effect: function (s) { s.flags.grahamPartial = true; }, next: toHub },
-          { say: 'All checks fine.', effect: function (s) { s.flags.grahamAllGood = true; }, next: toHub }
+          { say: 'All checks fine. Generators are warm, the switches are set, the alarms are on, and Lionel’s team are ready. We’re good for six.', effect: function (s) { s.flags.grahamAllGood = true; }, next: toHub }
         ]
       },
       grahamYes: {
@@ -238,13 +238,13 @@
         ask: 'Lionel is waiting.',
         call: { from: 'lionel', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Not at six. Your note says the new logic was only bench-tested and a transfer could take 40 seconds. Graham’s agreed: load bank test this morning, live failover tonight at 2 am with theatres empty and recovery ready on cylinders. We’ll sign it off once it’s passed both.',
+          { say: 'Not at six. Your note says the new logic was only bench-tested and could take 40 seconds. Graham’s agreed: load bank this morning, live tonight at 2 am with theatres empty. We sign off once it passes both.',
             tag: 'test', show: function (s) { return s.flags.grahamEvidence; },
             effect: function (s) { s.flags.tested = true; }, next: route },
-          { say: 'Can we test the new logic on the load bank first?',
+          { say: 'Can we test the new logic on the load bank first, before we put the hospital on it? It’s only been bench-tested.',
             show: function (s) { return !s.flags.grahamEvidence && (s.flags.sawLogic || s.flags.sawNote); },
             effect: function (s) { s.flags.tested = true; s.flags.lateTest = true; }, next: route },
-          { say: 'Yes, go at six.',
+          { say: 'Yes, go at six. The generators are warm, Lionel’s on site, and moving it means missing the audit window.',
             show: function (s) { return !s.flags.grahamEvidence; },
             effect: function (s) { s.flags.wentLive = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Graham answers Lionel.',
@@ -296,11 +296,11 @@
         ],
         ask: 'Graham is writing it down.',
         choices: [
-          { say: 'No change to life-safety logic goes live without a recorded test. Failovers are tested on the load bank first, then live at the lowest-risk time, with clinical staff told and ready. Changes to clinical alarms need clinical sign-off and a review date, mine included. And a noisy alarm gets its cause fixed, not its delay raised.',
+          { say: 'No life-safety change goes live untested: load bank first, then live at the lowest-risk time with clinicians ready. Clinical alarm changes need clinical sign-off, mine included. And noisy alarms get their cause fixed.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('graham', 4); a.trust('hana', 4); }, next: 'END' },
-          { say: 'Only do failovers at night.', effect: function (s) { s.flags.nightRule = true; }, next: 'END' },
-          { say: 'Turn every clinical alarm back to its default.', effect: function (s) { s.flags.defaultRule = true; }, next: 'END' },
-          { say: 'Trust the contractor’s commissioning.', effect: function (s, a) { s.flags.contractorRule = true; a.trust('hana', -4); }, next: 'END' }
+          { say: 'Only do failovers at night, when theatres are empty. Fewer people depend on power then, so less can go wrong.', effect: function (s) { s.flags.nightRule = true; }, next: 'END' },
+          { say: 'Turn every clinical alarm back to its default. The manufacturer set those for a reason, and nobody should be tinkering.', effect: function (s) { s.flags.defaultRule = true; }, next: 'END' },
+          { say: 'Trust the contractor’s commissioning. They’re specialists, they’re accredited, and testing it twice wastes their time and ours.', effect: function (s, a) { s.flags.contractorRule = true; a.trust('hana', -4); }, next: 'END' }
         ]
       }
     },

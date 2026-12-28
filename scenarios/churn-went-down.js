@@ -178,8 +178,8 @@
         choices: [
           { say: 'Yes, and it’s me: on 15 August I changed churn to leave out trial cancellations, without marking it. Can you check the weekly trial numbers from your side, so we know exactly when and why they jumped?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('mei', 10); }, next: 'meiReport' },
-          { say: 'Could you raise it with Callum?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('mei', -3); }, next: 'hub' },
-          { say: 'The dashboard checks all passed.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('mei', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Callum? You’re closer to the trial numbers than I am, and it’ll sound less like an excuse from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('mei', -3); }, next: 'hub' },
+          { say: 'The dashboard checks all passed this morning, and the refresh was clean. I think the trial jump is just seasonal.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('mei', -8); }, next: 'hub' }
         ]
       },
       meiReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Callum signs off what goes to leadership.',
         choices: [
-          { say: 'Churn didn’t fall. On one definition it’s flat: 6.0% both quarters. The drop is from the definition change I made on 15 August, which I didn’t mark. And what the new definition hides is a 60% rise in trial cancellations since the price went up. I’ve marked the break and put both series on the dashboard.',
+          { say: 'Churn didn’t fall: on one definition it’s 6.0% both quarters. The drop is my unmarked August change, and it hides trial cancellations up 60% since the price rise. Both series are on the dashboard now.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawDef && s.flags.sawSame && s.flags.sawTrial && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('callum', s.flags.mateWith ? 6 : 3); }, next: 'callumYes' },
-          { say: 'I’m not sure the drop is real.', cost: 1,
+          { say: 'I’m not sure the drop is real. Something about the trial numbers bothers me, but I need more time to say what.', cost: 1,
             show: function (s) { return s.flags.sawDef || s.flags.sawSame || s.flags.sawTrial; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s all solid.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s all solid. The dashboard’s refreshed cleanly, the checks passed, and the trend’s held for weeks.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       callumYes: {
@@ -231,16 +231,16 @@
         ask: 'Sofia is waiting.',
         call: { from: 'sofia', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'No, I’m sorry. Counted the same way, churn is flat at 6%. The drop is a definition change I made in August. The real news is that trial cancellations are up 60% since the first paid week went to $59. Both lines are on the dashboard now, with a note.',
+          { say: 'No, I’m sorry. Counted the same way, churn is flat at 6%; the drop is my August definition change. The real news: trial cancellations are up 60% since the price rise.',
             tag: 'honest', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.honest = true; }, next: route },
-          { say: 'Churn’s flat, actually. I changed how it’s counted in August.',
+          { say: 'Churn’s flat, actually, at 6%. I changed how it’s counted in August, so the drop isn’t real. I’m sorry it’s not the headline you wanted.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.honest = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could you leave churn out today? I’m not sure the number’s right.',
+          { say: 'Could you leave churn out of the all-hands today? I’m not sure the number’s right, and I’d rather not have it quoted back.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawDef || s.flags.sawSame || s.flags.sawTrial); },
             effect: function (s) { s.flags.held = true; }, next: route },
-          { say: 'Yes, churn’s down to 4%.',
+          { say: 'Yes, churn’s down to 4%. It’s held all quarter on the dashboard, the checks pass every day, and the team can be proud of it.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.celebrated = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Callum answers Sofia.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Callum is writing it down.',
         choices: [
-          { say: 'Every metric has a written, versioned definition shown on its dashboard. A change recalculates past periods or marks the break, says who changed it and why, and the owner of the source data reviews it, mine included. And we only compare periods on one definition, especially for numbers tied to targets.',
+          { say: 'Every metric has a versioned definition on its dashboard. A change recalculates the past or marks the break, and the data owner reviews it, mine included. And we only compare periods on one definition.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('callum', 4); a.trust('mei', 4); }, next: 'END' },
-          { say: 'Only change definitions at the start of a quarter.', effect: function (s) { s.flags.quarterRule = true; }, next: 'END' },
-          { say: 'Never change a metric’s definition.', effect: function (s) { s.flags.neverRule = true; }, next: 'END' },
-          { say: 'Use whatever definition the requester asks for.', effect: function (s, a) { s.flags.requesterRule = true; a.trust('mei', -4); }, next: 'END' }
+          { say: 'Only change definitions at the start of a quarter. Then every quarter is consistent inside itself, and nobody is surprised.', effect: function (s) { s.flags.quarterRule = true; }, next: 'END' },
+          { say: 'Never change a metric’s definition. Once people rely on a number, changing what it means only confuses them.', effect: function (s) { s.flags.neverRule = true; }, next: 'END' },
+          { say: 'Use whatever definition the requester asks for. They know what they need the number for better than we do.', effect: function (s, a) { s.flags.requesterRule = true; a.trust('mei', -4); }, next: 'END' }
         ]
       }
     },

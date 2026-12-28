@@ -180,10 +180,10 @@
         },
         ask: 'Rachel knows the work.',
         choices: [
-          { say: 'Because I set the tool to show Tom only its top ten, and it ranked her 47th; that’s on me. Its score measures how much a CV looks like past hires’, not whether someone can do the job. Can you help me read the ones below the line against what the job really needs, tonight?',
+          { say: 'Because I set it to show Tom only the top ten, and it ranked her 47th; that’s on me. It scores likeness to past hires’ CVs, not ability. Can you help me read the rest against the real job tonight?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('rachel', 10); }, next: 'rachelReport' },
-          { say: 'Could you raise it with Valeria?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('rachel', -3); }, next: 'hub' },
-          { say: 'The tool ranks them. Her score was low.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('rachel', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Valeria? You spotted Marisol, and she’ll take it better from HR than from the person who set up the tool.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('rachel', -3); }, next: 'hub' },
+          { say: 'The tool ranks everyone against the job description, and her score was low. That’s what we bought it for, and it’s been consistent.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('rachel', -8); }, next: 'hub' }
         ]
       },
       rachelReport: {
@@ -205,12 +205,12 @@
         },
         ask: 'Valeria championed the tool.',
         choices: [
-          { say: 'Not yet. Marisol meets every requirement: 12 years’ home care and a dementia certificate. She ranked 47th because the score measures likeness to past hires’ CVs, and 61 of those 80 came from one agency’s template. The tool’s own guide says it’s not a measure of suitability and not to hide anyone below a cut-off. I set the cut-off at ten; that was my call. I’ve read the other 42: three meet every requirement. I’d add them tomorrow afternoon and hold the rejection emails.',
+          { say: 'Not yet. Marisol meets every requirement but ranked 47th: it scores likeness to past CVs, mostly one agency’s template. Its own guide says don’t use a cut-off; I set one at ten. Three more qualify. Hold the emails.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCV && s.flags.sawGuide && s.flags.sawPast && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('valeria', s.flags.mateWith ? 6 : 3); }, next: 'valeriaYes' },
-          { say: 'I think the tool might have missed someone.', cost: 1,
+          { say: 'I think the tool might have missed someone good. Can I look again before the not-shortlisted emails go out?', cost: 1,
             show: function (s) { return s.flags.sawCV || s.flags.sawGuide || s.flags.sawPast; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'Final. The tool ranked her low.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'Final. The tool ranked her low, Tom’s picked six strong people from the top ten, and the emails are ready to go.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       valeriaYes: {
@@ -235,16 +235,16 @@
         ask: 'Tom is waiting.',
         call: { from: 'tom', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'The six in the morning, yes. But please add three in the afternoon: people the tool ranked low who meet every requirement, including Marisol Ortega, twelve years’ home care and a dementia certificate. The tool scores likeness to past hires’ CVs, not who can do the job, and I hid everyone below ten. Rachel has read them too. We’ll hold the rejection emails till you’ve seen them.',
+          { say: 'The six, yes, and please add three who meet every requirement, including Marisol Ortega. The tool scores likeness to past CVs, and I hid everyone below ten. Rachel agrees. We’ll hold the rejection emails.',
             tag: 'reviewed', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.reviewed = true; }, next: route },
-          { say: 'Could you add three more in the afternoon? I’ve found some good ones.',
+          { say: 'Could you add three more interviews in the afternoon? I’ve found some good candidates further down the list.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.reviewed = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could we postpone all the interviews? I don’t trust the list.',
+          { say: 'Could we postpone all the interviews? I don’t trust the list, and I’d rather start again properly than patch it.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawCV || s.flags.sawGuide || s.flags.sawPast); },
             effect: function (s) { s.flags.postponed = true; }, next: route },
-          { say: 'Confirmed.',
+          { say: 'Confirmed. Six interviews tomorrow, all strong, and the not-shortlisted emails go at nine as planned.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.deferred = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Valeria answers Tom.',
@@ -296,11 +296,11 @@
         ],
         ask: 'Valeria is writing it down.',
         choices: [
-          { say: 'The score shows likeness to past hires, not who can do the job, so it’s one opinion, not the decision. A person reads every application against the real requirements, written by someone who does the work. No cut-off hides anyone. We check now and then who it ranks low, and we can tell any applicant how they were assessed, and by whom. And whoever sets the tool up owns those settings, me included.',
+          { say: 'The score is one opinion, not the decision. A person reads every application against real requirements. No cut-off hides anyone. We check who it ranks low. And whoever sets it up owns the settings, me included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('valeria', 4); a.trust('rachel', 4); }, next: 'END' },
-          { say: 'Rachel reviews the top twenty, not ten.', effect: function (s) { s.flags.widenRule = true; }, next: 'END' },
-          { say: 'Stop using the tool.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'The tool decides; it’s objective.', effect: function (s, a) { s.flags.deferRule = true; a.trust('rachel', -4); }, next: 'END' }
+          { say: 'Rachel reviews the top twenty, not ten. A wider net catches more people like Marisol without much more work for Tom.', effect: function (s) { s.flags.widenRule = true; }, next: 'END' },
+          { say: 'Stop using the tool. If it can rank someone like Marisol 47th, we can’t trust it with anyone’s application.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'The tool decides; it’s objective. People bring their own biases to CVs, and the tool treats everyone the same.', effect: function (s, a) { s.flags.deferRule = true; a.trust('rachel', -4); }, next: 'END' }
         ]
       }
     },

@@ -176,10 +176,10 @@
         },
         ask: 'Mateo never says no.',
         choices: [
-          { say: 'No more late nights, and it’s not you letting me down: I promised Friday without asking any of you, and you’ve paid for it. Can you help me work out what we can launch properly on Friday, with someone else on checkout, and what moves later?',
+          { say: 'No more late nights. It’s not you letting me down: I promised Friday without asking you. Can you help me work out what launches properly on Friday, and what moves later?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('mateo', 10); }, next: 'mateoReport' },
-          { say: 'Could you raise it with Odette?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('mateo', -3); }, next: 'hub' },
-          { say: 'Thanks, legend. Two more nights and we’re there.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('mateo', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Odette? You know exactly what’s left; it’ll be clearer coming from you than second-hand from me.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('mateo', -3); }, next: 'hub' },
+          { say: 'Thanks, legend. I know it’s been brutal. Two more nights and we’re there, and then everyone takes a proper day off.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('mateo', -8); }, next: 'hub' }
         ]
       },
       mateoReport: {
@@ -201,12 +201,12 @@
         },
         ask: 'Odette never misses a launch.',
         choices: [
-          { say: 'Friday, but not all of it. The team estimated three weeks and I promised two without asking. We’re “on track” because Mateo worked 71 hours last week, and the accessibility check was skipped: right now the checkout can’t be used with a keyboard or screen reader, which the contract requires. I’ve planned a phased launch: the shop with an accessible checkout on Friday, two people on it, the store finder two weeks later. That one’s on me.',
+          { say: 'Friday, but not all of it. I promised two weeks when the team said three. We’re “on track” because Mateo worked 71 hours, and the checkout fails accessibility. Shop Friday, store finder later. That’s on me.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawHours && s.flags.sawAccess && s.flags.sawScope && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('odette', s.flags.mateWith ? 6 : 3); }, next: 'odetteYes' },
-          { say: 'It’s a bit tight.', cost: 1,
+          { say: 'It’s a bit tight. We’ll get there, but I’d like to check a couple of things with the team before Gwen calls, so I can give you a straight answer.', cost: 1,
             show: function (s) { return s.flags.sawHours || s.flags.sawAccess || s.flags.sawScope; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'We’re on track.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'We’re on track. The board says 92%, the team’s been hitting every goal, and Mateo’s on the last of checkout. Friday holds.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       odetteYes: {
@@ -231,16 +231,16 @@
         ask: 'Gwen is waiting.',
         call: { from: 'gwen', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'The shop launches Friday, with a checkout everyone can use. The store finder follows two weeks later, so please leave it out of the ads. I promised you everything for Friday before checking with my team; it would have meant shipping a checkout some customers couldn’t complete. This way the launch is solid.',
+          { say: 'The shop launches Friday with a checkout everyone can use; the store finder follows in two weeks, so leave it out of the ads. I promised everything before checking with my team. This way the launch is solid.',
             tag: 'phased', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.phased = true; }, next: route },
-          { say: 'Mostly. The store finder will be a bit later.',
+          { say: 'Mostly. The shop launches Friday; the store finder will be a couple of weeks later, so leave it out of the ads.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.phased = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could we move the whole launch two weeks?',
+          { say: 'Could we move the whole launch two weeks? I’d rather launch everything properly than rush it out on Friday.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawHours || s.flags.sawAccess || s.flags.sawScope); },
             effect: function (s) { s.flags.slipped = true; }, next: route },
-          { say: 'Yes, everything, Friday.',
+          { say: 'Yes, everything, Friday. The team’s put in the hours and it’s nearly there. Your ads can run as planned.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.launched = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Odette answers Gwen.',
@@ -292,11 +292,11 @@
         ],
         ask: 'Odette is writing it down.',
         choices: [
-          { say: 'Nobody agrees a date on a sales call without the team’s estimate, me included. If the date is fixed, we change the scope, not the hours. Accessibility and testing are never what gets cut. Leads look at hours as well as progress every week, and anyone working late more than two nights in a row is a conversation, not a thank-you.',
+          { say: 'No dates on sales calls without the team’s estimate, me included. Fixed dates change scope, not hours. Accessibility and testing are never cut. And three late nights in a row is a conversation, not a thank-you.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('odette', 4); a.trust('mateo', 4); }, next: 'END' },
-          { say: 'Add a week of buffer to every estimate.', effect: function (s) { s.flags.bufferRule = true; }, next: 'END' },
-          { say: 'Never agree to dates under three weeks.', effect: function (s) { s.flags.floorRule = true; }, next: 'END' },
-          { say: 'Reward the people who go the extra mile.', effect: function (s, a) { s.flags.heroRule = true; a.trust('mateo', -4); }, next: 'END' }
+          { say: 'Add a week of buffer to every estimate. Things always take longer than planned, and buffer is cheaper than late nights.', effect: function (s) { s.flags.bufferRule = true; }, next: 'END' },
+          { say: 'Never agree to dates under three weeks. Anything shorter is where we end up cutting corners.', effect: function (s) { s.flags.floorRule = true; }, next: 'END' },
+          { say: 'Reward the people who go the extra mile. Mateo saved this launch, and people should see that it’s noticed.', effect: function (s, a) { s.flags.heroRule = true; a.trust('mateo', -4); }, next: 'END' }
         ]
       }
     },

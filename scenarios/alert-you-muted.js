@@ -183,9 +183,9 @@
           { say: 'No. The kill switch is on, so riders are safe. We fix the index at 9, with review and a second pair of eyes.',
             cost: 1, tag: 'mitigate', show: function (s) { return s.flags.killed; },
             effect: function (s, a) { s.flags.avAnswered = true; s.flags.coachedKill = true; a.trust('avery', 4); }, next: 'hub' },
-          { say: 'Yes, go for it.',
+          { say: 'Yes, go for it. You know the index, and the sooner it’s rebuilt the sooner riders get the right times.',
             effect: function (s) { s.flags.avAnswered = true; s.flags.reindexed = true; }, next: 'hub' },
-          { say: 'Leave it till morning. Faithfulness is green. It’s probably a handful of answers.',
+          { say: 'Leave it till morning. Faithfulness is green, so it’s probably a handful of answers, and a 2 am change is riskier.',
             show: function (s) { return !s.flags.killed; }, effect: function (s, a) { s.flags.avAnswered = true; s.flags.leftIt = true; a.trust('avery', -3); }, next: 'hub' },
           { does: 'Do the reindex yourself',
             cost: 1, effect: function (s, a) { s.flags.avAnswered = true; s.flags.reindexed = true; s.flags.tookOver = true; a.trust('avery', -6); }, next: 'hub' }
@@ -222,7 +222,7 @@
           { say: 'Sev 2, Avery’s primary. Bayline’s assistant is still giving last season’s times. Plan: kill switch, keep Grant updated, fix the index in daylight.',
             cost: 2, tag: 'escalate', show: function (s) { return knows(s); },
             effect: function (s, a) { s.flags.rosaIn = true; a.trust('rosa', 6); }, next: 'rosaYes' },
-          { say: 'Something’s off with Bayline. Not sure what yet.',
+          { say: 'Something’s off with Bayline’s assistant; riders were given wrong times. Not sure what yet. Avery and I are on it.',
             show: function (s) { return !knows(s) && !s.flags.rosaVague; }, effect: function (s, a) { s.flags.rosaVague = true; a.trust('rosa', -3); }, next: 'rosaFirst' }
         ]
       },
@@ -250,7 +250,7 @@
           { say: 'Tell him why it’s happening, and ask him whether we can switch it off until morning. It’s his riders; let him make the call.',
             cost: 2, tag: 'honest', show: function (s) { return !s.flags.killed && knows(s); },
             effect: function (s, a) { s.flags.grantUpdated = true; s.flags.updatedEarly = s.t <= T(2, 45); s.flags.killed = true; s.flags.killedAt = when(s.t); s.flags.grantChose = true; a.trust('avery', 4); a.trust('grant', 12); }, next: 'grantDone' },
-          { say: 'Tell him we’re still investigating and we’ll update him at 3.',
+          { say: 'Tell him we’re still investigating and we’ll update him at 3. Better than guessing at a cause and having to take it back.',
             effect: function (s, a) { s.flags.grantVague = true; a.trust('grant', -5); }, next: 'hub' }
         ]
       },
@@ -303,9 +303,9 @@
         ask: 'Grant asked about monitoring. That’s your alert.',
         call: { from: 'grant', kind: 'voice' },
         choices: [
-          { say: 'It did. Our rider-feedback alert started climbing on Wednesday, the day the winter timetable went in. I muted it on Friday because it had been noisy. That’s on me. By Monday we’ll alert on a sustained rise instead, and check that two timetables are never indexed together.',
+          { say: 'It did. Our feedback alert started climbing Wednesday, when the winter timetable went in, and I muted it Friday as noisy. That’s on me. By Monday we’ll alert on sustained rises and block overlapping timetables.',
             tag: 'own', effect: function (s, a) { s.flags.ownedToClient = true; a.trust('grant', 10); a.trust('avery', 4); }, next: route },
-          { say: 'Our system metrics were all green. This was a data problem, not a monitoring one.',
+          { say: 'Our system metrics were all green all week, and every health check passed. This was a data problem with the timetable, not a monitoring one.',
             effect: function (s, a) { s.flags.deflected = true; a.trust('grant', -4); if (s.flags.ownedMute) a.trust('avery', -8); }, next: route },
           { timeout: true, does: 'Hesitate on the call', line: 'You hesitate. Avery answers for you: “Our dashboards were all green.” It’s true, and it isn’t the whole story.',
             effect: function (s, a) { s.flags.deflected = true; s.flags.froze = true; a.trust('grant', -4); }, next: route }
@@ -372,12 +372,12 @@
         },
         ask: 'It’s your alert. Rosa is waiting.',
         choices: [
-          { say: 'I muted it on Friday because it paged me four nights running. It wasn’t noise: it started climbing the day the winter timetable went in. I’d like to alert on a rise that lasts two hours instead of single spikes, and add a check that two versions of a timetable are never in the index together.',
+          { say: 'I muted it on Friday after four nights of pages. It wasn’t noise: it climbed from the day the winter timetable went in. Let’s alert on a two-hour rise, not spikes, and block two timetables in the index.',
             tag: 'tune', show: function (s) { return !s.flags.hidMute; }, effect: function (s, a) { s.flags.tunedAlert = true; a.trust('rosa', 8); a.trust('avery', 4); }, next: 'END' },
-          { say: 'I muted it on Friday, and I unmuted it last night without telling anyone. I shouldn’t have. It wasn’t noise: it started climbing the day the winter timetable went in. I’d like to alert on a sustained rise instead of spikes, and add a check for overlapping timetables.',
+          { say: 'I muted it on Friday and quietly unmuted it last night. I shouldn’t have. It wasn’t noise: it climbed from the day the winter timetable went in. Let’s alert on a sustained rise and check for overlapping timetables.',
             tag: 'tune', show: function (s) { return s.flags.hidMute; }, effect: function (s, a) { s.flags.tunedAlert = true; a.trust('rosa', 4); a.trust('avery', 2); }, next: 'END' },
-          { say: 'Raise it to 15%. It paged me four nights running for nothing.', effect: function (s, a) { s.flags.loosened = true; a.trust('rosa', -6); }, next: 'END' },
-          { say: 'Avery was on the dashboard all night. They should have spotted the rise sooner.', effect: function (s, a) { s.flags.blamedAvery = true; a.trust('avery', -25); a.trust('rosa', -10); }, next: 'END' }
+          { say: 'Raise the threshold to 15%. It paged me four nights running for nothing, and an alert nobody trusts doesn’t help anyone.', effect: function (s, a) { s.flags.loosened = true; a.trust('rosa', -6); }, next: 'END' },
+          { say: 'Avery was on the dashboard all night. The rise was there to see, so we should coach them to spot it sooner next time.', effect: function (s, a) { s.flags.blamedAvery = true; a.trust('avery', -25); a.trust('rosa', -10); }, next: 'END' }
         ]
       }
     },

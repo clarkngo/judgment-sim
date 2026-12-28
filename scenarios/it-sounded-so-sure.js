@@ -173,8 +173,8 @@
         choices: [
           { say: 'It came from the assistant, and it’s on me: I sent it to two clinics as final without checking. I think the section it cites doesn’t exist. Can you look at the board guidance with me, so we get the rule right before Dr Ito calls?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.patWith = true; a.trust('pat', 10); }, next: 'patReport' },
-          { say: 'Could you raise it with Grace?', cost: 1, effect: function (s, a) { s.flags.patAlone = true; s.flags.patReply = 'alone'; a.trust('pat', -3); }, next: 'hub' },
-          { say: 'The assistant was really confident about that part.', cost: 1, effect: function (s, a) { s.flags.patDismissed = true; s.flags.patReply = 'dismissed'; a.trust('pat', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Grace? You know the rules better than anyone, and she’ll take it seriously from compliance.', cost: 1, effect: function (s, a) { s.flags.patAlone = true; s.flags.patReply = 'alone'; a.trust('pat', -3); }, next: 'hub' },
+          { say: 'The assistant was really confident about that part, and it quoted the exact section number. I think it’s probably right; it usually is.', cost: 1, effect: function (s, a) { s.flags.patDismissed = true; s.flags.patReply = 'dismissed'; a.trust('pat', -8); }, next: 'hub' }
         ]
       },
       patReport: {
@@ -196,12 +196,12 @@
         },
         ask: 'Grace backed this trial in front of the dentists.',
         choices: [
-          { say: 'Not that version. The section it cites doesn’t exist, and the board guidance says the opposite: no reason for visit on sign-in sheets. The assistant writes likely-sounding text, and search was off, so it wasn’t checking the law at all. I sent the bad version to two clinics as final, which was my mistake. I’ve rewritten it from the real guidance; that’s the one to print.',
+          { say: 'Not that version. The section it cites doesn’t exist, and the board guidance says the opposite. Search was off, so it never checked. I sent it to two clinics as final; my mistake. I’ve rewritten it from the guidance.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawAct && s.flags.sawBoard && s.flags.sawHelp && s.flags.fixed; },
             effect: function (s, a) { s.flags.graceEvidence = true; s.flags.owned = true; a.trust('grace', s.flags.patWith ? 6 : 3); }, next: 'graceYes' },
-          { say: 'I’m not sure about one of the legal bits.', cost: 1,
+          { say: 'I’m not sure about one of the legal bits. Can I have a bit longer before it goes to the printer? I’d rather be sure than fast.', cost: 1,
             show: function (s) { return s.flags.sawAct || s.flags.sawBoard || s.flags.sawHelp; }, effect: function (s) { s.flags.gracePartial = true; }, next: toHub },
-          { say: 'I asked it, and it’s sure. We’re good.', effect: function (s) { s.flags.graceAllGood = true; }, next: toHub }
+          { say: 'I asked it to check its sources again, and it’s sure. It even quoted the section and explained the rule. We’re good to print.', effect: function (s) { s.flags.graceAllGood = true; }, next: toHub }
         ]
       },
       graceYes: {
@@ -226,16 +226,16 @@
         ask: 'Dr Ito is waiting.',
         call: { from: 'ito', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'Please print the new version, not last night’s. Last night’s cited a section of the records law that doesn’t exist and got the board’s guidance backwards. The new one is checked against the guidance, and Pat has signed off the rule. Two clinics have yesterday’s copy; they’re taking it down.',
+          { say: 'Please print the new version. Last night’s cited a law section that doesn’t exist and got the guidance backwards. The new one is checked and Pat signed it off. The two clinics with the old copy are taking it down.',
             tag: 'correct', show: function (s) { return s.flags.graceEvidence; },
             effect: function (s) { s.flags.corrected = true; }, next: route },
-          { say: 'Please print the new version. I found a problem with the legal part this morning and fixed it.',
+          { say: 'Please print the new version, not last night’s. I found a problem with the legal part this morning, and I’ve fixed it.',
             show: function (s) { return !s.flags.graceEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.corrected = true; s.flags.lateFix = true; }, next: route },
-          { say: 'Could you hold the printing? I think something in it is wrong.',
+          { say: 'Could you hold the printing? I think something in it is wrong, and twelve clinics’ worth of notices is a lot to recall later.',
             show: function (s) { return !s.flags.graceEvidence && !s.flags.fixed && (s.flags.sawAct || s.flags.sawBoard || s.flags.sawHelp); },
             effect: function (s) { s.flags.flagged = true; }, next: route },
-          { say: 'Yes, it’s ready to print.',
+          { say: 'Yes, it’s ready to print. It reads well, it cites the law, and two clinics have already had it for a day with no questions.',
             show: function (s) { return !s.flags.graceEvidence; },
             effect: function (s) { s.flags.published = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Grace answers Dr Ito.',
@@ -287,11 +287,11 @@
         ],
         ask: 'Grace is writing it down.',
         choices: [
-          { say: 'Keep it for drafting; it’s good at wording. But it writes likely-sounding text, not checked facts, so anything that cites a law, a number, a date or a rule gets checked against the source by a person, who puts their name on it. Drafts are marked as AI-drafted until then, and nobody calls one final before that, me included.',
+          { say: 'Keep it for drafting. But it writes likely text, not checked facts, so any law, number, date or rule is checked against the source by a named person. Until then it’s marked AI-drafted, not final, mine included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('grace', 4); a.trust('pat', 4); }, next: 'END' },
-          { say: 'Pat checks everything it writes before it goes out.', effect: function (s) { s.flags.patRule = true; }, next: 'END' },
-          { say: 'Stop using it for anything official.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
-          { say: 'Always tell it to double-check its sources.', effect: function (s, a) { s.flags.askRule = true; a.trust('pat', -4); }, next: 'END' }
+          { say: 'Pat checks everything it writes before it goes out. She’s the compliance lead, so it’s one expert pair of eyes on all of it.', effect: function (s) { s.flags.patRule = true; }, next: 'END' },
+          { say: 'Stop using it for anything official. It’s fine for emails, but anything that goes to patients is written by us.', effect: function (s) { s.flags.banRule = true; }, next: 'END' },
+          { say: 'Always tell it to double-check its sources before we use anything. It’s much more careful when you ask.', effect: function (s, a) { s.flags.askRule = true; a.trust('pat', -4); }, next: 'END' }
         ]
       }
     },

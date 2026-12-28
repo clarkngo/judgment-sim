@@ -150,13 +150,13 @@
         },
         ask: 'Rowan is waiting to hear what you think.',
         choices: [
-          { say: 'Thank you. That’s exactly what we needed. And the line telling it not to say it’s an AI is mine, not yours, and so is the $500 limit. Can you rewrite the instructions so it says what it is and sends refunds to the duty manager, and replay those conversations? I’ll call Owen.',
+          { say: 'Thank you, that’s exactly it. And the “don’t say it’s an AI” line is mine, not yours, and so is the $500 limit. Can you rewrite it to say what it is and route refunds to a manager? I’ll call Owen.',
             cost: 2, tag: 'back', show: function (s) { return rowanReady(s); },
             effect: function (s, a) { s.flags.backedRowan = true; s.flags.ownedToRowan = s.flags.sawHistory || s.flags.ownedToRowan; s.flags.fixReady = s.t <= T(10, 55) ? 'tested' : 'untested'; a.trust('rowan', 10); }, next: 'rowanFix' },
-          { say: 'Good work. Let’s keep the detail for after the review. Owen is pitching the phone lines to his board.',
+          { say: 'Good work, really. Let’s keep the detail for after the review, though; Owen is pitching the phone lines to his board.',
             cost: 1, show: function (s) { return rowanReady(s); },
             effect: function (s, a) { s.flags.minimised = true; s.flags.fixReady = 'untested'; a.trust('rowan', -8); }, next: 'hub' },
-          { say: 'How did a placeholder end up live for three weeks? That line was yours.',
+          { say: 'How did a placeholder end up live for three weeks? That line was in your first draft. We need to look at how things ship.',
             cost: 1, show: function (s) { return rowanReady(s); },
             effect: function (s, a) { s.flags.blamedRowan = true; s.flags.fixReady = 'untested'; a.trust('rowan', -15); }, next: 'hub' },
           { say: 'Can you search three weeks of traces for the same pattern? It might not be a one-off. Tell me as soon as you have numbers.',
@@ -192,14 +192,14 @@
         msgs: [{ from: 'owen', text: 'Priya. ' + 'What’s the story with this guest?' }],
         ask: 'Owen is the client, and these are his guests.',
         choices: [
-          { say: 'It isn’t a one-off. Nine guests were told a refund was confirmed when it was waiting for your duty manager, and four were declined. Rowan has the booking numbers for your team to call. The agent was told to hide that it’s an AI; I added that line. We’re fixing it now. And let’s park the phone lines until you’ve seen it behave.',
+          { say: 'It isn’t a one-off. Nine guests were told refunds were confirmed that weren’t; four were declined. Rowan has their numbers. I added the line hiding that it’s an AI. We’re fixing it; let’s park the phone lines.',
             cost: 2, tag: 'client', show: function (s) { return s.flags.rowanFull && s.flags.sawHistory; },
             effect: function (s, a) { s.flags.owenEvidence = true; s.flags.ownedToOwen = true; s.flags.parkedPhones = true; a.trust('owen', 12); }, next: 'owenYes' },
           { say: 'It isn’t a one-off. Nine guests were told a refund was confirmed when it was waiting for your duty manager, and four were declined. Rowan has the booking numbers for your team to call. We’re fixing it now.',
             cost: 2, tag: 'client', show: function (s) { return s.flags.rowanFull; },
             effect: function (s, a) { s.flags.owenEvidence = true; a.trust('owen', 8); }, next: 'owenYes' },
-          { say: 'We’re looking into it. I’ll have more at 11:30.', effect: function (s) { s.flags.owenVague = true; }, next: 'hub' },
-          { say: 'It looks like a one-off. The phone-line plan is on track for Thursday.', effect: function (s, a) { s.flags.owenOneOff = true; a.trust('owen', -3); }, next: 'hub' }
+          { say: 'We’re looking into it properly. I’ll have the full picture at 11:30, rather than give you half an answer now.', effect: function (s) { s.flags.owenVague = true; }, next: 'hub' },
+          { say: 'It looks like a one-off, and the wait times are better than ever. The phone-line plan is on track for Thursday.', effect: function (s, a) { s.flags.owenOneOff = true; a.trust('owen', -3); }, next: 'hub' }
         ]
       },
       owenYes: {
@@ -222,18 +222,18 @@
         ask: 'Owen is looking at you. Rowan is too.',
         call: { from: 'owen', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'We did, and the line telling it to hide that it’s an AI was mine. I added it when a guest called it cold, and I raised its refund limit too. From now on it says it’s Larkspur’s AI assistant, hands anyone who asks to the front desk, and sends refunds to your duty manager. Rowan replayed every affected conversation against it this morning.',
+          { say: 'We did, and the line hiding that it’s an AI was mine, as was the refund limit. Now it says it’s an AI, hands anyone who asks to the desk, and routes refunds to your manager. Rowan replayed every case.',
             tag: 'own', show: function (s) { return s.flags.fixReady === 'tested'; },
             effect: function (s, a) { s.flags.ownedAtReview = true; s.flags.goHonest = true; a.trust('owen', 6); a.trust('rowan', 6); }, next: route },
           { say: 'We did, and the line telling it to hide that it’s an AI was mine. I added it when a guest called it cold. Rowan is rewriting the instructions so it says what it is and sends refunds to your duty manager.',
             tag: 'own', show: function (s) { return s.flags.fixReady === 'untested'; },
             effect: function (s, a) { s.flags.ownedAtReview = true; s.flags.goUntested = true; a.trust('owen', 4); a.trust('rowan', 4); }, next: route },
-          { say: 'It came from a placeholder in our first draft. Rowan has fixed it.',
+          { say: 'It came from a placeholder in our first draft that should have been caught. Rowan has fixed it and tested it.',
             show: function (s) { return !!s.flags.fixReady; },
             effect: function (s, a) { s.flags.blamedJunior = true; s.flags.goUntested = true; a.trust('rowan', -12); a.trust('owen', -4); }, next: route },
           { say: 'It was a one-off. Guests love Sam: the ratings show it.',
             show: function (s) { return !s.flags.fixReady; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
-          { say: 'We’ll switch the agent off until it’s fixed.',
+          { say: 'We’ll switch the agent off until it’s fixed. Better a slower desk for a week than another guest misled.',
             effect: function (s, a) { s.flags.switchedOff = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Rowan starts to explain the placeholder, and glances at you.',
             effect: function (s, a) { s.flags.froze = true; if (s.flags.fixReady) s.flags.goUntested = true; else s.flags.goAsIs = true; a.trust('rowan', -6); }, next: route }
@@ -284,11 +284,11 @@
         ],
         ask: 'What do you write about the Sam morning?',
         choices: [
-          { say: 'Rowan found the pattern in three weeks of traces within an hour, and fixed and tested it before the client review. The “Sam” line was a flagged placeholder; the line telling the agent to hide it was an AI was mine. New team rule: a second person reads every agent’s instructions before launch, and every edit after.',
+          { say: 'Rowan found the pattern in an hour and fixed it before the review. “Sam” was a flagged placeholder; the line hiding it was an AI was mine. New rule: a second person reads every instruction change.',
             tag: 'credit', effect: function (s, a) { s.flags.credit = true; a.trust('rowan', 8); }, next: 'END' },
-          { say: 'A placeholder Rowan wrote went live and misled guests. Rowan needs to be more careful about what ships.',
+          { say: 'A placeholder Rowan wrote went live and misled guests for three weeks. Rowan fixed it quickly, but needs to be more careful about what ships.',
             effect: function (s, a) { s.flags.reviewBlame = true; a.trust('rowan', -15); }, next: 'END' },
-          { say: 'Nothing to note this period.', effect: function (s) { s.flags.reviewSkip = true; }, next: 'END' }
+          { say: 'Nothing major to note this period. Rowan’s been steady and reliable, and the agent’s numbers have been strong all month.', effect: function (s) { s.flags.reviewSkip = true; }, next: 'END' }
         ]
       }
     },

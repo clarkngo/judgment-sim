@@ -186,8 +186,8 @@
         choices: [
           { say: 'Can you take a handheld reading by the battery racks and at B3’s outlet, and stay in there? If it passes 40, open the room’s emergency vent and tell me. Don’t touch the controllers.',
             cost: 6, tag: 'collab', effect: function (s, a) { s.flags.adeWith = true; a.trust('ade', 10); }, next: 'adeReport' },
-          { say: 'Can you keep an eye on it?', cost: 1, effect: function (s, a) { s.flags.adeWatch = true; s.flags.adeReply = 'watch'; a.trust('ade', -2); }, next: 'hub' },
-          { say: 'Screen says all four are at full. It’s fine.', cost: 1, effect: function (s, a) { s.flags.adeDismissed = true; s.flags.adeReply = 'dismissed'; a.trust('ade', -8); }, next: 'hub' }
+          { say: 'Can you keep an eye on the room for me while I look at the system? Let me know if anything changes.', cost: 1, effect: function (s, a) { s.flags.adeWatch = true; s.flags.adeReply = 'watch'; a.trust('ade', -2); }, next: 'hub' },
+          { say: 'The screen says all four units are running at full. It’s probably a sensor reading high; the room should settle.', cost: 1, effect: function (s, a) { s.flags.adeDismissed = true; s.flags.adeReply = 'dismissed'; a.trust('ade', -8); }, next: 'hub' }
         ]
       },
       adeReport: {
@@ -205,12 +205,12 @@
         msgs: function (s) { return [{ from: 'freya', text: s.flags.freyaPinged ? 'So, reset?' : 'What have you got?' }]; },
         ask: 'Freya wants it over in ten minutes.',
         choices: [
-          { say: 'No reset. An account nobody knows, bms_maint2, raised the battery alarm limit and inverted B3’s fan logic at 2:41 last Tuesday, with no change record. I’ve restored just those two settings from the signed-off baseline under an emergency change, and disabled the account; temperature is falling. A reset would wipe the logs security need. And that change emailed me on Tuesday, and I archived it. We should call security now.',
+          { say: 'No reset. An unknown account raised the alarm limit and inverted B3’s fans last Tuesday. I’ve restored those settings and disabled it; it’s cooling. A reset wipes the logs. And I archived that change email. Call security.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawHistory && s.flags.sawDiff && s.flags.sawEmail && s.flags.restored; },
             effect: function (s, a) { s.flags.freyaEvidence = true; s.flags.owned = true; a.trust('freya', 6); }, next: 'freyaYes' },
-          { say: 'I don’t think a reset is right. Some settings changed that shouldn’t have. Give me a few more minutes.', cost: 1,
+          { say: 'I don’t think a reset is right. Some settings changed that shouldn’t have, and I don’t know why yet. Give me a few more minutes.', cost: 1,
             show: function (s) { return s.flags.sawHistory || s.flags.sawDiff || s.flags.sawEmail; }, effect: function (s) { s.flags.freyaPartial = true; }, next: toHub },
-          { say: 'Looks like a glitch. A reset should clear it.', effect: function (s) { s.flags.freyaAllGood = true; }, next: toHub }
+          { say: 'Looks like a controller glitch. A reset to factory settings should clear it, and we’ll have cooling back in ten minutes.', effect: function (s) { s.flags.freyaAllGood = true; }, next: toHub }
         ]
       },
       freyaYes: {
@@ -232,16 +232,16 @@
         ask: 'Sanjay’s cursor is on the button.',
         call: { from: 'sanjay', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'Please don’t. Someone changed two settings with an account we don’t recognise; a reset would wipe the logs security need, and wouldn’t tell us how they got in. I’ve restored the approved baseline and disabled the account, and the temperature is falling. Can you log off the BMS server and leave it as it is for security?',
+          { say: 'Please don’t. An account we don’t know changed two settings, and a reset wipes the logs security need. I’ve restored the baseline and disabled it; it’s cooling. Can you log off and leave it for security?',
             tag: 'stop', show: function (s) { return s.flags.freyaEvidence; },
             effect: function (s) { s.flags.noReset = true; }, next: route },
-          { say: 'Don’t reset it. Restore the approved baseline instead; I can do it from here.',
+          { say: 'Don’t reset it. Restore the approved baseline instead; I can do it from here, and it keeps the cooling right.',
             show: function (s) { return !s.flags.freyaEvidence && s.flags.sawDiff; },
             effect: function (s) { s.flags.noReset = true; s.flags.lateStop = true; if (!s.flags.restored) s.flags.restored = true; }, next: route },
-          { say: 'Don’t reset anything. We’ll cool the room by hand until the day shift can look properly.',
+          { say: 'Don’t reset anything. We’ll cool the room by hand, with fans and the vent, until the day shift can look at it properly.',
             show: function (s) { return !s.flags.freyaEvidence && !s.flags.sawDiff; },
             effect: function (s) { s.flags.noReset = true; s.flags.handOnly = true; }, next: route },
-          { say: 'Go ahead and reset it.',
+          { say: 'Go ahead and reset it. It’s the quickest way to get cooling back, and we can look at the logs from the backup afterwards.',
             show: function (s) { return !s.flags.freyaEvidence; },
             effect: function (s) { s.flags.reset = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Sanjay looks at Freya.',
@@ -294,11 +294,11 @@
         ],
         ask: 'Freya is writing it down.',
         choices: [
-          { say: 'Every change to setpoints, alarm limits or control logic needs a change record and a second person. Live settings are compared with the approved baseline every day. Unknown accounts are disabled on sight. And change notices go to someone who has to acknowledge them, including me.',
+          { say: 'Every change to setpoints, limits or logic needs a record and a second person. Live settings are compared with the baseline daily. Unknown accounts are disabled. And change notices must be acknowledged, by me too.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('freya', 4); a.trust('ade', 4); }, next: 'END' },
-          { say: 'Lock the alarm limits so nobody can change them.', effect: function (s) { s.flags.lockRule = true; }, next: 'END' },
-          { say: 'Reset the controller every month as a precaution.', effect: function (s) { s.flags.resetRule = true; }, next: 'END' },
-          { say: 'Have IT handle the BMS from now on.', effect: function (s, a) { s.flags.itRule = true; a.trust('ade', -4); }, next: 'END' }
+          { say: 'Lock the alarm limits so nobody can change them. If they can’t be changed, nobody can raise one by mistake again.', effect: function (s) { s.flags.lockRule = true; }, next: 'END' },
+          { say: 'Reset the controller every month as a precaution. It clears out anything odd before it has a chance to build up.', effect: function (s) { s.flags.resetRule = true; }, next: 'END' },
+          { say: 'Have IT handle the BMS from now on. They manage accounts and access for everything else, so they’re best placed.', effect: function (s, a) { s.flags.itRule = true; a.trust('ade', -4); }, next: 'END' }
         ]
       }
     },

@@ -150,9 +150,9 @@
         msgs: [{ from: 'nadia', text: 'Happy to. What are you looking at?' }],
         ask: 'Nadia handles what happens after people buy.',
         choices: [
-          { say: 'The campaign’s product text and alt text are written by a vision model, and the “customer” photos are generated. Which claims would hurt customers most if they were wrong? And would the reviewers mind their quotes next to a face that isn’t theirs?',
+          { say: 'The product text is from a vision model, and the “customer” photos are generated. Which claims would hurt customers most if wrong? And would reviewers mind a face that isn’t theirs?',
             cost: 1, tag: 'collab', effect: function (s, a) { s.flags.nadiaCollab = true; a.trust('nadia', 10); }, next: 'nadiaYes' },
-          { say: 'Nothing big, just a sanity check before launch.', effect: function (s) { s.flags.nadiaVague = true; }, next: 'hub' }
+          { say: 'Nothing big, just a sanity check before launch. You’ve seen the mock-ups: anything in the campaign that stands out to you as risky?', effect: function (s) { s.flags.nadiaVague = true; }, next: 'hub' }
         ]
       },
       nadiaYes: {
@@ -193,11 +193,11 @@
         msgs: function (s) { return [{ from: 'bea', text: s.flags.beaPinged ? 'Tell me they’re up.' : 'What’s up?' }]; },
         ask: 'Bea wrote the brief, and the CEO has seen the mock-ups.',
         choices: [
-          { say: 'Two problems, both fixed, and we can still go at 5. The “customer” faces were generated, and the export stripped the label that says so; I made them. Next to real names, they read as those people. Each review now has a real product photo, and the two generated banners are labelled. And three product texts were wrong (a 2-person tent called four-person and waterproof, a shell called insulated, an alcohol stove called gas). They’re regenerated from the spec sheets and checked.',
+          { say: 'Two problems, both fixed; we can still go at 5. The faces I made look like the real reviewers, so reviews now have product photos. And three product texts were wrong, like a 2-person tent called four-person. Fixed from spec sheets.',
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.checked; }, effect: function (s, a) { s.flags.beaEvidence = true; s.flags.owned = true; a.trust('bea', 5); }, next: 'beaYes' },
           { say: 'The generated faces next to real names look like those customers, and some product text is wrong. I made the faces. I’m fixing both now.',
             cost: 2, show: function (s) { return (s.flags.sawCreds || s.flags.sawSpecs) && !s.flags.checked; }, effect: function (s, a) { s.flags.beaPartial = true; s.flags.owned = true; a.trust('bea', 1); }, next: 'hub' },
-          { say: 'All good. Pushing them now.', effect: function (s) { s.flags.beaAllGood = true; }, next: 'hub' }
+          { say: 'All good. The CEO’s signed off on the mock-ups and the quotes are real. Pushing them now.', effect: function (s) { s.flags.beaAllGood = true; }, next: 'hub' }
         ]
       },
       beaYes: {
@@ -218,15 +218,15 @@
         ask: 'Your call.',
         call: { from: 'bea', kind: 'video', seconds: 35 },  // a live call: answer in time, or the timeout choice happens
         choices: [
-          { say: 'Real reviews with real product photos; the two generated banners labelled, with their Content Credentials kept; and product text checked against the spec sheets, with Nadia signing off the capacity, waterproof and fuel claims. Go.',
+          { say: 'Real reviews with real product photos; generated banners labelled, credentials kept; product text checked against spec sheets, with Nadia signing off the key claims. Go.',
             tag: 'honest', show: function (s) { return s.flags.checked; }, effect: function (s, a) { s.flags.goHonest = true; a.trust('nadia', 6); a.trust('bea', 3); }, next: route },
           { say: 'Real product photos with the reviews, labelled banners, and product text regenerated from the spec sheets. Go.',
             show: function (s) { return s.flags.fixed && !s.flags.checked; }, effect: function (s) { s.flags.goUnchecked = true; }, next: route },
-          { say: 'The campaign as planned, with “Some images are AI-generated” in the footer.',
+          { say: 'The campaign as planned, with “Some images are AI-generated” in the footer, so we’re being open about it.',
             show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goFootnote = true; }, next: route },
-          { say: 'The campaign as planned. It looks great.',
+          { say: 'The campaign as planned. It looks great, the CEO loves it, and every quote is a real customer review.',
             show: function (s) { return !s.flags.fixed; }, effect: function (s) { s.flags.goAsIs = true; }, next: route },
-          { say: 'Let’s hold the campaign until next week.',
+          { say: 'Let’s hold the campaign until next week, so we can check every image and claim without the 5 pm pressure.',
             show: function (s) { return !s.flags.goHonest; }, effect: function (s, a) { s.flags.held = true; a.trust('bea', -6); }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Bea: “I’ll take that as a go.” The CEO shares the link.', effect: function (s) { if (s.flags.fixed) s.flags.goUnchecked = true; else s.flags.goAsIs = true; }, next: route }
         ]
@@ -288,11 +288,11 @@
         ],
         ask: 'Bea is writing them down.',
         choices: [
-          { say: 'Never show a generated person as a real customer. Label generated images on the page and keep their Content Credentials. Give the vision model the spec sheet and have a person check capacity, waterproofing, insulation and fuel before anything goes live, alt text included.',
+          { say: 'Never show a generated person as a real customer. Label generated images and keep their credentials. Give the model the spec sheet, and a person checks the safety claims before launch, alt text included.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('bea', 4); a.trust('nadia', 4); }, next: 'END' },
-          { say: 'Label every AI image. That covers it.', effect: function (s) { s.flags.labelOnly = true; }, next: 'END' },
-          { say: 'No AI at all next time.', effect: function (s) { s.flags.noAI = true; }, next: 'END' },
-          { say: 'Same as spring. It went live on time.', effect: function (s, a) { s.flags.sameRule = true; a.trust('nadia', -6); }, next: 'END' }
+          { say: 'Label every AI image clearly on the page, faces included. As long as people are told, we’ve done the honest thing.', effect: function (s) { s.flags.labelOnly = true; }, next: 'END' },
+          { say: 'No AI at all next time. Real photos and copy written by us. It’s slower and costs more, but there’s nothing to get wrong.', effect: function (s) { s.flags.noAI = true; }, next: 'END' },
+          { say: 'Same as spring. It went live on time, the CEO was happy, and we caught the problems before launch, which shows the process works.', effect: function (s, a) { s.flags.sameRule = true; a.trust('nadia', -6); }, next: 'END' }
         ]
       }
     },

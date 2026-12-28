@@ -178,10 +178,10 @@
         },
         ask: 'Esme handles concerns about conduct.',
         choices: [
-          { say: 'It isn’t. Kemi raised a concern with me today about repeated comments from Gary; I’ve written down what she said. She asked me to keep it secret, so I need your help telling her honestly what happens now. And I should say I told the team last month he’s “just blunt”, which can’t have helped.',
+          { say: 'It isn’t. Kemi raised a concern about Gary’s comments today; I’ve written it down. She asked for secrecy, so help me tell her honestly what happens next. And I told the team he’s “just blunt”, which didn’t help.',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('esme', 10); }, next: 'esmeReport' },
-          { say: 'Could you check with Clive?', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('esme', -3); }, next: 'hub' },
-          { say: 'All fine. Nothing to flag.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('esme', -8); }, next: 'hub' }
+          { say: 'Could you check with Clive? He’s staffing the project, so he’d know whether anything’s been raised about the team.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('esme', -3); }, next: 'hub' },
+          { say: 'All fine. Nothing to flag. Just checking the project’s ready to start tomorrow and that HR has what it needs.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('esme', -8); }, next: 'hub' }
         ]
       },
       esmeReport: {
@@ -203,12 +203,12 @@
         },
         ask: 'Clive assigns the projects.',
         choices: [
-          { say: 'A concern about conduct has been raised with me, and it’s with HR; I can’t say more. Kemi won’t be on the repairs project; with her agreement she’ll join the lettings project tomorrow, same grade and hours, at no cost to her. And I should tell you I said in the team chat that Gary’s “just blunt”. I shouldn’t have, and I’ll be saying so to the team.',
+          { say: 'A conduct concern has been raised and it’s with HR; I can’t say more. With her agreement, Kemi joins lettings instead, same grade and hours. And I called Gary “just blunt” in the team chat. I shouldn’t have.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawNotes && s.flags.sawPolicy && s.flags.sawChat && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('clive', s.flags.mateWith ? 6 : 3); }, next: 'cliveYes' },
-          { say: 'There might be an issue with Kemi and Gary.', cost: 1,
+          { say: 'There might be an issue with Kemi and Gary. I can’t say more yet, but I need a little time before she’s confirmed.', cost: 1,
             show: function (s) { return s.flags.sawNotes || s.flags.sawPolicy || s.flags.sawChat; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'Kemi’s in. Send the invite.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'Kemi’s in. She’s the strongest person for it, and the project needs her from day one. Send the invite.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       cliveYes: {
@@ -233,16 +233,16 @@
         ask: 'Kemi is waiting.',
         call: { from: 'kemi', kind: 'voice', seconds: 35 },
         choices: [
-          { say: 'Thank you for telling me. I can’t keep it completely secret: I have to pass it to HR, and only Esme there knows the details. She’ll meet you this week, and you decide what you’re comfortable with. You don’t have to be on Gary’s project; if you’d like, you join lettings tomorrow, same grade and hours. And I’m sorry about “just blunt”. I was wrong.',
+          { say: 'Thank you for telling me. I can’t keep it fully secret: it goes to Esme in HR, who’ll meet you, and you decide what you’re comfortable with. You can join lettings instead. And I was wrong about “just blunt”.',
             tag: 'proper', show: function (s) { return s.flags.mgrEvidence; },
             effect: function (s) { s.flags.proper = true; }, next: route },
-          { say: 'You’re moving to the lettings project. HR will be in touch.',
+          { say: 'You’re moving to the lettings project, so you won’t be working with Gary at all. HR will be in touch.',
             show: function (s) { return !s.flags.mgrEvidence && s.flags.fixed; },
             effect: function (s) { s.flags.proper = true; s.flags.lateFix = true; }, next: route },
-          { say: 'I’ve passed it to HR. For now, please start on the project as planned.',
+          { say: 'I’ve passed it to HR, and they’ll handle it properly. For now, please start on the project as planned.',
             show: function (s) { return !s.flags.mgrEvidence && !s.flags.fixed && (s.flags.sawNotes || s.flags.sawPolicy || s.flags.sawChat); },
             effect: function (s) { s.flags.reported = true; }, next: route },
-          { say: 'It’s between us. He’s just blunt; give it a few weeks.',
+          { say: 'It’s between us, I promise. He’s just blunt with everyone; give it a few weeks and you’ll find he’s fine.',
             show: function (s) { return !s.flags.mgrEvidence; },
             effect: function (s) { s.flags.kept = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Kemi says she’ll “just get on with it”.',
@@ -294,11 +294,11 @@
         ],
         ask: 'Clive is writing it down.',
         choices: [
-          { say: 'Listen, thank them, and write it down the same day. Don’t promise total secrecy; promise need-to-know, and tell them what happens next. Take it to HR that day. Any interim change is what they want and costs them nothing. And watch what you say about colleagues: “just blunt” tells your team which concerns are welcome. I said it, and I was wrong.',
+          { say: 'Listen, thank them, write it down that day. Promise need-to-know, not secrecy, and take it to HR. Interim changes cost them nothing. And “just blunt” tells a team which concerns are welcome. I said it; I was wrong.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('clive', 4); a.trust('esme', 4); }, next: 'END' },
-          { say: 'Send everything straight to HR, and stay out of it.', effect: function (s) { s.flags.hrRule = true; }, next: 'END' },
-          { say: 'Keep people who clash on separate projects.', effect: function (s) { s.flags.separateRule = true; }, next: 'END' },
-          { say: 'Keep it informal; people sort these things out.', effect: function (s, a) { s.flags.informalRule = true; a.trust('esme', -4); }, next: 'END' }
+          { say: 'Send everything straight to HR, and stay out of it. They’re trained for this, and managers can make it worse.', effect: function (s) { s.flags.hrRule = true; }, next: 'END' },
+          { say: 'Keep people who clash on separate projects. It avoids the problem without anyone having to make a complaint.', effect: function (s) { s.flags.separateRule = true; }, next: 'END' },
+          { say: 'Keep it informal at first. Most of the time people sort these things out with a quiet word, without HR.', effect: function (s, a) { s.flags.informalRule = true; a.trust('esme', -4); }, next: 'END' }
         ]
       }
     },

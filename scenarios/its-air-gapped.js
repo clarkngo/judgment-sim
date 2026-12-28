@@ -183,10 +183,10 @@
         },
         ask: 'Wren noticed first, and is worried about it.',
         choices: [
-          { say: 'You were right to notice, and it’s not your fault: I’m the one who takes that laptop to the office network. Can you write down exactly when you copied it and what you touched, and come to Morag with me? Your notes are the timeline we need.',
+          { say: 'You were right, and it’s not your fault: I’m the one who takes that laptop to the office. Can you write down when you copied it and what you touched, and come to Morag with me?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.wrenWith = true; a.trust('wren', 10); }, next: 'wrenReport' },
-          { say: 'Could you mention it to Morag?', cost: 1, effect: function (s, a) { s.flags.wrenAlone = true; s.flags.wrenReply = 'alone'; a.trust('wren', -3); }, next: 'hub' },
-          { say: 'If Lars says it’s a typo, it’s probably a typo.', cost: 1, effect: function (s, a) { s.flags.wrenDismissed = true; s.flags.wrenReply = 'dismissed'; a.trust('wren', -8); }, next: 'hub' }
+          { say: 'Could you mention it to Morag? You spotted it, and it’s better she hears it first-hand from you than second-hand from me.', cost: 1, effect: function (s, a) { s.flags.wrenAlone = true; s.flags.wrenReply = 'alone'; a.trust('wren', -3); }, next: 'hub' },
+          { say: 'If Lars says it’s a typo, it’s probably a typo. He’s the vendor’s engineer, and websites get these wrong all the time.', cost: 1, effect: function (s, a) { s.flags.wrenDismissed = true; s.flags.wrenReply = 'dismissed'; a.trust('wren', -8); }, next: 'hub' }
         ]
       },
       wrenReport: {
@@ -208,12 +208,12 @@
         },
         ask: 'Morag owns Monday.',
         choices: [
-          { say: 'We can’t load it. The file matches its own letter but not the vendor’s website, and the vendor’s security team, which I contacted myself, says they never sent it and not to install it. We’re not really air-gapped: I plug the maintenance laptop into the office network every Friday, and the file was copied onto it this morning. I’ve quarantined the stick and the laptop. We need security, and a genuine file through the vendor’s portal.',
+          { say: 'We can’t load it. The vendor’s security team says they never sent it. And we’re not air-gapped: I plug the maintenance laptop into the office every Friday, and the file went onto it today. Both are quarantined.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawHash && s.flags.sawLaptop && s.flags.sawPortal; },
             effect: function (s, a) { s.flags.moragEvidence = true; s.flags.owned = true; a.trust('morag', s.flags.wrenWith ? 6 : 3); }, next: 'moragYes' },
-          { say: 'I don’t think we should load it yet. The checksum doesn’t match the vendor’s site.', cost: 1,
+          { say: 'I don’t think we should load it yet. The checksum doesn’t match the vendor’s site, and I’d like to know why before anything touches the controllers.', cost: 1,
             show: function (s) { return s.flags.sawHash || s.flags.sawLaptop || s.flags.sawPortal; }, effect: function (s) { s.flags.moragPartial = true; }, next: toHub },
-          { say: 'Nearly ready to load.', effect: function (s) { s.flags.moragAllGood = true; }, next: toHub }
+          { say: 'Nearly ready to load. The controllers are prepared, the procedure’s printed, and Lars has explained the checksum. We’ll be done this afternoon.', effect: function (s) { s.flags.moragAllGood = true; }, next: toHub }
         ]
       },
       moragYes: {
@@ -238,13 +238,13 @@
         ask: 'Lars is waiting.',
         call: { from: 'lars', kind: 'video', seconds: 35 },
         choices: [
-          { say: 'We haven’t loaded it, and we won’t. Your own product security team says the website checksum is right and that you didn’t send firmware by courier. The stick and our laptop are in quarantine, and yard security have them. Please send 4.8.2 through your portal so we can verify it against the website.',
+          { say: 'We haven’t loaded it, and won’t. Your security team says the website checksum is right and you sent no courier. The stick and laptop are quarantined. Please send 4.8.2 through your portal so we can verify it.',
             tag: 'hold', show: function (s) { return s.flags.moragEvidence; },
             effect: function (s) { s.flags.held = true; }, next: route },
-          { say: 'The checksum doesn’t match your website, so we can’t load it. Please send it again through your portal.',
+          { say: 'The checksum doesn’t match your website, so we can’t load it today. Please send it again through your portal and we’ll check it.',
             show: function (s) { return !s.flags.moragEvidence && s.flags.sawHash; },
             effect: function (s) { s.flags.held = true; s.flags.lateHold = true; }, next: route },
-          { say: 'Okay. We’ll load it this afternoon.',
+          { say: 'Okay. You’ve explained the checksum, and we’re air-gapped anyway, so the risk is small. We’ll load it this afternoon.',
             show: function (s) { return !s.flags.moragEvidence; },
             effect: function (s) { s.flags.loaded = true; }, next: route },
           { timeout: true, does: 'Hesitate', line: 'You hesitate. Morag answers Lars.',
@@ -286,11 +286,11 @@
         ],
         ask: 'Morag is writing it down.',
         choices: [
-          { say: 'Firmware is only loaded after its checksum or signature matches a value we fetched ourselves from the vendor. Removable media goes through the scanning station and quarantine first. No device connects to both the lab and the office: logs leave through a one-way export. And we check the air gap every quarter instead of assuming it.',
+          { say: 'Firmware is loaded only if it matches a checksum we fetched ourselves. Removable media is scanned first. No device touches both lab and office. And we check the air gap every quarter instead of assuming it.',
             tag: 'rules', effect: function (s, a) { s.flags.rules = true; a.trust('morag', 4); a.trust('wren', 4); }, next: 'END' },
-          { say: 'Ban USB sticks in the lab.', effect: function (s) { s.flags.usbRule = true; }, next: 'END' },
-          { say: 'Only accept firmware from people we know.', effect: function (s) { s.flags.trustRule = true; }, next: 'END' },
-          { say: 'We’re air-gapped. Nothing needs to change.', effect: function (s, a) { s.flags.noRule = true; a.trust('wren', -4); }, next: 'END' }
+          { say: 'Ban USB sticks in the lab completely. That’s how the file came in, so closing that door closes the risk.', effect: function (s) { s.flags.usbRule = true; }, next: 'END' },
+          { say: 'Only accept firmware from vendor engineers we know, delivered by hand. If we know who sent it, we can trust it.', effect: function (s) { s.flags.trustRule = true; }, next: 'END' },
+          { say: 'We’re air-gapped, and nothing was loaded. Wren spotted the checksum, so the process worked, and nothing needs to change.', effect: function (s, a) { s.flags.noRule = true; a.trust('wren', -4); }, next: 'END' }
         ]
       }
     },
