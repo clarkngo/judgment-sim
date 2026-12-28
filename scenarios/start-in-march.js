@@ -76,10 +76,10 @@
         ],
         ask: 'Fiona is waiting.',
         choices: [
-          { say: 'I’ll check it against the full year and the accounts first. And I should say: last year’s chart was mine, and its axis made a 4% rise look like a doubling. A donor asked about it and never got an answer.',
+          { say: 'I’ll check it against the full year first. Last year’s chart was mine, and its axis made a 4% rise look like a doubling.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('fiona', -2); }, next: toHub },
-          { say: 'Sure, like last year’s.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('fiona', 3); }, next: toHub },
-          { say: 'I’ll take a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Sure. Every figure will be accurate, the March start matches the campaign, and the director loved last year’s style. Like last year’s.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('fiona', 3); }, next: toHub },
+          { say: 'I’ll pull the latest figures and draft it this afternoon, so Catherine has it in good time for 4:37.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

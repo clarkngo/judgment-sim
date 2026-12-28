@@ -76,10 +76,10 @@
         ],
         ask: 'Beatrice is waiting.',
         choices: [
-          { say: 'I want to compare the three sections before I submit. And I should say: my code-quality line just says “good code quality”, and I never gave the graders an example. If the sections differ, that’s probably on me.',
+          { say: 'I want to compare the three sections first. My rubric just says “good code quality”, with no example, so if they differ, that’s on me.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('beatrice', -2); }, next: toHub },
-          { say: 'Nothing. I’ll submit shortly.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('beatrice', 3); }, next: toHub },
-          { say: 'I’ll get to it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Nothing really. All three graders used my rubric, so the marks are consistent. I’ll submit shortly.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('beatrice', 3); }, next: toHub },
+          { say: 'Nearly there. I want to read through the final grades once more before I submit, and I’ll be ready for financial aid at 11:37.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

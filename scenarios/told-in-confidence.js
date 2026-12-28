@@ -78,10 +78,10 @@
         ],
         ask: 'Clive is waiting.',
         choices: [
-          { say: 'Not yet. Something’s been raised with me that I need to handle properly first, and I’ll need to talk to HR. I can’t share details. I may also have made it harder for it to be raised sooner, and I want to look at that.',
+          { say: 'Not yet. Something’s been raised that I need to handle properly, with HR. I can’t share details, and I may have made it harder to raise.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('clive', -2); }, next: toHub },
-          { say: 'Yes, she’s confirmed.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('clive', 3); }, next: toHub },
-          { say: 'Probably. Let me check something.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Yes, she’s confirmed. She’s the strongest person for it, and the project needs her from day one.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('clive', 3); }, next: toHub },
+          { say: 'Probably. Let me check a couple of things with her first, and I’ll come back to you before the kickoff.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

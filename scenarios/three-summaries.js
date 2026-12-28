@@ -76,8 +76,8 @@
         ask: 'Hannah is waiting.',
         choices: [
           { say: 'Please don’t act on any date from it yet. I’ll find out why it changes and get back to you by 4.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; a.trust('hannah', 6); }, next: 'hub' },
-          { say: 'Go with the first one. It has the most detail.', cost: 1, effect: function (s, a) { s.flags.pickedOne = true; a.trust('hannah', -6); }, next: 'hub' },
-          { say: 'Odd. I’ll take a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
+          { say: 'Go with the first one. It has the most detail: it names the clause and the date, where the other two are vaguer.', cost: 1, effect: function (s, a) { s.flags.pickedOne = true; a.trust('hannah', -6); }, next: 'hub' },
+          { say: 'Odd. I’ll take a look at the three and work out which one is right, and get back to you.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
         ]
       },
 

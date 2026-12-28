@@ -80,10 +80,10 @@
         ],
         ask: 'Hattie is waiting.',
         choices: [
-          { say: 'I want to check the page says what the features really are. And I should say: I called the matcher AI-powered because it sells, not because I know how it works.',
+          { say: 'I want to check the page is accurate. I called the matcher AI-powered because it sells, not because I know how it works.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('hattie', -2); }, next: toHub },
-          { say: 'Ready. “AI-powered” will sell it.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('hattie', 3); }, next: toHub },
-          { say: 'Just polishing it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Ready. It suggests products from a quiz, which is exactly what customers expect AI to do, and “AI-powered” will sell it.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('hattie', 3); }, next: toHub },
+          { say: 'Just polishing it. I’m checking the copy, the images and every link on the page before Callie calls.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

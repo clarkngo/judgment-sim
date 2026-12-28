@@ -83,10 +83,10 @@
         ],
         ask: 'Wendell is waiting.',
         choices: [
-          { say: 'I’ll check door by door, not the dashboard. And I should be straight with you: my write-up only covers four of the nine steps. I told you it was basically done, and it isn’t. Let’s not depend on Marta logging in from home.',
+          { say: 'I’ll check door by door. And my write-up only covers four of nine steps. I told you it was basically done, and it isn’t.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('wendell', -2); }, next: toHub },
-          { say: 'Yes, it’s written up. I’ll sort it.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('wendell', 3); }, next: toHub },
-          { say: 'I’ll take a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Yes, I shadowed Marta through the restart, and I’ve got it written up. I’ll work through it from my notes and sort it.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('wendell', 3); }, next: toHub },
+          { say: 'I’ll go through the dashboard and the door controllers now and see what state we’re in, and have something for you before Marta calls.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

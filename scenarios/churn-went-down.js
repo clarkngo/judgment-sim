@@ -76,10 +76,10 @@
         ],
         ask: 'Callum is waiting.',
         choices: [
-          { say: 'I’ll check it’s like for like before she rings. And I should say: on 15 August I changed the churn definition to leave out trial cancellations, and I didn’t recalculate the earlier months or mark it on the dashboard.',
+          { say: 'I’ll check it’s like for like first. In August I dropped trial cancellations from the definition, and never redid earlier months or noted it.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('callum', -2); }, next: toHub },
-          { say: 'The dashboard’s green. It’s a great result.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('callum', 3); }, next: toHub },
-          { say: 'I’ll have a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'It’s solid: the dashboard’s refreshed cleanly every day this quarter and the trend’s held for six weeks. It’s a great result for Sofia to lead with.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('callum', 3); }, next: toHub },
+          { say: 'I’ll rerun the numbers from the raw data before she rings, just to be sure the 4% holds up and the dashboard didn’t miss anything.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

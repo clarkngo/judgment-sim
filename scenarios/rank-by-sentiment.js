@@ -101,9 +101,9 @@
         ],
         ask: 'Rafael is waiting.',
         choices: [
-          { say: 'I’ll bring the data to 11:00. Before it goes into reviews, I should say: the score I charted is the customer’s sentiment, not the agent’s performance. I want to check what it’s really ranking.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('rafael', 2); }, next: toHub },
-          { say: 'Sure, I’ll have it for 11.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('rafael', 2); }, next: toHub },
-          { say: 'I’ll look into it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'I’ll bring the data at 11. But the score I charted is the customer’s mood, not the agent’s performance, and I never said so.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('rafael', 2); }, next: toHub },
+          { say: 'Sure. It’s the same CallPulse data the VP liked last month, scored on every call, so it’s a fair comparison. I’ll have it for 11.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('rafael', 2); }, next: toHub },
+          { say: 'I’ll look into it. I want the table to cover a full month of calls for every agent, so I’ll check that before 11.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

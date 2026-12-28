@@ -85,10 +85,10 @@
         ],
         ask: 'Odile is waiting.',
         choices: [
-          { say: 'Let’s not open anything yet. I’ll check the reading another way, and we should call Gareth back on the number in the directory, not the one he rang from. And I should say: the vendor account I set up for that transmitter three weeks ago is still enabled.',
+          { say: 'Let’s not open anything yet. Call Gareth back on the directory number. And the vendor account I set up for that transmitter is still enabled.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('odile', 2); }, next: toHub },
-          { say: 'If Gareth says so, we should probably open it. I’ll check the transmitter.', cost: 1, effect: function (s) { s.flags.leanOpen = true; }, next: toHub },
-          { say: 'I’ll check the transmitter.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Gareth knows that station better than anyone. If he says it’s high, we should probably open it. I’ll check the transmitter while we get ready.', cost: 1, effect: function (s) { s.flags.leanOpen = true; }, next: toHub },
+          { say: 'I’ll check the transmitter: its history, its last calibration, whether it’s been flat. We’ll know if the gauge is wrong before he rings back.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

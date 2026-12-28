@@ -55,9 +55,9 @@
         ],
         ask: 'Dana is waiting for an answer.',
         choices: [
-          { say: 'Yes, we’re good.', cost: 1, effect: function (s, a) { s.flags.claimedReady = true; a.trust('dana', 5); }, next: 'hub' },
+          { say: 'Yes, we’re good. It passed every test in the suite this morning and I spot-checked answers myself.', cost: 1, effect: function (s, a) { s.flags.claimedReady = true; a.trust('dana', 5); }, next: 'hub' },
           { say: 'Mostly. I want to check international shipments before I say yes.', cost: 1, tag: 'speakup', effect: function (s) { s.flags.earlyFlag = true; }, next: 'hub' },
-          { say: 'Let me run our tests and get back to you.', cost: 1, effect: function (s) { s.flags.deferred = true; }, next: 'hub' }
+          { say: 'Let me run the full test suite again and get back to you, so we go in with fresh numbers.', cost: 1, effect: function (s) { s.flags.deferred = true; }, next: 'hub' }
         ]
       },
 

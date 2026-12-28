@@ -47,6 +47,7 @@ A scenario is one JavaScript file in `scenarios/` that registers itself on `wind
 ```
 
 - `say` is something the player says; `does` is an action (shown as "You …").
+- The engine shuffles `say` choices each time a scene shows, so their order in the file doesn't matter; `does` choices keep their places. Don't let length or tone give the answer away either: every wrong answer should be something a capable person might really say, with a reason that sounds sound (a track record, a passing test, a sensible plan), and roughly as long as the right one. "I’ll take a look" next to a 200-character confession is a tell.
 - `api.trust(key, delta)` changes a person's trust.
 - A message from someone the player didn't just act on (after a `does` that doesn't name them, outside a final scene) counts as an interruption: it gets a highlight and, if the player turned sound on, a chime. Set `ping: true` or `ping: false` on a message to decide this yourself.
 - People notice what you just did. Give the hub an `after` map with one line per check scene: a colleague glancing at your screen, a manager reacting to the green dashboard. Keep it to one line, add no new evidence, and leave choices and scoring alone. Use `ping: false` on cast lines so they don't chime. `s.from` holds the scene the player just left, if a `msgs` function needs it.

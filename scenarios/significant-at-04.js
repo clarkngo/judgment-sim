@@ -76,10 +76,10 @@
         ],
         ask: 'Nadia is waiting.',
         choices: [
-          { say: 'I’ll check it against the test’s plan before he calls. And I should say: the test was stopped because of my alert, which fires the first time any metric crosses 0.05. That’s exactly the kind of result I’d check first.',
+          { say: 'I’ll check it against the test’s plan. It was stopped by my alert, which fires the first time any metric crosses 0.05.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('nadia', -2); }, next: toHub },
-          { say: 'It’s significant. We’re good.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('nadia', 3); }, next: toHub },
-          { say: 'I’ll take a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'It’s significant: p = 0.04 is under 0.05, the sample’s large, and the alert caught it as soon as it crossed. We’re good.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('nadia', 3); }, next: toHub },
+          { say: 'I’ll rerun the numbers from the raw data before he calls, to be sure the 0.04 is right.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

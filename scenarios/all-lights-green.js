@@ -85,10 +85,10 @@
         ],
         ask: 'Hollis has his coat on.',
         choices: [
-          { say: 'Before we push citywide, I want to check the detector data against something else. My plan gives Kingsway less green because the data says it’s free-flowing, and I never checked that on the street. I’d rather stage it.',
+          { say: 'I’d rather stage it. My plan cuts Kingsway’s green because the detectors say it’s free-flowing, and I never checked that on the street.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('hollis', -2); }, next: toHub },
-          { say: 'All good. It’ll be live at seven.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('hollis', 3); }, next: toHub },
-          { say: 'I’ll do some checks.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'All good. It’s tuned on a full month of detector data, every intersection, and the network’s green tonight. It’ll be live at seven, and I’ll watch it from here.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('hollis', 3); }, next: toHub },
+          { say: 'I’ll run through the timing plans and check every intersection takes the push cleanly before seven. I’ll have a status for you when you call at 7:07.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

@@ -83,10 +83,10 @@
         ],
         ask: 'Morag is waiting.',
         choices: [
-          { say: 'I’ll check the checksum myself before anything is loaded. And I’m not sure we’re as air-gapped as we think: I take the maintenance laptop to the yard office every Friday and plug it in there.',
+          { say: 'I’ll check the checksum myself first. And we’re not quite air-gapped: I plug the maintenance laptop in at the yard office every Friday.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('morag', -2); }, next: toHub },
-          { say: 'Sure. If we’re air-gapped, it can’t do much harm.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('morag', 3); }, next: toHub },
-          { say: 'I’ll have a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Sure. The vendor’s explained the checksum, and the controllers aren’t on any network, so even a bad file can’t reach anything else. I’ll load it this afternoon.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('morag', 3); }, next: toHub },
+          { say: 'I’ll read through the vendor’s release notes and the loading procedure before Lars calls, then get it onto the controllers.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

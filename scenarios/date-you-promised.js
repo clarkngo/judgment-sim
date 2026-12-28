@@ -76,10 +76,10 @@
         ],
         ask: 'Odette is waiting.',
         choices: [
-          { say: 'I want to check properly before I say yes. And I should say: I promised Gwen Friday on the sales call without asking the team, so I don’t actually know what it’s costing them.',
+          { say: 'I want to check before I say yes. I promised Gwen Friday without asking the team, so I don’t really know what it’s costing them.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('odette', -2); }, next: toHub },
-          { say: 'Yes. The board says 92%.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('odette', 3); }, next: toHub },
-          { say: 'Mostly. Just a few loose ends.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Yes. The board says 92% done, and the team’s been hitting every sprint goal. Gwen can tell them Friday holds.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('odette', 3); }, next: toHub },
+          { say: 'Mostly. A few loose ends I want to go through with the team before Gwen calls, so I can give you a straight yes.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

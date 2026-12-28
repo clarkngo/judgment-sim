@@ -65,9 +65,9 @@
         ],
         ask: 'Nadia wants an answer.',
         choices: [
-          { say: 'Nothing blocking.', cost: 1, effect: function (s, a) { s.flags.claimedGo = true; a.trust('nadia', 4); }, next: 'hub' },
+          { say: 'Nothing blocking. The extraction tests pass and the release checklist is green.', cost: 1, effect: function (s, a) { s.flags.claimedGo = true; a.trust('nadia', 4); }, next: 'hub' },
           { say: 'One thing to check: nobody has run the extraction repeatedly on a real lease. I’ll tell you by 3:15.', cost: 1, tag: 'speakup', effect: function (s, a) { s.flags.earlyFlag = true; a.trust('nadia', 2); }, next: 'hub' },
-          { say: 'I’ll run the tests and get back to you.', cost: 1, effect: function (s) { s.flags.deferred = true; }, next: 'hub' }
+          { say: 'I’ll run the full test suite again and get back to you with fresh numbers.', cost: 1, effect: function (s) { s.flags.deferred = true; }, next: 'hub' }
         ]
       },
 

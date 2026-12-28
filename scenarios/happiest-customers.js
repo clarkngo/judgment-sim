@@ -74,9 +74,9 @@
         ],
         ask: 'Bea is waiting.',
         choices: [
-          { say: 'I’ll check everything before it goes live and tell you before we go live. One worry: the photos next to the reviews are generated, not the people who wrote them. I don’t think we can show them as “our customers”.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.raisedEarly = true; a.trust('bea', 2); }, next: 'hub' },
-          { say: 'On it. They’ll be up by 4:30.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('bea', 2); }, next: 'hub' },
-          { say: 'I’ll take a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
+          { say: 'One worry before it goes live: the photos are generated, not the people who wrote the reviews. I don’t think we can call them “our customers”.', cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.raisedEarly = true; a.trust('bea', 2); }, next: 'hub' },
+          { say: 'On it. The quotes are real reviews and the CEO’s signed off on the mock-ups, so they’ll be up by 4:30.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('bea', 2); }, next: 'hub' },
+          { say: 'I’ll check every image and line of product text before it goes up, so there’s nothing embarrassing at 5.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: 'hub' }
         ]
       },
 

@@ -77,10 +77,10 @@
         ],
         ask: 'Simone is waiting.',
         choices: [
-          { say: 'I want to check something first. The demo ran on questions they chose, and I haven’t tried it on our real calls. And I oversold it: “basically run the front desk” was my excitement, not something I’d tested.',
+          { say: 'Not yet. The demo used their questions, not our real calls. And “basically run the front desk” was me getting excited, not something I tested.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('simone', -2); }, next: toHub },
-          { say: 'Definitely. You saw the demo.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('simone', 3); }, next: toHub },
-          { say: 'I’ll look over the paperwork.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Yes. You saw it handle bookings, opening hours and tricky questions live, without a single slip. And the discount won’t come round again.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('simone', 3); }, next: toHub },
+          { say: 'I’ll read the contract carefully before Kyle calls: term, exit clause, data terms. Then you can sign with your eyes open.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

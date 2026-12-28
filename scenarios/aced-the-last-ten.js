@@ -79,10 +79,10 @@
         ],
         ask: 'Hollis is waiting.',
         choices: [
-          { say: 'Nearly. It’s the first time the assistant has done overtime totals, so I want to check some by hand first. And I should say: I stopped checking its work two weeks ago, so I haven’t checked these.',
+          { say: 'Nearly. It’s never done overtime before, so I want to check a few by hand. Honestly, I stopped checking its work two weeks ago.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('hollis', -2); }, next: toHub },
-          { say: 'Done. It’s never got anything wrong.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('hollis', 3); }, next: toHub },
-          { say: 'Just finishing up.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Done. It’s summarised every meeting for weeks without a single mistake, and the list looks right to me. I’ll send them to Nia straight after Frank’s call.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('hollis', 3); }, next: toHub },
+          { say: 'Just finishing up. I’m giving the list one more read-through against last fortnight’s so nothing jumps out, then they’re yours before Frank calls.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

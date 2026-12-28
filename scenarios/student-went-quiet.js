@@ -76,10 +76,10 @@
         ],
         ask: 'Carmen is waiting.',
         choices: [
-          { say: 'I want to check submissions, not just the dashboard. And I should say: three weeks ago Jesse Lindqvist told me they’d lost their job, and I only replied “keep me posted”. I haven’t heard since, and I didn’t follow up.',
+          { say: 'I want to check submissions, not the dashboard. Jesse told me they’d lost their job, I said “keep me posted”, and never followed up.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('carmen', -2); }, next: toHub },
-          { say: 'Everyone’s active. All fine.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('carmen', 3); }, next: toHub },
-          { say: 'I’ll have a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'All fine. The dashboard shows everyone active, and I haven’t had any withdrawal requests. My students usually tell me if something’s wrong.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('carmen', 3); }, next: toHub },
+          { say: 'I’ll look through the class list and the dashboard again before five, and make sure nobody needs a form.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

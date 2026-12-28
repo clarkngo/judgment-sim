@@ -76,10 +76,10 @@
         ],
         ask: 'Owen is waiting.',
         choices: [
-          { say: 'I want to check what the contract says the certificate proves. And I should say: on the sales call I told Diane “of course we can certify them”. I meant a completion certificate, and I never checked what we’re allowed to call it.',
+          { say: 'I want to check what the certificate claims. On the sales call I said “of course we can certify them” without checking what we’re allowed to say.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('owen', -2); }, next: toHub },
-          { say: 'Good to go. The course is ready.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('owen', 3); }, next: toHub },
-          { say: 'I’ll double-check.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Good to go. The course is built, it’s been through review, and everyone who finishes gets a certificate. That’s what Harlow asked for on the call.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('owen', 3); }, next: toHub },
+          { say: 'I’ll go through the contract and the course plan once more before Diane calls, so there are no surprises on the academic side.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

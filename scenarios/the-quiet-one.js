@@ -67,10 +67,10 @@
         ],
         ask: 'Martin is waiting.',
         choices: [
-          { say: 'Maybe. Tariq raised a possible data-loss bug in the importer last week, and I brushed it off with “let’s take that offline”, then marked his ticket low. I want to look at it properly before Laura calls.',
+          { say: 'Maybe. Tariq raised a possible data-loss bug last week, and I brushed it off and marked his ticket low. I want to look at it first.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('martin', -2); }, next: toHub },
-          { say: 'Nope. Board’s clear.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('martin', 3); }, next: toHub },
-          { say: 'Just doing final checks.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Nothing. The board’s clear, the importer tests pass, and there are no high-priority tickets open. We’re good for tonight.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('martin', 3); }, next: toHub },
+          { say: 'Just doing final checks: tests, release notes and the client configs. I’ll confirm before Laura calls.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

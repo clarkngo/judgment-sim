@@ -76,10 +76,10 @@
         ],
         ask: 'Elena is waiting.',
         choices: [
-          { say: 'I want to check it properly first. And I should say: I drafted the whole thing with AI in an afternoon and only skimmed it. I haven’t run the lab or opened the references.',
+          { say: 'Not yet. I drafted it with AI in an afternoon and only skimmed it. I haven’t run the lab or opened the references.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('elena', -2); }, next: toHub },
-          { say: 'All good. It reads really well.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('elena', 3); }, next: toHub },
-          { say: 'Nearly there.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'All good. It’s complete, it reads really well, and the references are all there. Joan can show it as it is.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('elena', 3); }, next: toHub },
+          { say: 'Nearly there. I’m doing a last proofread for typos and formatting, so it’s polished by Monday and ready for Joan.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

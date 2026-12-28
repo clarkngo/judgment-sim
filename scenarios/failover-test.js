@@ -83,10 +83,10 @@
         ],
         ask: 'Graham is waiting.',
         choices: [
-          { say: 'I’ll check the new transfer logic was tested, and the alarms we’d rely on. And I should say: last month I changed the medical gas alarm delay from 10 seconds to 5 minutes, without asking anyone clinical. That matters if the failover goes wrong.',
+          { say: 'I’ll check the transfer logic and the alarms. Last month I changed the medical gas alarm delay to 5 minutes without asking anyone clinical.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('graham', -2); }, next: toHub },
-          { say: 'Should be fine. I’ll run the usual checks.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('graham', 3); }, next: toHub },
-          { say: 'I’ll check.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Should be fine. The generators are warm, Lionel’s team do this for a living, and the alarms are all set. I’ll run the usual pre-checks and confirm.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('graham', 3); }, next: toHub },
+          { say: 'I’ll go through the checklist: generators, transfer switches and alarms, and tell you before Lionel calls whether we’re good.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

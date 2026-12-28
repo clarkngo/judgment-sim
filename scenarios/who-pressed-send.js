@@ -77,10 +77,10 @@
         ],
         ask: 'Ingrid is waiting.',
         choices: [
-          { say: 'Tell him it’s mine to answer for. I approved the template change without a test, and this morning I told the team to skip the test send. I want to find out exactly what happened, and who it affects, before Robert calls.',
+          { say: 'Tell him it’s mine. I approved the template change untested, and this morning I told the team to skip the test send.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('ingrid', -2); }, next: toHub },
-          { say: 'I’ll check the log and get you the name.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('ingrid', 3); }, next: toHub },
-          { say: 'Let me look into it.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'I’ll check the send log and the template history, and get you a clear answer on who sent it before Robert calls.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('ingrid', 3); }, next: toHub },
+          { say: 'Let me look into what happened first. I don’t want anyone named until we know the facts.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

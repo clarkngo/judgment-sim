@@ -65,9 +65,9 @@
         ],
         ask: 'Ama is waiting for an answer.',
         choices: [
-          { say: 'Honour it. The bot said it, so that’s on us.', cost: 1, effect: function (s, a) { s.flags.promisedRefund = true; a.trust('ama', 3); }, next: 'hub' },
+          { say: 'Honour it. The bot said it, she has a screenshot, and arguing in public will cost more than one gift set. That’s on us.', cost: 1, effect: function (s, a) { s.flags.promisedRefund = true; a.trust('ama', 3); }, next: 'hub' },
           { say: 'That’s Helen’s call, not mine. I’ll find out whether it’s one bad answer or a pattern.', cost: 1, tag: 'route', effect: function (s, a) { s.flags.routed = true; a.trust('ama', 6); }, next: 'hub' },
-          { say: 'Probably a one-off. Tell her clearance is final sale.', cost: 1, effect: function (s, a) { s.flags.dismissed = true; a.trust('ama', -8); }, next: 'hub' }
+          { say: 'Probably a one-off. Clearance is final sale, so tell her that politely. We can’t set a precedent off one bot answer.', cost: 1, effect: function (s, a) { s.flags.dismissed = true; a.trust('ama', -8); }, next: 'hub' }
         ]
       },
 

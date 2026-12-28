@@ -79,10 +79,10 @@
         ],
         ask: 'Priya is waiting.',
         choices: [
-          { say: 'I want to check what she pasted in first. And I should say: when I showed the trick I never said what was safe to paste. If that was client details in the free tool, that’s partly mine.',
+          { say: 'I want to check what she pasted first. When I showed the trick I never said what was safe to paste, so that’s partly on me.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('priya', -2); }, next: toHub },
-          { say: 'All fine. It’s a great trick.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('priya', 3); }, next: toHub },
-          { say: 'I’ll have a quick look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'All fine. It’s the same tool we’ve all been using since the lunch, and Lily said the letters read beautifully. Great time saver.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('priya', 3); }, next: toHub },
+          { say: 'I’ll have a look at a few of the letters before she sends, so nothing goes out with a wrong name or an odd sentence.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

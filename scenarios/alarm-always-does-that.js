@@ -88,10 +88,10 @@
         ],
         ask: 'Lena is waiting.',
         choices: [
-          { say: 'It is, but it’s fired twice today, during the test, with no transfers going on. I’m the one who shelved it last week, without an end date. I want to check why it fired, and look at the test readings, before the displacement.',
+          { say: 'It is, but it fired twice during the test with no transfers on. I shelved it with no end date. I want to know why before the displacement.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('lena', -2); }, next: toHub },
-          { say: 'Yes, still shelved. It won’t bother anyone.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('lena', 3); a.trust('bram', 2); }, next: toHub },
-          { say: 'I’ll check.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'Yes, still shelved. It was going off all through last week’s transfers for nothing, and the test passed clean, so it won’t bother anyone through the displacement.', cost: 1, effect: function (s, a) { s.flags.promised = true; a.trust('lena', 3); a.trust('bram', 2); }, next: toHub },
+          { say: 'I’ll check it’s shelved properly and run through the alarm list before the displacement starts, so nothing unexpected goes off on Bram’s crew.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 

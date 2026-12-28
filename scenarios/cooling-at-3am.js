@@ -84,10 +84,10 @@
         ],
         ask: 'Freya is waiting.',
         choices: [
-          { say: 'I’ll look, and please let’s not reset it yet: a reset wipes the logs. And I should say: I got a change email last Tuesday about that room’s alarm limit, and archived it without checking it was planned.',
+          { say: 'Let’s not reset yet: it wipes the logs. Last Tuesday I got an email about that room’s alarm limit changing, and archived it without asking.',
             cost: 1, tag: 'ack', effect: function (s, a) { s.flags.acked = true; s.flags.ownedEarly = true; a.trust('freya', -2); }, next: toHub },
-          { say: 'A reset sounds quickest. I’ll check while he gets ready.', cost: 1, effect: function (s, a) { s.flags.leanReset = true; a.trust('freya', 2); }, next: toHub },
-          { say: 'I’ll take a look.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
+          { say: 'A reset sounds right: if the controller’s in a bad state, factory settings will clear it. I’ll check the room readings while Sanjay gets ready.', cost: 1, effect: function (s, a) { s.flags.leanReset = true; a.trust('freya', 2); }, next: toHub },
+          { say: 'I’ll go through the BMS readings and the alarm settings for that room now, and tell you what I find before Sanjay’s on.', cost: 1, effect: function (s) { s.flags.vague = true; }, next: toHub }
         ]
       },
 
