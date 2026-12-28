@@ -131,7 +131,7 @@
         choices: [
           { say: 'Then let’s find those bits together. Walk me through it decision by decision, and we’ll write down anything neither of us can defend.',
             cost: 2, tag: 'collab', effect: function (s, a) { s.flags.paired = true; a.trust('leo', 8); }, next: 'leoWalk' },
-          { say: 'Did you actually read what it wrote? I need to know how much of it you understand before Monday.',
+          { say: 'Did you actually read what it wrote? I need to know how much of it you understand before Monday.', cost: 2,
             effect: function (s, a) { s.flags.paired = true; s.flags.accused = true; a.trust('leo', -10); }, next: 'leoHurt' }
         ]
       },

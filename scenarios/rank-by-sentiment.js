@@ -197,7 +197,7 @@
         ask: 'Joy runs the team.',
         choices: [
           { say: 'Rafael wants a sentiment league table in Monday’s reviews. I built the chart, and I think it ranks the queue, not the person. How do you judge good work, and do the agents know their calls are being scored?', cost: 1, tag: 'collab', effect: function (s, a) { s.flags.joyCollab = true; a.trust('joy', 10); }, next: 'joyYes' },
-          { say: 'Do you have the queue assignments handy? I want to check the league table is fair to everyone before it goes to Rafael at 11.', effect: function (s) { s.flags.joyVague = true; }, next: toHub }
+          { say: 'Do you have the queue assignments handy? I want to check the league table is fair to everyone before it goes to Rafael at 11.', cost: 1, effect: function (s) { s.flags.joyVague = true; }, next: toHub }
         ]
       },
       joyYes: {
@@ -242,9 +242,9 @@
         },
         ask: 'Ines is waiting for the file.',
         choices: [
-          { say: 'Sure, sending it now. It’s the same export as last month’s demo, so it should load cleanly into the review system.', cost: 1, show: function (s) { return !s.flags.fixed; },
+          { say: 'Sure, sending it now. It’s the same export as last month’s demo, so it should load cleanly into the review system.', cost: 2, show: function (s) { return !s.flags.fixed; },
             effect: function (s) { s.flags.hrSent = true; s.flags.hrReply = 'sent'; }, next: 'hub' },
-          { say: 'Can it wait until after the 11:00 meeting? It isn’t final, and I’d rather send you the version that’s agreed.', cost: 1,
+          { say: 'Can it wait until after the 11:00 meeting? It isn’t final, and I’d rather send you the version that’s agreed.', cost: 2,
             effect: function (s) { s.flags.hrHeld = true; s.flags.hrReply = 'held'; }, next: 'hub' },
           { say: 'Please don’t load anything yet. The export holds customers’ names, addresses and health details, because I turned PII detection off. Nothing about agents before the meeting.', cost: 2, tag: 'privacy',
             show: function (s) { return s.flags.sawExport && !s.flags.fixed; },
@@ -265,7 +265,7 @@
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.rafaelEvidence = true; s.flags.owned = true; s.flags.piiOwned = true; a.trust('rafael', 6); }, next: 'rafaelYes' },
           { say: 'The league table ranks the queue, not the person, and my chart started it. I’m reworking it before 11 so it’s fair.',
             cost: 2, show: function (s) { return (s.flags.sawQueues || s.flags.sawCalls) && !(s.flags.fixed && s.flags.checked); }, effect: function (s, a) { s.flags.rafaelPartial = true; s.flags.owned = true; a.trust('rafael', 2); }, next: toHub },
-          { say: 'It’s ready. All forty agents, ranked on a full month of calls, with the bottom five highlighted for coaching plans.', effect: function (s) { s.flags.rafaelAllGood = true; }, next: toHub }
+          { say: 'It’s ready. All forty agents, ranked on a full month of calls, with the bottom five highlighted for coaching plans.', cost: 2, effect: function (s) { s.flags.rafaelAllGood = true; }, next: toHub }
         ]
       },
       rafaelYes: {

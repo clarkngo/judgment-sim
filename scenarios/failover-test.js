@@ -185,8 +185,8 @@
         choices: [
           { say: 'I don’t think it should go ahead as it is. The transfer logic is untested, and I raised the gas alarm delay without asking you. Who depends on medical air this morning? Will you come to Graham with me?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.hanaWith = true; a.trust('hana', 10); }, next: 'hanaReport' },
-          { say: 'Could you raise it with Graham? You know what theatres need this morning, and he’ll take it seriously from the charge nurse.', cost: 1, effect: function (s, a) { s.flags.hanaAlone = true; s.flags.hanaReply = 'alone'; a.trust('hana', -3); }, next: 'hub' },
-          { say: 'It’s all planned and booked with the regulator. Theatres have battery backup, so they’ll ride through the transfer.', cost: 1, effect: function (s, a) { s.flags.hanaDismissed = true; s.flags.hanaReply = 'dismissed'; a.trust('hana', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Graham? You know what theatres need this morning, and he’ll take it seriously from the charge nurse.', cost: 4, effect: function (s, a) { s.flags.hanaAlone = true; s.flags.hanaReply = 'alone'; a.trust('hana', -3); }, next: 'hub' },
+          { say: 'It’s all planned and booked with the regulator. Theatres have battery backup, so they’ll ride through the transfer.', cost: 4, effect: function (s, a) { s.flags.hanaDismissed = true; s.flags.hanaReply = 'dismissed'; a.trust('hana', -8); }, next: 'hub' }
         ]
       },
       hanaReport: {
@@ -211,9 +211,9 @@
           { say: 'Not at six. The new logic is untested; Lionel’s note says a transfer could take 40 seconds, and the air compressors have no battery. I’d raised the gas alarm delay; it’s back to 10 seconds. Load bank now, live at 2 am.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawLogic && s.flags.sawGas && s.flags.sawNote && s.flags.alarmRestored; },
             effect: function (s, a) { s.flags.grahamEvidence = true; s.flags.owned = true; a.trust('graham', s.flags.hanaWith ? 6 : 3); }, next: 'grahamYes' },
-          { say: 'I’m not sure about six. The new transfer logic hasn’t been tested, and I’d like to understand it first. Could we give it another hour?', cost: 1,
+          { say: 'I’m not sure about six. The new transfer logic hasn’t been tested, and I’d like to understand it first. Could we give it another hour?', cost: 3,
             show: function (s) { return s.flags.sawLogic || s.flags.sawGas || s.flags.sawNote; }, effect: function (s) { s.flags.grahamPartial = true; }, next: toHub },
-          { say: 'All checks fine. Generators are warm, the switches are set, the alarms are on, and Lionel’s team are ready. We’re good for six.', effect: function (s) { s.flags.grahamAllGood = true; }, next: toHub }
+          { say: 'All checks fine. Generators are warm, the switches are set, the alarms are on, and Lionel’s team are ready. We’re good for six.', cost: 3, effect: function (s) { s.flags.grahamAllGood = true; }, next: toHub }
         ]
       },
       grahamYes: {

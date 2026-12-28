@@ -178,8 +178,8 @@
         choices: [
           { say: 'They want names and debts sent to a Gmail, and I don’t think the grant needs that. And last month I shared 3,200 customers’ details on an open link, opened from nine devices. Can you help with both?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('kwame', 10); }, next: 'kwameReport' },
-          { say: 'Could you raise it with Ellen? You’re the data protection lead, and she’ll take it better from you than from me.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('kwame', -3); }, next: 'hub' },
-          { say: 'It’s fine, there’s a signed agreement with the Trust, and Gareth is on the project. He’s allowed to have it.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('kwame', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Ellen? You’re the data protection lead, and she’ll take it better from you than from me.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('kwame', -3); }, next: 'hub' },
+          { say: 'It’s fine, there’s a signed agreement with the Trust, and Gareth is on the project. He’s allowed to have it.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('kwame', -8); }, next: 'hub' }
         ]
       },
       kwameReport: {
@@ -204,9 +204,9 @@
           { say: 'The grant only asks for counts by district, with nobody identified. I’ve put that table on the portal, so Gareth has it. And last month I shared 3,200 customers’ details on an open link; it’s closed and with Kwame.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawDSA && s.flags.sawGrant && s.flags.sawLink && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('ellen', s.flags.mateWith ? 6 : 3); }, next: 'ellenYes' },
-          { say: 'I’m not comfortable sending customers’ details to a Gmail address. Can we find another way to get it to him before he calls?', cost: 1,
+          { say: 'I’m not comfortable sending customers’ details to a Gmail address. Can we find another way to get it to him before he calls?', cost: 3,
             show: function (s) { return s.flags.sawDSA || s.flags.sawGrant || s.flags.sawLink; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s all fine. There’s a signed agreement, he needs it for the grant by five, and their email’s down. I’ll send it now.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s all fine. There’s a signed agreement, he needs it for the grant by five, and their email’s down. I’ll send it now.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       ellenYes: {

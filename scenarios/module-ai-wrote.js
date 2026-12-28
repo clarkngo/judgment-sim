@@ -178,8 +178,8 @@
         choices: [
           { say: 'From an AI assistant, and I only skimmed it; that’s on me. Can you help me rewrite lab 4 so nothing weakens their laptops, and test it on a clean machine before it opens?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('theo', 10); }, next: 'theoReport' },
-          { say: 'Could you raise it with Elena? You tested the lab, so you can explain the problem better than I can.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('theo', -3); }, next: 'hub' },
-          { say: 'It’s probably just different software versions on your machine. It’ll be fine on the students’ laptops.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('theo', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Elena? You tested the lab, so you can explain the problem better than I can.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('theo', -3); }, next: 'hub' },
+          { say: 'It’s probably just different software versions on your machine. It’ll be fine on the students’ laptops.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('theo', -8); }, next: 'hub' }
         ]
       },
       theoReport: {
@@ -204,9 +204,9 @@
           { say: 'Most of it, but not as it was. I only skimmed the AI draft: six references don’t exist, and lab 4 leaves firewalls off. I’ve fixed the references and pulled lab 4 until Wednesday. The rest goes live, marked as checked.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCites && s.flags.sawStep && s.flags.sawOutput && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('elena', s.flags.mateWith ? 6 : 3); }, next: 'elenaYes' },
-          { say: 'I think there might be some errors in it. I’d like a few more days to go through it properly before Joan shows it to the faculty.', cost: 1,
+          { say: 'I think there might be some errors in it. I’d like a few more days to go through it properly before Joan shows it to the faculty.', cost: 3,
             show: function (s) { return s.flags.sawCites || s.flags.sawStep || s.flags.sawOutput; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s ready. It’s complete, it reads well, it’s been through the quality checklist, and the references are all there.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s ready. It’s complete, it reads well, it’s been through the quality checklist, and the references are all there.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       elenaYes: {

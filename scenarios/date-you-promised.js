@@ -178,8 +178,8 @@
         choices: [
           { say: 'No more late nights. It’s not you letting me down: I promised Friday without asking you. Can you help me work out what launches properly on Friday, and what moves later?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('mateo', 10); }, next: 'mateoReport' },
-          { say: 'Could you raise it with Odette? You know exactly what’s left; it’ll be clearer coming from you than second-hand from me.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('mateo', -3); }, next: 'hub' },
-          { say: 'Thanks, legend. I know it’s been brutal. Two more nights and we’re there, and then everyone takes a proper day off.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('mateo', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Odette? You know exactly what’s left; it’ll be clearer coming from you than second-hand from me.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('mateo', -3); }, next: 'hub' },
+          { say: 'Thanks, legend. I know it’s been brutal. Two more nights and we’re there, and then everyone takes a proper day off.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('mateo', -8); }, next: 'hub' }
         ]
       },
       mateoReport: {
@@ -204,9 +204,9 @@
           { say: 'Friday, but not all of it. I promised two weeks when the team said three. We’re “on track” because Mateo worked 71 hours, and the checkout fails accessibility. Shop Friday, store finder later. That’s on me.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawHours && s.flags.sawAccess && s.flags.sawScope && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('odette', s.flags.mateWith ? 6 : 3); }, next: 'odetteYes' },
-          { say: 'It’s a bit tight. We’ll get there, but I’d like to check a couple of things with the team before Gwen calls, so I can give you a straight answer.', cost: 1,
+          { say: 'It’s a bit tight. We’ll get there, but I’d like to check a couple of things with the team before Gwen calls, so I can give you a straight answer.', cost: 3,
             show: function (s) { return s.flags.sawHours || s.flags.sawAccess || s.flags.sawScope; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'We’re on track. The board says 92%, the team’s been hitting every goal, and Mateo’s on the last of checkout. Friday holds.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'We’re on track. The board says 92%, the team’s been hitting every goal, and Mateo’s on the last of checkout. Friday holds.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       odetteYes: {

@@ -187,8 +187,8 @@
         choices: [
           { say: 'I don’t think they’re exaggerating. Can you put your Kingsway bus speeds on the big screen, and keep two drivers reporting every five minutes? Then come to Hollis with me: your map is the only true picture of Kingsway we have.',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.amaraWith = true; a.trust('amara', 10); }, next: 'amaraReport' },
-          { say: 'Could you tell Hollis? You’ve got the bus data and the drivers on the radio; it’ll carry more weight coming from you.', cost: 1, effect: function (s, a) { s.flags.amaraAlone = true; s.flags.amaraReply = 'alone'; a.trust('amara', -3); }, next: 'hub' },
-          { say: 'The detectors say Kingsway is flowing normally. It’s probably a breakdown or a bus stuck at a stop, and drivers always exaggerate. It should clear.', cost: 1, effect: function (s, a) { s.flags.amaraDismissed = true; s.flags.amaraReply = 'dismissed'; a.trust('amara', -8); }, next: 'hub' }
+          { say: 'Could you tell Hollis? You’ve got the bus data and the drivers on the radio; it’ll carry more weight coming from you.', cost: 4, effect: function (s, a) { s.flags.amaraAlone = true; s.flags.amaraReply = 'alone'; a.trust('amara', -3); }, next: 'hub' },
+          { say: 'The detectors say Kingsway is flowing normally. It’s probably a breakdown or a bus stuck at a stop, and drivers always exaggerate. It should clear.', cost: 4, effect: function (s, a) { s.flags.amaraDismissed = true; s.flags.amaraReply = 'dismissed'; a.trust('amara', -8); }, next: 'hub' }
         ]
       },
       amaraReport: {
@@ -213,9 +213,9 @@
           { say: 'Not all 300. Kingsway’s detectors are replaying last Tuesday; buses show 4 km/h, and a timing change hit them that wasn’t ours. It’s on local fixed-time and security have it. My plan trusted those detectors. Stadium 40 first.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCounts && s.flags.sawGps && s.flags.sawCmds && s.flags.corridorSafe; },
             effect: function (s, a) { s.flags.hollisEvidence = true; s.flags.owned = true; a.trust('hollis', s.flags.amaraWith ? 6 : 3); }, next: 'hollisYes' },
-          { say: 'I’m not sure the detectors are right. Kingsway looks wrong to me, but I haven’t pinned it down. Can we hold off on all 300?', cost: 1,
+          { say: 'I’m not sure the detectors are right. Kingsway looks wrong to me, but I haven’t pinned it down. Can we hold off on all 300?', cost: 3,
             show: function (s) { return s.flags.sawCounts || s.flags.sawGps || s.flags.sawCmds; }, effect: function (s) { s.flags.hollisPartial = true; }, next: toHub },
-          { say: 'All good for seven. The network’s green, the plan loaded cleanly, and I’ll keep an eye on it from here.', effect: function (s) { s.flags.hollisAllGood = true; }, next: toHub }
+          { say: 'All good for seven. The network’s green, the plan loaded cleanly, and I’ll keep an eye on it from here.', cost: 3, effect: function (s) { s.flags.hollisAllGood = true; }, next: toHub }
         ]
       },
       hollisYes: {

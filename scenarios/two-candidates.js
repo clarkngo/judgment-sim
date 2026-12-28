@@ -178,8 +178,8 @@
         choices: [
           { say: 'Nothing’s decided, and the “haven’t talked” part is on me: I cancelled five of our one-to-ones. Can you tell me what you do on escalations and with new starters, so the panel sees it properly?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('beatriz', 10); }, next: 'beatrizReport' },
-          { say: 'Could you raise it with Simon? You know your work best, and it’s better he hears it from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('beatriz', -3); }, next: 'hub' },
-          { say: 'Jake just closes more tickets. If you can pick up your numbers this quarter, you’ll be in a strong spot next round.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('beatriz', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Simon? You know your work best, and it’s better he hears it from you.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('beatriz', -3); }, next: 'hub' },
+          { say: 'Jake just closes more tickets. If you can pick up your numbers this quarter, you’ll be in a strong spot next round.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('beatriz', -8); }, next: 'hub' }
         ]
       },
       beatrizReport: {
@@ -204,9 +204,9 @@
           { say: 'Beatriz, on all three criteria: 80% of our escalations, four of five new starters say she helped most, and the top customer ratings. Jake’s tickets are quick. I nearly missed it by cancelling her one-to-ones.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawCases && s.flags.sawTraining && s.flags.sawOneToOnes && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('simon', s.flags.mateWith ? 6 : 3); }, next: 'simonYes' },
-          { say: 'I’m not sure it’s Jake. I want to look at Beatriz’s work properly before I decide, if the panel can wait.', cost: 1,
+          { say: 'I’m not sure it’s Jake. I want to look at Beatriz’s work properly before I decide, if the panel can wait.', cost: 3,
             show: function (s) { return s.flags.sawCases || s.flags.sawTraining || s.flags.sawOneToOnes; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'Jake. He closes the most tickets, he’s great in meetings, and I see the quality of his work every day.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'Jake. He closes the most tickets, he’s great in meetings, and I see the quality of his work every day.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       simonYes: {

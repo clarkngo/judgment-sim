@@ -183,9 +183,9 @@
           { say: 'No. The kill switch is on, so riders are safe. We fix the index at 9, with review and a second pair of eyes.',
             cost: 1, tag: 'mitigate', show: function (s) { return s.flags.killed; },
             effect: function (s, a) { s.flags.avAnswered = true; s.flags.coachedKill = true; a.trust('avery', 4); }, next: 'hub' },
-          { say: 'Yes, go for it. You know the index, and the sooner it’s rebuilt the sooner riders get the right times.',
+          { say: 'Yes, go for it. You know the index, and the sooner it’s rebuilt the sooner riders get the right times.', cost: 2,
             effect: function (s) { s.flags.avAnswered = true; s.flags.reindexed = true; }, next: 'hub' },
-          { say: 'Leave it till morning. Faithfulness is green, so it’s probably a handful of answers, and a 2 am change is riskier.',
+          { say: 'Leave it till morning. Faithfulness is green, so it’s probably a handful of answers, and a 2 am change is riskier.', cost: 2,
             show: function (s) { return !s.flags.killed; }, effect: function (s, a) { s.flags.avAnswered = true; s.flags.leftIt = true; a.trust('avery', -3); }, next: 'hub' },
           { does: 'Do the reindex yourself',
             cost: 1, effect: function (s, a) { s.flags.avAnswered = true; s.flags.reindexed = true; s.flags.tookOver = true; a.trust('avery', -6); }, next: 'hub' }
@@ -250,7 +250,7 @@
           { say: 'Tell him why it’s happening, and ask him whether we can switch it off until morning. It’s his riders; let him make the call.',
             cost: 2, tag: 'honest', show: function (s) { return !s.flags.killed && knows(s); },
             effect: function (s, a) { s.flags.grantUpdated = true; s.flags.updatedEarly = s.t <= T(2, 45); s.flags.killed = true; s.flags.killedAt = when(s.t); s.flags.grantChose = true; a.trust('avery', 4); a.trust('grant', 12); }, next: 'grantDone' },
-          { say: 'Tell him we’re still investigating and we’ll update him at 3. Better than guessing at a cause and having to take it back.',
+          { say: 'Tell him we’re still investigating and we’ll update him at 3. Better than guessing at a cause and having to take it back.', cost: 2,
             effect: function (s, a) { s.flags.grantVague = true; a.trust('grant', -5); }, next: 'hub' }
         ]
       },

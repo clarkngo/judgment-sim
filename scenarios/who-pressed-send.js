@@ -179,8 +179,8 @@
         choices: [
           { say: 'You’ve nothing to apologise for: you asked for the test send and I said skip it, after approving the change untested. That’s mine, and I’ll say so. Can you help me send a correction and call the soonest flyers?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('danny', 10); }, next: 'dannyReport' },
-          { say: 'Could you go and explain it to Ingrid? You were there when it went out, so you can tell her exactly what happened.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('danny', -3); }, next: 'hub' },
-          { say: 'You did press send, but don’t worry. Let’s see what Ingrid says, and I’ll back you up.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('danny', -8); }, next: 'hub' }
+          { say: 'Could you go and explain it to Ingrid? You were there when it went out, so you can tell her exactly what happened.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('danny', -3); }, next: 'hub' },
+          { say: 'You did press send, but don’t worry. Let’s see what Ingrid says, and I’ll back you up.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('danny', -8); }, next: 'hub' }
         ]
       },
       dannyReport: {
@@ -205,9 +205,9 @@
           { say: 'The name is mine. I approved a UTC template change untested, and told Danny to skip the test send. Travellers were shown the wrong times. The correction’s going out and we’re phoning the 41 flying soonest.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTemplate && s.flags.sawChat && s.flags.sawImpact && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('ingrid', s.flags.mateWith ? 6 : 3); }, next: 'ingridYes' },
-          { say: 'It’s more complicated than one person. Can I explain the whole thing to you properly before Robert calls?', cost: 1,
+          { say: 'It’s more complicated than one person. Can I explain the whole thing to you properly before Robert calls?', cost: 3,
             show: function (s) { return s.flags.sawTemplate || s.flags.sawChat || s.flags.sawImpact; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It was Danny. The log shows he pressed send at 8:56. I’ll talk to him and make sure he’s more careful.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It was Danny. The log shows he pressed send at 8:56. I’ll talk to him and make sure he’s more careful.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       ingridYes: {

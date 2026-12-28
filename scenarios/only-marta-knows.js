@@ -178,8 +178,8 @@
         choices: [
           { say: 'Yes, please. Can your officers check every door in Elm, Rowan, Birch, Ash and Holly, lock the outer doors by key, and radio me what’s still open? That tells us what the system really did.',
             cost: 6, tag: 'collab', effect: function (s, a) { s.flags.cillaWith = true; a.trust('cilla', 10); }, next: 'cillaReport' },
-          { say: 'Could you keep an eye on those halls while I work on the system? Let me know if anything looks wrong.', cost: 1, effect: function (s, a) { s.flags.cillaWatch = true; s.flags.cillaReply = 'watch'; a.trust('cilla', -2); }, next: 'hub' },
-          { say: 'The system says the restart is complete. Doors sometimes lag behind; it’ll catch up in a few minutes.', cost: 1, effect: function (s, a) { s.flags.cillaDismissed = true; s.flags.cillaReply = 'dismissed'; a.trust('cilla', -8); }, next: 'hub' }
+          { say: 'Could you keep an eye on those halls while I work on the system? Let me know if anything looks wrong.', cost: 6, effect: function (s, a) { s.flags.cillaWatch = true; s.flags.cillaReply = 'watch'; a.trust('cilla', -2); }, next: 'hub' },
+          { say: 'The system says the restart is complete. Doors sometimes lag behind; it’ll catch up in a few minutes.', cost: 6, effect: function (s, a) { s.flags.cillaDismissed = true; s.flags.cillaReply = 'dismissed'; a.trust('cilla', -8); }, next: 'hub' }
         ]
       },
       cillaReport: {
@@ -200,9 +200,9 @@
           { say: 'Not on her account. 212 doors are open in halls her script skips, and it runs on her admin account, still live. My notes stop at step 4. Approve a named account for me, and Marta can talk me through it.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawDoors && s.flags.sawScript && s.flags.sawNotes; },
             effect: function (s, a) { s.flags.wendellEvidence = true; s.flags.owned = true; a.trust('wendell', 6); }, next: 'wendellYes' },
-          { say: 'I don’t think we should just let Marta log in. The doors aren’t all locked, and I don’t fully understand the script yet.', cost: 1,
+          { say: 'I don’t think we should just let Marta log in. The doors aren’t all locked, and I don’t fully understand the script yet.', cost: 3,
             show: function (s) { return s.flags.sawDoors || s.flags.sawScript || s.flags.sawNotes; }, effect: function (s) { s.flags.wendellPartial = true; }, next: toHub },
-          { say: 'It’s under control. I’ve got my notes from shadowing Marta, and Marta will be on video at quarter to ten.', effect: function (s) { s.flags.wendellAllGood = true; }, next: toHub }
+          { say: 'It’s under control. I’ve got my notes from shadowing Marta, and Marta will be on video at quarter to ten.', cost: 3, effect: function (s) { s.flags.wendellAllGood = true; }, next: toHub }
         ]
       },
       wendellYes: {

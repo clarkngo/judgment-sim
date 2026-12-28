@@ -178,8 +178,8 @@
         choices: [
           { say: 'March to December, with the axis cut off, and last year’s was mine and did the same. Can you check the full-year figures with me, and what grew in regular giving, so the report matches your accounts?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('imran', 10); }, next: 'imranReport' },
-          { say: 'Could you raise it with Fiona? The figures are yours, and she’ll take it more seriously from finance than from the person drawing it.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('imran', -3); }, next: 'hub' },
-          { say: 'Every number on it matches the ledger. It’s just a choice of where to start, and March was when the campaign began.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('imran', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Fiona? The figures are yours, and she’ll take it more seriously from finance than from the person drawing it.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('imran', -3); }, next: 'hub' },
+          { say: 'Every number on it matches the ledger. It’s just a choice of where to start, and March was when the campaign began.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('imran', -8); }, next: 'hub' }
         ]
       },
       imranReport: {
@@ -204,9 +204,9 @@
           { say: 'The March chart starts at our lowest month, on an axis that makes 30% look like 23 times. The full year is down 1%. Last year’s, mine, did the same. But regular giving is up 18%; I’ve drawn that honestly.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawAxis && s.flags.sawYear && s.flags.sawLastYear && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('fiona', s.flags.mateWith ? 6 : 3); }, next: 'fionaYes' },
-          { say: 'I don’t think the March chart is fair to readers. I’d like to try another version before Catherine signs off.', cost: 1,
+          { say: 'I don’t think the March chart is fair to readers. I’d like to try another version before Catherine signs off.', cost: 3,
             show: function (s) { return s.flags.sawAxis || s.flags.sawYear || s.flags.sawLastYear; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s ready, like last year’s. Every number is accurate, it shows the growth clearly, and the director loved that style.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s ready, like last year’s. Every number is accurate, it shows the growth clearly, and the director loved that style.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       fionaYes: {

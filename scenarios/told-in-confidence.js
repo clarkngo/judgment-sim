@@ -180,8 +180,8 @@
         choices: [
           { say: 'It isn’t. Kemi raised a concern about Gary’s comments today; I’ve written it down. She asked for secrecy, so help me tell her honestly what happens next. And I told the team he’s “just blunt”, which didn’t help.',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('esme', 10); }, next: 'esmeReport' },
-          { say: 'Could you check with Clive? He’s staffing the project, so he’d know whether anything’s been raised about the team.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('esme', -3); }, next: 'hub' },
-          { say: 'All fine. Nothing to flag. Just checking the project’s ready to start tomorrow and that HR has what it needs.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('esme', -8); }, next: 'hub' }
+          { say: 'Could you check with Clive? He’s staffing the project, so he’d know whether anything’s been raised about the team.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('esme', -3); }, next: 'hub' },
+          { say: 'All fine. Nothing to flag. Just checking the project’s ready to start tomorrow and that HR has what it needs.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('esme', -8); }, next: 'hub' }
         ]
       },
       esmeReport: {
@@ -206,9 +206,9 @@
           { say: 'A conduct concern has been raised and it’s with HR; I can’t say more. With her agreement, Kemi joins lettings instead, same grade and hours. And I called Gary “just blunt” in the team chat. I shouldn’t have.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawNotes && s.flags.sawPolicy && s.flags.sawChat && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('clive', s.flags.mateWith ? 6 : 3); }, next: 'cliveYes' },
-          { say: 'There might be an issue with Kemi and Gary. I can’t say more yet, but I need a little time before she’s confirmed.', cost: 1,
+          { say: 'There might be an issue with Kemi and Gary. I can’t say more yet, but I need a little time before she’s confirmed.', cost: 3,
             show: function (s) { return s.flags.sawNotes || s.flags.sawPolicy || s.flags.sawChat; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'Kemi’s in. She’s the strongest person for it, and the project needs her from day one. Send the invite.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'Kemi’s in. She’s the strongest person for it, and the project needs her from day one. Send the invite.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       cliveYes: {

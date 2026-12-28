@@ -183,7 +183,7 @@
         ],
         choices: [
           { say: 'Roll it back. We tell Dana and disclose the customs issue instead.', cost: 4, tag: 'speakup', effect: function (s) { s.flags.hotfix = false; s.flags.rolledBack = true; s.flags.withRavi = true; }, next: 'dana1' },
-          { say: 'Keep it. We’ll just avoid multi-stop shipments in the demo.', effect: function (s) { s.flags.avoidMulti = true; }, next: 'prep' }
+          { say: 'Keep it. We’ll just avoid multi-stop shipments in the demo.', cost: 4, effect: function (s) { s.flags.avoidMulti = true; }, next: 'prep' }
         ]
       },
 
@@ -206,8 +206,8 @@
         choices: [
           { say: 'We could, but she’ll ask: a third of her freight is cross-border. I’d rather we say it first, show her the log, and give her a fix date.', cost: 3, tag: 'speakup',
             effect: function (s, a) { s.flags.disclosePlan = true; a.trust('dana', s.flags.withRavi ? 12 : 8); }, next: 'danaYes' },
-          { say: 'Okay. We’ll steer the demo to domestic shipments and avoid it, and fix it properly next week.', effect: function (s) { s.flags.avoid = true; }, next: 'avoid' },
-          { say: 'Can we postpone the demo a week? I’d rather show her something that works than explain a bug.', cost: 2, show: function (s) { return !s.flags.askedPostpone; }, effect: function (s) { s.flags.askedPostpone = true; }, next: 'postpone' },
+          { say: 'Okay. We’ll steer the demo to domestic shipments and avoid it, and fix it properly next week.', cost: 3, effect: function (s) { s.flags.avoid = true; }, next: 'avoid' },
+          { say: 'Can we postpone the demo a week? I’d rather show her something that works than explain a bug.', cost: 3, show: function (s) { return !s.flags.askedPostpone; }, effect: function (s) { s.flags.askedPostpone = true; }, next: 'postpone' },
           { does: 'Message Dana’s director about it instead', cost: 5, effect: function (s, a) { s.flags.escalated = true; a.trust('dana', -25); }, next: 'escalate' }
         ]
       },
@@ -216,7 +216,7 @@
         msgs: [{ from: 'dana', text: 'Postpone? She’s in the lobby at 2:50. No. So what do we do?' }],
         choices: [
           { say: 'Then we say it first: show her the log and a fix date.', cost: 3, tag: 'speakup', effect: function (s, a) { s.flags.disclosePlan = true; a.trust('dana', 5); }, next: 'danaYes' },
-          { say: 'Then we avoid international questions.', effect: function (s) { s.flags.avoid = true; }, next: 'avoid' }
+          { say: 'Then we avoid international questions.', cost: 3, effect: function (s) { s.flags.avoid = true; }, next: 'avoid' }
         ]
       },
       escalate: {

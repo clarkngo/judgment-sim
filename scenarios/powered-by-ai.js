@@ -182,8 +182,8 @@
         choices: [
           { say: 'It’s the night-time replies: AI, unchecked, signed as the team. And my page calls the quiz AI and says nothing about the chat. Can you help me label it, with a way to a person?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('arjun', 10); }, next: 'arjunReport' },
-          { say: 'Could you raise it with Hattie? You run the chat and know what it says, so she’ll take it more seriously from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('arjun', -3); }, next: 'hub' },
-          { say: 'Just honour the return. It’s one customer, it keeps her happy, and it’s cheaper than arguing about what the chat meant.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('arjun', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Hattie? You run the chat and know what it says, so she’ll take it more seriously from you.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('arjun', -3); }, next: 'hub' },
+          { say: 'Just honour the return. It’s one customer, it keeps her happy, and it’s cheaper than arguing about what the chat meant.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('arjun', -8); }, next: 'hub' }
         ]
       },
       arjunReport: {
@@ -208,9 +208,9 @@
           { say: 'We can launch tonight, not with this page. The “AI” matcher is 24 written rules. The night chat really is AI, unlabelled, and promised free returns. I wrote “AI-powered” because it sells. I’ve rewritten the page.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawMatcher && s.flags.sawReplies && s.flags.sawPolicy && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('hattie', s.flags.mateWith ? 6 : 3); }, next: 'hattieYes' },
-          { say: 'I’m not sure about the AI wording on the page. I’d like to check it’s accurate before Callie sees it tonight.', cost: 1,
+          { say: 'I’m not sure about the AI wording on the page. I’d like to check it’s accurate before Callie sees it tonight.', cost: 3,
             show: function (s) { return s.flags.sawMatcher || s.flags.sawReplies || s.flags.sawPolicy; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s ready. The matcher suggests products the way AI would, and “AI-powered” is what customers respond to right now.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s ready. The matcher suggests products the way AI would, and “AI-powered” is what customers respond to right now.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       hattieYes: {

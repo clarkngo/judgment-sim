@@ -178,8 +178,8 @@
         choices: [
           { say: 'Yes, and it’s me: on 15 August I changed churn to leave out trial cancellations, without marking it. Can you check the weekly trial numbers from your side, so we know exactly when and why they jumped?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('mei', 10); }, next: 'meiReport' },
-          { say: 'Could you raise it with Callum? You’re closer to the trial numbers than I am, and it’ll sound less like an excuse from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('mei', -3); }, next: 'hub' },
-          { say: 'The dashboard checks all passed this morning, and the refresh was clean. I think the trial jump is just seasonal.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('mei', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Callum? You’re closer to the trial numbers than I am, and it’ll sound less like an excuse from you.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('mei', -3); }, next: 'hub' },
+          { say: 'The dashboard checks all passed this morning, and the refresh was clean. I think the trial jump is just seasonal.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('mei', -8); }, next: 'hub' }
         ]
       },
       meiReport: {
@@ -204,9 +204,9 @@
           { say: 'Churn didn’t fall: on one definition it’s 6.0% both quarters. The drop is my unmarked August change, and it hides trial cancellations up 60% since the price rise. Both series are on the dashboard now.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawDef && s.flags.sawSame && s.flags.sawTrial && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('callum', s.flags.mateWith ? 6 : 3); }, next: 'callumYes' },
-          { say: 'I’m not sure the drop is real. Something about the trial numbers bothers me, but I need more time to say what.', cost: 1,
+          { say: 'I’m not sure the drop is real. Something about the trial numbers bothers me, but I need more time to say what.', cost: 3,
             show: function (s) { return s.flags.sawDef || s.flags.sawSame || s.flags.sawTrial; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s all solid. The dashboard’s refreshed cleanly, the checks passed, and the trend’s held for weeks.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s all solid. The dashboard’s refreshed cleanly, the checks passed, and the trend’s held for weeks.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       callumYes: {

@@ -202,7 +202,7 @@
             cost: 2, show: function (s) { return s.flags.sawSearch && !(s.flags.fixed && s.flags.tested); }, effect: function (s, a) { s.flags.priyaPartial = true; s.flags.owned = true; a.trust('priya', 3); }, next: 'hub' },
           { say: 'I think the “Sam” thing is a problem, but I haven’t got numbers yet. I’d rather not worry Owen until I know how big it is.',
             show: function (s) { return !s.flags.sawSearch; }, effect: function (s) { s.flags.priyaVague = true; }, next: 'hub' },
-          { say: 'We’re good. I looked at the trace: it was one guest, one odd conversation, and the agent has handled thousands of others fine.', effect: function (s) { s.flags.priyaAllGood = true; }, next: 'hub' }
+          { say: 'We’re good. I looked at the trace: it was one guest, one odd conversation, and the agent has handled thousands of others fine.', cost: 2, effect: function (s) { s.flags.priyaAllGood = true; }, next: 'hub' }
         ]
       },
       priyaYes: {
@@ -223,8 +223,8 @@
             cost: 2, tag: 'client', show: function (s) { return s.flags.sawSearch && s.flags.fixed; }, effect: function (s, a) { s.flags.owenEvidence = true; a.trust('owen', 10); }, next: 'owenYes' },
           { say: 'Yes, and it isn’t a one-off. Nine guests were told refunds were confirmed that weren’t; four were declined. Here are their booking numbers. It also told guests it was a person. I’m fixing that now; more at 11:30.',
             cost: 2, tag: 'client', show: function (s) { return s.flags.sawSearch && !s.flags.fixed; }, effect: function (s, a) { s.flags.owenEvidence = true; a.trust('owen', 10); }, next: 'owenYes' },
-          { say: 'Yes, we’re looking into it now and taking it seriously. I’ll have the full picture for you at 11:30, rather than guess.', effect: function (s) { s.flags.owenVague = true; }, next: 'hub' },
-          { say: 'Yes. It looks like a one-off: one guest, one conversation. We’ve sent them a warm apology, and we’re keeping an eye on it.', effect: function (s, a) { s.flags.owenOneOff = true; a.trust('owen', -2); }, next: 'hub' }
+          { say: 'Yes, we’re looking into it now and taking it seriously. I’ll have the full picture for you at 11:30, rather than guess.', cost: 2, effect: function (s) { s.flags.owenVague = true; }, next: 'hub' },
+          { say: 'Yes. It looks like a one-off: one guest, one conversation. We’ve sent them a warm apology, and we’re keeping an eye on it.', cost: 2, effect: function (s, a) { s.flags.owenOneOff = true; a.trust('owen', -2); }, next: 'hub' }
         ]
       },
       owenYes: {

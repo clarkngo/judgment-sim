@@ -170,8 +170,8 @@
         choices: [
           { say: 'Not much yet, and part of it is mine: a chatbot does the assignment in seconds and I never set an AI policy. Most have days of drafts. Can you help me set up a fair process instead?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('daniel', 10); }, next: 'danielReport' },
-          { say: 'Could you raise it with Ines? You see more of these cases than anyone, and she’ll listen to the integrity office more than to one instructor.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('daniel', -3); }, next: 'hub' },
-          { say: 'The detector flagged them, and the work is far more polished than their in-class work. That’s the evidence we have.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('daniel', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Ines? You see more of these cases than anyone, and she’ll listen to the integrity office more than to one instructor.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('daniel', -3); }, next: 'hub' },
+          { say: 'The detector flagged them, and the work is far more polished than their in-class work. That’s the evidence we have.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('daniel', -8); }, next: 'hub' }
         ]
       },
       danielReport: {
@@ -196,9 +196,9 @@
           { say: 'Not fourteen reports. The detector says its scores aren’t proof and misfire on non-native writers: nine of the fourteen. Eleven have days of drafts. And my assignment had no AI policy. I’ve set up conversations instead.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawTool && s.flags.sawTask && s.flags.sawDrafts && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('ines', s.flags.mateWith ? 6 : 3); }, next: 'inesYes' },
-          { say: 'I’m not sure all fourteen cheated. Some of them are strong students, and I’d like more time before anything goes to the dean.', cost: 1,
+          { say: 'I’m not sure all fourteen cheated. Some of them are strong students, and I’d like more time before anything goes to the dean.', cost: 3,
             show: function (s) { return s.flags.sawTool || s.flags.sawTask || s.flags.sawDrafts; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'The reports are ready. The detector scores are attached, and the dean will have them by five as she asked.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'The reports are ready. The detector scores are attached, and the dean will have them by five as she asked.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       inesYes: {

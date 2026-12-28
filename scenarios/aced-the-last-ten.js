@@ -181,8 +181,8 @@
         choices: [
           { say: 'The assistant has been doing them, and I stopped checking two weeks ago; that’s on me. Today’s are wrong too: it missed eleven people and got some hours short. Can you check my spreadsheet totals, and fix Marco’s from last time?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('nia', 10); }, next: 'niaReport' },
-          { say: 'You know payroll better than I do, and Hollis listens to you. Could you raise it with him? It’ll land better coming from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('nia', -3); }, next: 'hub' },
-          { say: 'The assistant’s been really accurate for weeks. Marco must have it wrong; people often misremember their own hours.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('nia', -8); }, next: 'hub' }
+          { say: 'You know payroll better than I do, and Hollis listens to you. Could you raise it with him? It’ll land better coming from you.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('nia', -3); }, next: 'hub' },
+          { say: 'The assistant’s been really accurate for weeks. Marco must have it wrong; people often misremember their own hours.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('nia', -8); }, next: 'hub' }
         ]
       },
       niaReport: {
@@ -207,9 +207,9 @@
           { say: 'Not the assistant’s totals. The paste was cut off, so it missed eleven people, and Marco has 14 hours, not 6. I stopped checking it two weeks ago; my mistake. I’ve redone them in a spreadsheet: 163 hours.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawHand && s.flags.sawPaste && s.flags.sawHelp && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('hollis', s.flags.mateWith ? 6 : 3); }, next: 'hollisYes' },
-          { say: 'I think some of the numbers might be off. I don’t want to hold Frank up over a hunch, but I’d like a bit longer to look.', cost: 1,
+          { say: 'I think some of the numbers might be off. I don’t want to hold Frank up over a hunch, but I’d like a bit longer to look.', cost: 3,
             show: function (s) { return s.flags.sawHand || s.flags.sawPaste || s.flags.sawHelp; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'I asked it to go back through and double-check every line, and it confirmed them. They’re right, so we can approve.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'I asked it to go back through and double-check every line, and it confirmed them. They’re right, so we can approve.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       hollisYes: {

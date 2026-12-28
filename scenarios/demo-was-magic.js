@@ -179,8 +179,8 @@
         choices: [
           { say: 'No, and that’s my fault: I hyped the demo. I tried it just now and it booked a chocolate emergency for next Tuesday. Can you help me work out which calls it could safely take, and what has to come to a person?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('joy', 10); }, next: 'joyReport' },
-          { say: 'Could you raise it with Simone? You run the desk and know the calls better than anyone; she’ll take it more seriously coming from you.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('joy', -3); }, next: 'hub' },
-          { say: 'The demo handled everything they threw at it, and the vendor says it learns from every call. It’ll pick up our calls quickly. It’ll be fine.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('joy', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Simone? You run the desk and know the calls better than anyone; she’ll take it more seriously coming from you.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('joy', -3); }, next: 'hub' },
+          { say: 'The demo handled everything they threw at it, and the vendor says it learns from every call. It’ll pick up our calls quickly. It’ll be fine.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('joy', -8); }, next: 'hub' }
         ]
       },
       joyReport: {
@@ -205,9 +205,9 @@
           { say: 'Not this contract. On our real calls it booked a chocolate-eating dog for next Tuesday. It’s two years, no exit, no route to a person, and they keep our recordings. I oversold it. I’ve drafted a 60-day pilot instead.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawScript && s.flags.sawTrial && s.flags.sawContract && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('simone', s.flags.mateWith ? 6 : 3); }, next: 'simoneYes' },
-          { say: 'I’m a bit worried about it. It didn’t do as well on a real call as in the demo, and I want to understand why before we commit to two years.', cost: 1,
+          { say: 'I’m a bit worried about it. It didn’t do as well on a real call as in the demo, and I want to understand why before we commit to two years.', cost: 3,
             show: function (s) { return s.flags.sawScript || s.flags.sawTrial || s.flags.sawContract; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'It’s all good. You saw the demo yourself, the vendor has tested it at other clinics, and the discount ends today. Sign.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'It’s all good. You saw the demo yourself, the vendor has tested it at other clinics, and the discount ends today. Sign.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       simoneYes: {

@@ -178,8 +178,8 @@
         choices: [
           { say: 'You didn’t get it wrong; my rubric didn’t say, and that’s mine. Can you go through your section B marks with me against a clear standard, so we can fix it before noon?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('oksana', 10); }, next: 'oksanaReport' },
-          { say: 'Could you raise it with Beatrice? You marked section B, so you can explain it better than I can.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('oksana', -3); }, next: 'hub' },
-          { say: 'You marked to the rubric as you saw it, and that’s fine. You’ll just have to defend your marks if anyone appeals.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('oksana', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Beatrice? You marked section B, so you can explain it better than I can.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('oksana', -3); }, next: 'hub' },
+          { say: 'You marked to the rubric as you saw it, and that’s fine. You’ll just have to defend your marks if anyone appeals.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('oksana', -8); }, next: 'hub' }
         ]
       },
       oksanaReport: {
@@ -204,9 +204,9 @@
           { say: 'Section B is 20 points lower, almost all on code quality. My rubric just said “good code quality”, so graders read it differently. I’ve written levels and re-marked that line; every change is noted. Ready by noon.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawSections && s.flags.sawRubric && s.flags.sawRegrade && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('beatrice', s.flags.mateWith ? 6 : 3); }, next: 'beatriceYes' },
-          { say: 'I think section B might have been marked too hard compared with the others. I’d like a little more time to look before they lock.', cost: 1,
+          { say: 'I think section B might have been marked too hard compared with the others. I’d like a little more time to look before they lock.', cost: 3,
             show: function (s) { return s.flags.sawSections || s.flags.sawRubric || s.flags.sawRegrade; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'They’re fine. Every grader used the same rubric, so they’re consistent, and section B is just a weaker group. Going in now.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'They’re fine. Every grader used the same rubric, so they’re consistent, and section B is just a weaker group. Going in now.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       beatriceYes: {

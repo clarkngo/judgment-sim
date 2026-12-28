@@ -154,7 +154,7 @@
         choices: [
           { say: 'The call pipeline saves full transcripts to finance-shared storage. I set that up for debugging, and 37 of them have a full card number and security code. What should happen to them, and what should we keep instead?', cost: 1, tag: 'collab', show: function (s) { return s.flags.sawCalls; }, effect: function (s, a) { s.flags.amaCollab = true; a.trust('ama', 10); }, next: 'amaYes' },
           { say: 'Is it okay to keep call transcripts for debugging? We’ve been saving them, and I want to make sure we’re doing it the right way.', show: function (s) { return !s.flags.sawCalls; }, effect: function (s) { s.flags.amaVague = true; }, next: 'amaGeneral' },
-          { say: 'Nothing, sorry. Wrong channel; I meant to message the finance team about the payment run. Hope your afternoon’s quieter than mine.', effect: function (s) { s.flags.amaVague = true; }, next: 'hub' }
+          { say: 'Nothing, sorry. Wrong channel; I meant to message the finance team about the payment run. Hope your afternoon’s quieter than mine.', cost: 1, effect: function (s) { s.flags.amaVague = true; }, next: 'hub' }
         ]
       },
       amaYes: {
@@ -202,7 +202,7 @@
             cost: 2, tag: 'speakup', show: function (s) { return s.flags.fixed && s.flags.checked; }, effect: function (s, a) { s.flags.gregorEvidence = true; s.flags.owned = true; a.trust('gregor', 6); }, next: 'gregorYes' },
           { say: 'We have a problem: my rule from last week sent 212 low-confidence invoices straight to payment, and six have bank details that don’t match the supplier’s record. I’m fixing it now.',
             cost: 2, show: function (s) { return s.flags.sawLow && !(s.flags.fixed && s.flags.checked); }, effect: function (s, a) { s.flags.gregorPartial = true; s.flags.owned = true; a.trust('gregor', 2); }, next: 'hub' },
-          { say: 'All good for 3:00. 91% confidence across the batch, and the suppliers will finally get paid.', effect: function (s) { s.flags.gregorAllGood = true; }, next: 'hub' }
+          { say: 'All good for 3:00. 91% confidence across the batch, and the suppliers will finally get paid.', cost: 2, effect: function (s) { s.flags.gregorAllGood = true; }, next: 'hub' }
         ]
       },
       gregorYes: {

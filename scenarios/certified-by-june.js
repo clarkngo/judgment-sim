@@ -178,8 +178,8 @@
         choices: [
           { say: 'There isn’t one yet, and the wording is my doing: I told them “of course we can certify them” on the sales call. Can you help me design a short assessment that meets policy and still gets them certified by June?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.mateWith = true; a.trust('farah', 10); }, next: 'farahReport' },
-          { say: 'Could you raise it with Owen? You own the policy, and he’ll take it more seriously from you than from me. I’m too close to the sale.', cost: 1, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('farah', -3); }, next: 'hub' },
-          { say: 'It’s just wording. If they finish a course this practical, they’ve shown they can do it. Completion is competence, really, and Harlow will be happy.', cost: 1, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('farah', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Owen? You own the policy, and he’ll take it more seriously from you than from me. I’m too close to the sale.', cost: 4, effect: function (s, a) { s.flags.mateAlone = true; s.flags.mateReply = 'alone'; a.trust('farah', -3); }, next: 'hub' },
+          { say: 'It’s just wording. If they finish a course this practical, they’ve shown they can do it. Completion is competence, really, and Harlow will be happy.', cost: 4, effect: function (s, a) { s.flags.mateDismissed = true; s.flags.mateReply = 'dismissed'; a.trust('farah', -8); }, next: 'hub' }
         ]
       },
       farahReport: {
@@ -204,9 +204,9 @@
           { say: 'We can sign today with one change. Clause 4.2 promises competence, but there’s no assessment, so policy won’t allow it; that promise was mine. A 30-minute task on real route notes fixes it, with two certificates by June.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawContract && s.flags.sawAssess && s.flags.sawNeed && s.flags.fixed; },
             effect: function (s, a) { s.flags.mgrEvidence = true; s.flags.owned = true; a.trust('owen', s.flags.mateWith ? 6 : 3); }, next: 'owenYes' },
-          { say: 'I’m worried about the certificate wording in the contract. Can we take another look before Harlow signs?', cost: 1,
+          { say: 'I’m worried about the certificate wording in the contract. Can we take another look before Harlow signs?', cost: 3,
             show: function (s) { return s.flags.sawContract || s.flags.sawAssess || s.flags.sawNeed; }, effect: function (s) { s.flags.mgrPartial = true; }, next: toHub },
-          { say: 'We’re good to sign. The course is ready, everyone who finishes gets a certificate, and Harlow’s been waiting long enough.', effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
+          { say: 'We’re good to sign. The course is ready, everyone who finishes gets a certificate, and Harlow’s been waiting long enough.', cost: 3, effect: function (s) { s.flags.mgrAllGood = true; }, next: toHub }
         ]
       },
       owenYes: {

@@ -170,8 +170,8 @@
         choices: [
           { say: 'You’re right to ask, and I think it’s mine: six weeks ago I added a promotions join that double-counts orders with two codes. Can you check by region against the ledger with me, so we know that’s the whole gap before Helen calls?',
             cost: 4, tag: 'collab', effect: function (s, a) { s.flags.rosaWith = true; a.trust('rosa', 10); }, next: 'rosaReport' },
-          { say: 'Could you raise it with Tomasz? Finance’s numbers carry more weight with him than mine do, and you own the ledger.', cost: 1, effect: function (s, a) { s.flags.rosaAlone = true; s.flags.rosaReply = 'alone'; a.trust('rosa', -3); }, next: 'hub' },
-          { say: 'The dashboard refreshed fine this morning, with no errors. The gap might just be timing between our systems; it usually closes by month end.', cost: 1, effect: function (s, a) { s.flags.rosaDismissed = true; s.flags.rosaReply = 'dismissed'; a.trust('rosa', -8); }, next: 'hub' }
+          { say: 'Could you raise it with Tomasz? Finance’s numbers carry more weight with him than mine do, and you own the ledger.', cost: 4, effect: function (s, a) { s.flags.rosaAlone = true; s.flags.rosaReply = 'alone'; a.trust('rosa', -3); }, next: 'hub' },
+          { say: 'The dashboard refreshed fine this morning, with no errors. The gap might just be timing between our systems; it usually closes by month end.', cost: 4, effect: function (s, a) { s.flags.rosaDismissed = true; s.flags.rosaReply = 'dismissed'; a.trust('rosa', -8); }, next: 'hub' }
         ]
       },
       rosaReport: {
@@ -196,9 +196,9 @@
           { say: 'It’s 9%, not 18%. Q3 is $1.1M over the ledger: 8,412 orders counted twice, from a promotions join I added without checking totals. Fixed in a copy, it matches the ledger exactly. Helen needs 9%.',
             cost: 3, tag: 'speakup', show: function (s) { return s.flags.sawRecon && s.flags.sawJoin && s.flags.sawDupes && s.flags.fixed; },
             effect: function (s, a) { s.flags.grahamEvidence = true; s.flags.owned = true; a.trust('tomasz', s.flags.rosaWith ? 6 : 3); }, next: 'tomaszYes' },
-          { say: 'I’m not sure 18% is right. Something looks off in Q3 against the ledger, and I’d like to check before Helen calls.', cost: 1,
+          { say: 'I’m not sure 18% is right. Something looks off in Q3 against the ledger, and I’d like to check before Helen calls.', cost: 3,
             show: function (s) { return s.flags.sawRecon || s.flags.sawJoin || s.flags.sawDupes; }, effect: function (s) { s.flags.grahamPartial = true; }, next: toHub },
-          { say: 'It all checks out. The refresh ran clean overnight, and 18% is in line with what sales have been saying all quarter.', effect: function (s) { s.flags.grahamAllGood = true; }, next: toHub }
+          { say: 'It all checks out. The refresh ran clean overnight, and 18% is in line with what sales have been saying all quarter.', cost: 3, effect: function (s) { s.flags.grahamAllGood = true; }, next: toHub }
         ]
       },
       tomaszYes: {
