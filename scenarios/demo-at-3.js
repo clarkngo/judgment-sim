@@ -158,9 +158,9 @@
         label: 'Ravi offers a hot-fix',
         msgs: [{ from: 'ravi', text: 'Ugh. My error handling. Again. The tool error never goes back to the model properly. I can **hot-fix it in 25 minutes**, so it says it can’t get the status. No time to rerun everything, though.' }],
         choices: [
-          { say: 'Do it. If it’s a small change we’ll demo the fix, and Priya never sees the problem.', cost: 25, effect: function (s) { s.flags.hotfix = true; }, next: 'hotfix' },
+          { say: 'Do it. If it’s a small change we’ll demo the fix, and Priya never sees the problem.', cost: 2, effect: function (s) { s.t += 23; s.flags.hotfix = true; }, next: 'hotfix' },
           { say: 'Let’s not touch the code an hour before. Let’s tell Dana together, with the log.', cost: 2, tag: 'speakup', effect: function (s, a) { s.flags.withRavi = true; a.trust('ravi', 5); }, next: 'dana1' },
-          { say: 'Do it, but we tell Dana exactly what changed, so nobody is surprised if something else behaves differently.', cost: 25, effect: function (s) { s.flags.hotfix = true; s.flags.hotfixTold = true; }, next: 'hotfix' }
+          { say: 'Do it, but we tell Dana exactly what changed, so nobody is surprised if something else behaves differently.', cost: 2, effect: function (s) { s.t += 23; s.flags.hotfix = true; s.flags.hotfixTold = true; }, next: 'hotfix' }
         ]
       },
 
